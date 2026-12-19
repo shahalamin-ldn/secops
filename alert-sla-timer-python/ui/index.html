@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alert SLA timer</title>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div id="incident-bar" class="incident-bar" hidden>
+    <span class="beacon" aria-hidden="true"></span>
+    <strong id="bar-title">Major incident</strong>
+    <span id="bar-clock" class="mono"></span>
+    <span id="bar-update"></span>
+    <button id="bar-open" type="button" class="bar-btn">Open incident room</button>
+  </div>
+
+  <header class="top">
+    <div>
+      <a id="toolbox-link" class="toolbox-link" href="../../" hidden>Back to the toolbox</a>
+      <h1>Alert SLA timer</h1>
+      <p class="lede">Every alert gets two deadlines the moment it is detected: someone must own it, then deal with it. How long depends on how serious it is. When it is really bad, declare a major incident.</p>
+    </div>
+    <div class="top-actions">
+      <button id="load-sample" type="button" class="quiet">Load sample queue</button>
+      <button id="toggle-new" type="button" class="quiet" aria-expanded="false" aria-controls="new-alert">Raise an alert</button>
+    </div>
+  </header>
+
+  <section class="metrics" aria-label="Queue health">
+    <div class="m" data-k="open"><span>Open</span><b id="m-open">0</b></div>
+    <div class="m" data-k="at_risk"><span>At risk</span><b id="m-at_risk">0</b></div>
+    <div class="m" data-k="breached"><span>Breached</span><b id="m-breached">0</b></div>
+    <div class="m"><span>Mean time to acknowledge (24 h)</span><b id="m-mtta">none yet</b></div>
+    <div class="m"><span>Mean time to resolve (24 h)</span><b id="m-mttr">none yet</b></div>
+  </section>
+
+  <section id="new-alert" class="new-alert" hidden aria-labelledby="new-title">
+    <h2 id="new-title">Raise an alert</h2>
+    <div class="form">
+      <label class="wide">What happened? <input id="n-title" maxlength="200" placeholder="e.g. Mimikatz found on HR-LAPTOP-12"></label>
+      <label>Where it came from <input id="n-source" maxlength="80" placeholder="EDR, firewall, a phone call..."></label>
+      <label>Detected how many minutes ago? <input id="n-ago" type="number" min="0" max="10080" value="0"></label>
+      <label>Severity
+        <select id="n-sev">
+          <option value="">Use the suggestion</option>
+          <option value="P1">P1 Critical</option>
+          <option value="P2">P2 High</option>
+          <option value="P3">P3 Medium</option>
+          <option value="P4">P4 Low</option>
+        </select>
+      </label>
+      <label>Your name <input id="n-who" maxlength="60" placeholder="analyst"></label>
+    </div>
+    <div id="suggestion" class="suggestion" aria-live="polite"></div>
+    <div class="controls">
+      <button id="n-save" type="button" class="primary">Raise alert</button>
+      <span id="n-status" class="status" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <main class="queue-wrap">
+    <div class="queue-head">
+      <h2>Queue</h2>
+      <p class="hint">Most urgent first. A clock turns amber at 75% of its time and red once the deadline has passed.</p>
+    </div>
+    <ol id="queue" class="queue"></ol>
+    <p id="empty" class="empty">No open alerts. Raise one, or load the sample queue to see the clocks running.</p>
+
+    <details class="resolved">
+      <summary>Resolved in the last 24 hours <span id="resolved-count"></span></summary>
+      <ol id="resolved" class="queue"></ol>
+    </details>
+
+    <details class="policy">
+      <summary>Service levels</summary>
+      <table>
+        <thead><tr><th>Severity</th><th>Means</th><th>Acknowledge within</th><th>Resolve within</th></tr></thead>
+        <tbody id="policy"></tbody>
+      </table>
+      <p class="hint">During a major incident, a status update is due every 30 minutes. If personal data may be involved and the breach is reportable, UK GDPR gives 72 hours from discovery to tell the ICO.</p>
+    </details>
+  </main>
+
+  <!-- The incident room. Opens when a major incident is declared. -->
+  <div id="room" class="room" hidden role="dialog" aria-modal="true" aria-labelledby="room-title">
+    <div class="room-inner">
+      <div class="room-top">
+        <span class="beacon big" aria-hidden="true"></span>
+        <div class="room-heading">
+          <p class="room-kicker" id="room-id">Major incident</p>
+          <h2 id="room-title"></h2>
+        </div>
+        <div class="room-tools">
+          <button id="sound" type="button" class="room-btn" aria-pressed="true">Sound on</button>
+          <button id="room-close" type="button" class="room-btn">Minimise</button>
+        </div>
+      </div>
+
+      <div class="clocks">
+        <div class="clock main"><span>Since detection</span><b id="c-elapsed" class="mono">T+0:00</b></div>
+        <div class="clock"><span>Since declared</span><b id="c-declared" class="mono">0:00</b></div>
+        <div class="clock" id="c-update-box"><span id="c-update-label">Next status update due in</span><b id="c-update" class="mono">30:00</b></div>
+        <div class="clock" id="c-ico-box"><span>ICO 72-hour clock</span><b id="c-ico" class="mono"></b>
+          <button id="flag-pd" type="button" class="room-btn small">Personal data may be involved</button></div>
+      </div>
+
+      <div class="commander">
+        <span>Incident commander:</span>
+        <strong id="cmd-name">not named yet</strong>
+        <input id="cmd-input" maxlength="60" placeholder="Name">
+        <button id="cmd-set" type="button" class="room-btn">Name commander</button>
+      </div>
+
+      <div class="room-grid">
+        <section class="room-col" aria-labelledby="cl-title">
+          <h3 id="cl-title">First hour checklist <span id="cl-count"></span></h3>
+          <ol id="checklist" class="checklist"></ol>
+        </section>
+        <section class="room-col" aria-labelledby="tl-title">
+          <h3 id="tl-title">Timeline</h3>
+          <div class="post">
+            <select id="post-kind" aria-label="Entry type">
+              <option value="update">Status update</option>
+              <option value="action">Action taken</option>
+              <option value="decision">Decision</option>
+              <option value="note">Note</option>
+            </select>
+            <input id="post-text" maxlength="2000" placeholder="What is the latest?">
+            <button id="post-send" type="button" class="room-btn">Post</button>
+          </div>
+          <ol id="timeline" class="timeline"></ol>
+        </section>
+      </div>
+
+      <div class="stand-down">
+        <button id="sd-open" type="button" class="room-btn">Stand down</button>
+        <div id="sd-form" class="sd-form" hidden>
+          <textarea id="sd-summary" maxlength="3000" placeholder="What happened, what was done, what is left. At least a couple of sentences."></textarea>
+          <button id="sd-confirm" type="button" class="room-btn danger">Stand down the incident</button>
+        </div>
+        <span id="room-status" class="room-status" aria-live="polite"></span>
+      </div>
+    </div>
+    <div id="stamp" class="stamp" hidden>Major incident declared</div>
+  </div>
+</body>
+</html>

@@ -69,6 +69,9 @@ def _check_manifest(m: dict, folder: Path) -> None:
             need(isinstance(a.get("input_schema"), dict), f"action {a['name']}: needs an input_schema")
             if "probe" in a:
                 need(isinstance(a["probe"], dict), f"action {a['name']}: probe must be an object")
+    if "banner" in m:
+        need(m["banner"] in seen, "banner must name one of the tool's actions")
+        need(next(a for a in actions if a["name"] == m["banner"])["effect"] == "read", "the banner action must be read-only")
     if m["runtime"] == "python":
         need(isinstance(m.get("entry"), str) and _FILE.match(m["entry"]) and m["entry"].endswith(".py"),
              "entry must be a .py file name in the tool folder")

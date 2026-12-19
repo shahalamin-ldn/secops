@@ -22,9 +22,11 @@ BY_ID = {t.id: t for t in TOOLS}
 
 
 def isolate_allowlist(by_id, name):
-    """Point the allowlist tool at a throwaway file, so tests never touch real data."""
+    """Point tools that keep data at throwaway files, so tests never touch real data."""
     module = by_id["allowlist"].module
     module.STORE = module.allowlist.Store(Path(TMP) / f"{name}.json")
+    sla_mod = by_id["alert-sla"].module
+    sla_mod.STORE = sla_mod.sla.Store(Path(TMP) / f"{name}-sla.json")
 
 
 isolate_allowlist(BY_ID, "registry")
@@ -33,7 +35,7 @@ isolate_allowlist(BY_ID, "registry")
 class Registry(unittest.TestCase):
     def test_every_tool_card_loads(self):
         self.assertEqual(PROBLEMS, [])
-        self.assertLessEqual({"ioc-extractor", "attack-tagger", "allowlist", "file-integrity-checker", "password-generator"}, set(BY_ID))
+        self.assertLessEqual({"ioc-extractor", "attack-tagger", "allowlist", "alert-sla", "file-integrity-checker", "password-generator"}, set(BY_ID))
 
     def test_python_tools_are_runnable_and_match_their_cards(self):
         for t in TOOLS:
@@ -223,7 +225,7 @@ class Homepage(ServerBase):
         resp, body = self.request("GET", "/api/tools")
         data = json.loads(body)
         self.assertEqual(len(data["stages"]), 6)
-        self.assertEqual(len(data["planned"]), 25)
+        self.assertEqual(len(data["planned"]), 24)
         self.assertFalse(data["gateway"]["open"])
         tagger = next(t for t in data["tools"] if t["id"] == "attack-tagger")
         self.assertTrue(tagger["ui"])
@@ -289,6 +291,20 @@ class Homepage(ServerBase):
         resp, _ = self.request("POST", "/agent/call", '{"tool":"attack_tagger_tag"}', {"Content-Type": "application/json"})
         self.assertEqual(resp.status, 404)
         self.assertIsNone(self.server.toolbox.agent_token)
+
+    def test_banner_appears_during_a_major_incident(self):
+        self.assertEqual(json.loads(self.request("GET", "/api/banners")[1])["banners"], [])
+        resp, body = self.browser_post("/tools/alert-sla/api/create", {"title": "Ransomware on FIN-FS01", "source": "EDR"})
+        alert_id = json.loads(body)["alert"]["id"]
+        resp, body = self.browser_post("/tools/alert-sla/api/declare", {"alert_id": alert_id, "who": "Shah"})
+        inc_id = json.loads(body)["incident"]["id"]
+        banners = json.loads(self.request("GET", "/api/banners")[1])["banners"]
+        self.assertEqual((banners[0]["level"], banners[0]["id"], banners[0]["link"]), ("p1", inc_id, "tools/alert-sla/"))
+        self.browser_post("/tools/alert-sla/api/stand_down", {"id": inc_id, "summary": "Test incident closed after checks passed."})
+        self.assertEqual(json.loads(self.request("GET", "/api/banners")[1])["banners"], [])
+
+    def test_kill_switch_when_already_closed(self):
+        self.assertEqual(self.browser_post("/api/gateway/close", {})[0].status, 409)
 
     def test_people_cannot_claim_to_be_an_agent(self):
         resp, body = self.browser_post("/tools/allowlist/api/add", {
@@ -429,6 +445,27 @@ class AgentGateway(ServerBase):
     def test_bad_approval_bodies(self):
         self.assertEqual(self.browser_post("/api/approvals/REQ-nope", {"decision": "approve"})[0].status, 404)
         self.assertEqual(self.browser_post("/api/approvals/REQ-nope", {"decision": "yes"})[0].status, 400)
+
+    def test_zz_kill_switch(self):  # runs last in this class: it closes the gateway for good
+        status, data = self.agent({"tool": "allowlist_add", "input": {
+            "type": "ip", "value": "192.0.2.88", "reason": "Waiting when the switch is pulled.", "owner": "tests"}})
+        req_id = data["request_id"]
+        # Only from a toolbox page, never from an agent or another site.
+        self.assertEqual(self.request("POST", "/api/gateway/close", "{}", {"Content-Type": "application/json"})[0].status, 403)
+        self.assertEqual(self.request("POST", "/api/gateway/close", "{}", {"Content-Type": "application/json", **self.auth()},
+                                      port=self.gw_port)[0].status, 404)
+        resp, body = self.browser_post("/api/gateway/close", {})
+        self.assertEqual(resp.status, 200)
+        self.assertGreaterEqual(json.loads(body)["cancelled"], 1)
+        status, _ = self.agent({"tool": "attack_tagger_tag", "input": {"text": "x"}})
+        self.assertEqual(status, 403)
+        self.assertEqual(self.request("GET", f"/agent/requests/{req_id}", headers=self.auth(), port=self.gw_port)[0].status, 403)
+        self.assertEqual(self.server.toolbox.requests[req_id]["status"], "cancelled")
+        cat = json.loads(self.request("GET", "/api/tools")[1])
+        self.assertFalse(cat["gateway"]["open"])
+        self.assertTrue(cat["gateway"]["killed_at"])
+        self.assertEqual(self.browser_post("/api/gateway/close", {})[0].status, 409)
+
 
     def test_rate_limit(self):
         box = self.server.toolbox

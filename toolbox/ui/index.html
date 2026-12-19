@@ -10,6 +10,7 @@
   <script src="app.js" defer></script>
 </head>
 <body>
+  <div id="banners" class="banners" aria-live="assertive"></div>
   <header class="masthead">
     <div class="masthead-text">
       <h1>secops toolbox</h1>
@@ -47,6 +48,10 @@
       <p class="agent-lede">No AI agent is connected. If one were, these rules decide what it may do. It gets the least power that lets it help, and every reply it receives is marked untrusted and scanned for hidden instructions first.</p>
       <div class="rules" id="rules"></div>
       <p class="gateway-line" id="gateway-line"></p>
+      <div class="kill-row" id="kill-row" hidden>
+        <button type="button" class="btn danger" id="kill">Cut off all agents</button>
+        <span class="kill-note" id="kill-note">The kill switch. Closes the agents' door at once and cancels anything waiting. Only a restart reopens it.</span>
+      </div>
 
       <div class="approvals" id="approvals" hidden>
         <h3>Waiting for your approval</h3>

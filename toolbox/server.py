@@ -7,6 +7,8 @@ People's door (default port 8700)
   GET  /api/audit?after=N         audit log entries after N
   GET  /api/approvals             agent requests waiting for a person
   POST /api/approvals/<id>        approve or reject one          {"decision": "approve" | "reject"}
+  GET  /api/banners               urgent news from tools (an active major incident, breached alerts)
+  POST /api/gateway/close         the kill switch: close the agents' door until restart
   GET  /tools/<tool>/...          the tool's own web page, served inside the toolbox
   POST /tools/<tool>/api/<action> what that page calls
 
@@ -66,6 +68,7 @@ class Toolbox:
         self.roadmap = load_roadmap(self.tools)
         self.audit = AuditLog()
         self.gateway_open = agent_gateway
+        self.gateway_killed_at: str | None = None
         self.gateway_port: int | None = None
         self.agent_token = secrets.token_urlsafe(24) if agent_gateway else None
         self._agent_calls: deque[float] = deque()
@@ -82,7 +85,7 @@ class Toolbox:
             "tools": [{**t.public(), "agent": policy.describe(t)} for t in self.tools],
             "planned": self.roadmap,
             "problems": self.problems,
-            "gateway": {"open": self.gateway_open, "port": self.gateway_port, "calls_per_minute": AGENT_CALLS_PER_MINUTE,
+            "gateway": {"open": self.gateway_open, "killed_at": self.gateway_killed_at, "port": self.gateway_port, "calls_per_minute": AGENT_CALLS_PER_MINUTE,
                         "listed_for_agents": len(policy.mcp_tools(self.tools)),
                         "approval_minutes": APPROVAL_TTL_SECONDS // 60},
         }
@@ -116,6 +119,40 @@ class Toolbox:
                 return False
             self._agent_calls.append(now)
             return True
+
+    def banners(self) -> list[dict]:
+        """Ask tools that have something urgent to say (an active major incident, breached alerts)."""
+        out = []
+        for tool in self.tools:
+            action = tool.manifest.get("banner")
+            if not action or not tool.runnable:
+                continue
+            try:
+                status, ctype, payload = tool.run(action, {})
+                data = json.loads(payload) if status == 200 and ctype.startswith("application/json") else {}
+            except Exception:
+                data = {}
+            if data.get("level"):
+                out.append({**data, "tool": tool.id, "tool_name": tool.manifest["name"],
+                            "link": f"tools/{tool.id}/" if tool.public()["ui"] else None})
+        return out
+
+    def kill_gateway(self) -> tuple[int, dict]:
+        """The kill switch. Closes the agents' door for the rest of this run and cancels waiting requests."""
+        with self._req_lock:
+            if not self.gateway_open:
+                return 409, {"error": "The agent gateway is already closed."}
+            self.gateway_open = False
+            self.gateway_killed_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+            cancelled = 0
+            for req in self.requests.values():
+                if req["status"] == "pending":
+                    req["status"] = "cancelled"
+                    cancelled += 1
+        self.audit.record(actor="person", tool="gateway", action="kill switch", effect="write", decision="allowed",
+                          status=200, ms=0, bytes_in=0,
+                          note=f"Agent gateway closed. {cancelled} waiting requests cancelled. Restart the toolbox to reopen.")
+        return 200, {"closed": True, "cancelled": cancelled}
 
     # ---- approvals ----------------------------------------------------------
     def _expire_old(self) -> None:
@@ -323,6 +360,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, {"entries": self.box.audit.since(after)})
         if path == "/api/approvals":
             return self._json(200, {"requests": self.box.pending()})
+        if path == "/api/banners":
+            return self._json(200, {"banners": self.box.banners()})
         if path.startswith("/tools/"):
             return self._tool_page(path)
         return self._json(404, {"error": "Not found."})
@@ -368,6 +407,11 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(404, {"error": "Not found. This port is the agent gateway only."})
         if path.startswith("/api/approvals/"):
             return self._approval(path[len("/api/approvals/"):])
+        if path == "/api/gateway/close":
+            if not self._same_origin(required=True):
+                return self._json(403, {"error": "The kill switch can only be used from the toolbox pages."})
+            status, result = self.box.kill_gateway()
+            return self._json(status, result)
         parts = path.split("/")  # ["", "tools", "<id>", "api", "<action>"]
         if len(parts) != 5 or parts[1] != "tools" or parts[3] != "api":
             return self._json(404, {"error": "Not found."})

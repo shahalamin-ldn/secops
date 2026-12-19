@@ -1,0 +1,387 @@
+{
+  "id": "alert-sla",
+  "name": "Alert SLA timer",
+  "project": 24,
+  "stage": "triage",
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "summary": "Counts down every alert's deadlines by severity, and turns a P1 into a major-incident room with a commander, checklist, update clock and the 72-hour ICO clock.",
+  "banner": "banner",
+  "actions": [
+    {
+      "name": "status",
+      "effect": "read",
+      "description": "The alert queue with both SLA clocks for every alert, active major incidents, and queue metrics (open, at risk, breached, mean time to acknowledge and resolve).",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "probe": {}
+    },
+    {
+      "name": "suggest",
+      "effect": "read",
+      "description": "Suggest a severity (P1 to P4) for alert text, with reasons. Flags machine-speed, automated activity.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "probe": {
+        "text": "Port scan from 203.0.113.9"
+      }
+    },
+    {
+      "name": "banner",
+      "effect": "read",
+      "description": "The most urgent thing to show on the toolbox homepage: an active major incident, or breached alerts.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "create",
+      "effect": "write",
+      "description": "Raise a new alert. Severity is suggested from the title if not given.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "detected_minutes_ago": {
+            "type": "integer"
+          },
+          "who": {
+            "type": "string",
+            "description": "Name of the person (or agent) doing this."
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "acknowledge",
+      "effect": "write",
+      "description": "Acknowledge an alert: someone owns it now. Stops the acknowledge clock.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "who": {
+            "type": "string",
+            "description": "Name of the person (or agent) doing this."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "resolve",
+      "effect": "write",
+      "description": "Resolve an alert with a short explanation. Stops both clocks.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "resolution": {
+            "type": "string"
+          },
+          "who": {
+            "type": "string",
+            "description": "Name of the person (or agent) doing this."
+          }
+        },
+        "required": [
+          "id",
+          "resolution"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "set_severity",
+      "effect": "write",
+      "description": "Change an alert's severity with a reason. Clocks still count from when it was detected.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "P1",
+              "P2",
+              "P3",
+              "P4"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "who": {
+            "type": "string",
+            "description": "Name of the person (or agent) doing this."
+          }
+        },
+        "required": [
+          "id",
+          "severity",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "note",
+      "effect": "write",
+      "description": "Add a note to an alert's timeline.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "who": {
+            "type": "string",
+            "description": "Name of the person (or agent) doing this."
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "declare",
+      "effect": "write",
+      "description": "Declare a major (P1) incident, from an alert or with a title. Opens the incident room.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "alert_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "commander": {
+            "type": "string"
+          },
+          "who": {
+            "type": "string",
+            "description": "Name of the person (or agent) doing this."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "post",
+      "effect": "write",
+      "description": "Post to an incident timeline: a status update (resets the 30-minute update clock), action, decision or note.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "update",
+              "action",
+              "decision",
+              "note"
+            ]
+          },
+          "who": {
+            "type": "string",
+            "description": "Name of the person (or agent) doing this."
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "assign",
+      "effect": "write",
+      "description": "Name the incident commander.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "commander": {
+            "type": "string"
+          },
+          "who": {
+            "type": "string",
+            "description": "Name of the person (or agent) doing this."
+          }
+        },
+        "required": [
+          "id",
+          "commander"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "check",
+      "effect": "write",
+      "description": "Tick or untick an item on the incident checklist.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "item": {
+            "type": "string",
+            "enum": [
+              "commander",
+              "bridge",
+              "scope",
+              "contain",
+              "evidence",
+              "ai_kill",
+              "notify",
+              "first_update",
+              "recovery"
+            ]
+          },
+          "done": {
+            "type": "boolean"
+          },
+          "who": {
+            "type": "string",
+            "description": "Name of the person (or agent) doing this."
+          }
+        },
+        "required": [
+          "id",
+          "item"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "flag_personal_data",
+      "effect": "write",
+      "description": "Record that personal data may be involved, starting the UK GDPR 72-hour ICO reporting clock.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "who": {
+            "type": "string",
+            "description": "Name of the person (or agent) doing this."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "stand_down",
+      "effect": "write",
+      "description": "Stand down a major incident with a summary. Resolves its linked alerts.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "who": {
+            "type": "string",
+            "description": "Name of the person (or agent) doing this."
+          }
+        },
+        "required": [
+          "id",
+          "summary"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "load_sample",
+      "effect": "write",
+      "description": "Load the synthetic sample queue.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "who": {
+            "type": "string",
+            "description": "Name of the person (or agent) doing this."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

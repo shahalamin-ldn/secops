@@ -312,12 +312,13 @@ function drawAgent() {
       h("h3", {}, title, h("b", { text: String(counts[key] || 0) })),
       h("p", { text: text }))));
   const g = catalogue.gateway;
+  $("kill-row").hidden = !g.open;
   const gd = $("st-gateway");
   gd.textContent = g.open ? "Open" : "Closed";
   gd.className = g.open ? "open" : "closed";
   $("gateway-line").replaceChildren(
-    h("strong", { text: g.open ? "The gateway is open. " : "The gateway is closed. " }),
-    g.open
+    h("strong", { text: g.open ? "The gateway is open. " : g.killed_at ? "The gateway was shut with the kill switch. " : "The gateway is closed. " }),
+    g.killed_at ? `No agent can call any tool until the toolbox is restarted with --agent-gateway (which also issues a new token).` : g.open
       ? `Agents use their own door on port ${g.port}, with the token printed at start-up. They can see ${g.listed_for_agents} actions, make at most ${g.calls_per_minute} calls a minute, and every input is checked against the tool's schema. Changes wait below for you, for up to ${g.approval_minutes} minutes.`
       : `Started with --agent-gateway, agents get their own door on a separate port. It shows them ${g.listed_for_agents} actions, needs a token, allows at most ${g.calls_per_minute} calls a minute, checks every input, and sends anything that changes something to you for approval.`);
 }
@@ -363,6 +364,94 @@ function setupThemeToggle() {
     try { localStorage.setItem("secops-theme", next); } catch { /* not remembered, still switched */ }
     label();
   });
+}
+
+// ---- banners and the kill switch --------------------------------------------------------
+
+let bannerData = [];
+let bannerAt = 0;
+
+function clock(seconds) {
+  const neg = seconds < 0;
+  let t = Math.abs(Math.trunc(seconds));
+  const hh = Math.floor(t / 3600); t -= hh * 3600;
+  const mm = Math.floor(t / 60); const ss = t - mm * 60;
+  const p = (n) => String(n).padStart(2, "0");
+  return (neg ? "-" : "") + (hh ? `${hh}:${p(mm)}:${p(ss)}` : `${mm}:${p(ss)}`);
+}
+
+async function killSwitch(btn, note) {
+  if (btn.dataset.armed !== "yes") {  // two clicks, so it is never pressed by accident
+    btn.dataset.armed = "yes";
+    btn.textContent = "Click again to cut off all agents";
+    setTimeout(() => { if (btn.isConnected) { btn.dataset.armed = ""; btn.textContent = "Cut off all agents"; } }, 4000);
+    return;
+  }
+  btn.disabled = true;
+  try {
+    const res = await fetch("api/gateway/close", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Could not close the gateway.");
+    if (note) note.textContent = `Gateway closed. ${data.cancelled} waiting requests cancelled.`;
+    catalogue = await (await fetch("api/tools")).json();
+    drawAgent();
+    pollBanners();
+    pollAudit();
+    pollApprovals();
+  } catch (err) {
+    if (note) note.textContent = err.message;
+    btn.disabled = false;
+  }
+}
+
+function drawBanners() {
+  $("banners").replaceChildren(...bannerData.map((b) => {
+    if (b.level === "p1") {
+      const kill = catalogue?.gateway.open ? h("button", { type: "button", class: "btn danger", text: "Cut off all agents" }) : null;
+      if (kill) kill.addEventListener("click", () => killSwitch(kill, null));
+      return h("div", { class: "banner p1", role: "alert" },
+        h("span", { class: "banner-beacon", "aria-hidden": "true" }),
+        h("strong", { text: `Major incident ${b.id}: ${b.title}` }),
+        h("span", { class: "mono b-elapsed", "data-base": b.elapsed_s }),
+        h("span", { class: "b-update", "data-base": b.next_update_s }),
+        b.count > 1 ? h("span", { text: `(${b.count} active)` }) : null,
+        h("span", { class: "spacer" }), kill,
+        b.link ? h("a", { class: "btn", href: b.link, text: "Open incident room" }) : null);
+    }
+    return h("div", { class: "banner breach" },
+      h("strong", { text: `${b.count} alert${b.count === 1 ? " has" : "s have"} missed a deadline` }),
+      h("span", { text: `in the ${b.tool_name}.` }), h("span", { class: "spacer" }),
+      b.link ? h("a", { class: "btn", href: b.link, text: "Open the queue" }) : null);
+  }));
+  tickBanners();
+}
+
+function tickBanners() {
+  const gone = Math.floor((Date.now() - bannerAt) / 1000);
+  for (const el of document.querySelectorAll(".b-elapsed")) el.textContent = `T+${clock(Number(el.dataset.base) + gone)}`;
+  for (const el of document.querySelectorAll(".b-update")) {
+    const left = Number(el.dataset.base) - gone;
+    el.textContent = left >= 0 ? `next update in ${clock(left)}` : `status update overdue ${clock(-left)}`;
+  }
+}
+
+async function pollBanners() {
+  if (document.visibilityState !== "visible") return;
+  let fresh;
+  try { fresh = (await (await fetch("api/banners")).json()).banners; } catch { return; }
+  bannerAt = Date.now();
+  const shape = JSON.stringify(fresh.map((b) => [b.level, b.id, b.count, b.title])) + String(catalogue?.gateway.open);
+  bannerData = fresh;
+  if (shape !== drawBanners.shape || document.querySelector(".banner .btn.danger[data-armed='yes']") === null) {
+    if (shape !== drawBanners.shape) { drawBanners.shape = shape; drawBanners(); return; }
+  }
+  // same banners: just refresh the numbers so an armed kill switch is not reset
+  for (const [i, b] of fresh.entries()) {
+    const el = $("banners").children[i];
+    el?.querySelector(".b-elapsed")?.setAttribute("data-base", b.elapsed_s);
+    el?.querySelector(".b-update")?.setAttribute("data-base", b.next_update_s);
+  }
+  tickBanners();
 }
 
 // ---- approvals ------------------------------------------------------------------------
@@ -441,9 +530,13 @@ async function start() {
   });
   await runHealthChecks();
   if (MOTION) requestAnimationFrame(animate);
+  $("kill").addEventListener("click", () => killSwitch($("kill"), $("kill-note")));
   pollAudit();
   pollApprovals();
+  pollBanners();
   setInterval(() => { pollAudit(); pollApprovals(); }, 2500);
+  setInterval(pollBanners, 5000);
+  setInterval(tickBanners, 1000);
   document.addEventListener("visibilitychange", () => { pollAudit(); pollApprovals(); });
 }
 
