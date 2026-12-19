@@ -1,0 +1,46 @@
+{
+  "id": "login-baseline",
+  "name": "Baseline login behaviour profiler",
+  "project": 1,
+  "stage": "detect",
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "summary": "Learns each account's normal sign-in hours, days, places, networks, devices and apps, then scores new sign-ins with reasons. Multi-signal on purpose: an attacker or AI agent copying the usual hour still stands out, and clockwork automation is told apart from people.",
+  "actions": [
+    {
+      "name": "profile",
+      "effect": "read",
+      "description": "Learn baselines from sign-in records (CSV or JSON) and score the test period, or use the sample. Saves nothing.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean"
+          },
+          "test_from": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "probe": {
+        "sample": true
+      }
+    },
+    {
+      "name": "sample_csv",
+      "effect": "read",
+      "description": "Get the synthetic four weeks of sign-ins.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login baseline profiler</title>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="kit.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a id="toolbox-link" class="toolbox-link" href="../../" hidden>Back to the toolbox</a>
+    <h1>Login baseline profiler</h1>
+    <p class="lede">Learns each person's normal (hours, days, places, networks, devices, apps), then scores today's sign-ins against it with the reasons. Normal is personal: 23:00 is fine for the night shift and odd for the accountant.</p>
+    <div class="load">
+      <button type="button" class="primary" id="sample">Load four weeks of sample sign-ins</button>
+      <label class="quiet file-btn">Open sign-ins (CSV or JSON)<input type="file" id="file" accept=".csv,.json,.txt"></label>
+      <span class="msg" id="msg" aria-live="polite"></span>
+    </div>
+  </header>
+  <main class="main" id="main" hidden>
+    <div id="overview"></div>
+    <div class="two">
+      <section class="block"><h2>Today's sign-ins, oddest first</h2><div id="list"></div></section>
+      <aside class="block" id="detail" aria-live="polite"></aside>
+    </div>
+  </main>
+</body>
+</html>

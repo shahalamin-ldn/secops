@@ -1,0 +1,13 @@
+tr.clickable { cursor: pointer; }
+tr.clickable:hover, tr.clickable:focus-visible { background: var(--idle-wash); outline: none; }
+#detail { display: grid; gap: 0.6rem; align-content: start; position: sticky; top: 0.8rem; }
+@media (max-width: 900px) { #detail { position: static; } }
+.verdict { display: grid; gap: 0.15rem; padding: 0.8rem 1rem; border-radius: 6px; background: var(--wash); border: 1px solid var(--tone); }
+.verdict b { font: 400 2rem/1.1 "Departure Mono", var(--mono); color: var(--tone); text-transform: capitalize; }
+#detail h3 { font-size: 0.9rem; margin: 0.3rem 0 0; }
+.hours { display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; height: 2.2rem; }
+.hr { background: var(--accent); opacity: calc(0.12 + var(--v) * 0.88); border-radius: 2px; }
+.hr.now { outline: 2px solid var(--rust); outline-offset: 1px; background: var(--rust); opacity: 1; }
+.hour-axis { display: flex; justify-content: space-between; margin-top: -0.3rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
+.chips .label { min-width: 5rem; }
