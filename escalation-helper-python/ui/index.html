@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Escalation decision helper</title>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a id="toolbox-link" class="toolbox-link" href="../../" hidden>Back to the toolbox</a>
+    <h1>Escalation decision helper</h1>
+    <p class="lede">Answer what you know about an alert. You get its priority, who to bring in and by when, what to do first, what not to do, the clocks that are running, and a message ready to send. Every recommendation shows the rule behind it.</p>
+    <div class="samples" id="samples"><span class="label">Try an example:</span></div>
+  </header>
+  <main class="main">
+    <form class="panel form" id="form" autocomplete="off">
+      <label class="field"><span>Title</span><input id="title" maxlength="120" placeholder="Shadow copies deleted across file servers"></label>
+      <label class="field"><span>One-line summary</span><textarea id="summary" rows="2" maxlength="600" placeholder="What you saw, where, and when"></textarea></label>
+      <label class="field"><span>Discovered (UTC)</span><input id="discovered" type="datetime-local"></label>
+      <div id="questions"></div>
+      <fieldset class="flags"><legend>Also true</legend><div id="flags"></div></fieldset>
+    </form>
+    <section class="result" id="result" aria-live="polite"></section>
+  </main>
+</body>
+</html>
