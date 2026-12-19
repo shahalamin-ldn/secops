@@ -5,6 +5,9 @@
 
 const $ = (id) => document.getElementById(id);
 
+// When this tool is opened from the secops toolbox, offer a way back.
+if (location.pathname.startsWith("/tools/")) $("toolbox-link").hidden = false;
+
 const TYPE_ORDER = ["url", "domain", "ipv4", "ipv6", "email", "sha256", "sha1", "md5", "cve", "mitre_technique", "secret"];
 const TYPE_LABELS = {
   url: "URLs", domain: "Domains", ipv4: "IPv4 addresses", ipv6: "IPv6 addresses", email: "Email addresses",
@@ -210,7 +213,7 @@ async function run() {
   button.disabled = true;
   setStatus("Analysing\u2026");
   try {
-    const response = await fetch("/api/extract", {
+    const response = await fetch("api/extract", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -247,7 +250,7 @@ function download(name, content, type) {
 
 async function loadSample() {
   try {
-    const response = await fetch("/sample.txt");
+    const response = await fetch("sample.txt");
     $("input").value = await response.text();
     setTab("edit");
     setStatus("Sample loaded. It is made-up data. Press Extract indicators.");

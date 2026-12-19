@@ -77,7 +77,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self._host_ok():
             return self._json(403, {"error": "Unexpected Host header."})
-        if self.path != "/api/extract":
+        action = self.path[len("/api/"):] if self.path.startswith("/api/") else None
+        if action not in ACTIONS:
             return self._json(404, {"error": "Not found."})
         origin = self.headers.get("Origin")
         if origin is not None and origin != f"http://{self.headers.get('Host', '')}":
@@ -92,25 +93,51 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(413, {"error": "Request is too large."})
         try:
             body = json.loads(self.rfile.read(length).decode("utf-8"))
-            text = body["text"]
-            options = body.get("options", {})
-            if not isinstance(text, str) or not isinstance(options, dict):
-                raise TypeError
-        except (ValueError, KeyError, TypeError):
-            return self._json(400, {"error": "Send JSON like {\"text\": \"...\", \"options\": {}}."})
-        try:
-            result = ioc_extractor.extract(
-                text,
-                include_internal=bool(options.get("include_internal", False)),
-                filter_benign=bool(options.get("filter_benign", True)),
-                keep_file_like_tlds=bool(options.get("keep_file_like_tlds", False)),
-            )
-        except ValueError as exc:
-            return self._json(413, {"error": str(exc)})
-        except Exception:  # never leak internals to the page
-            return self._json(500, {"error": "Something went wrong while analysing the text."})
-        result["exports"] = {"csv": ioc_extractor.to_csv(result), "text": ioc_extractor.to_text(result)}
-        self._json(200, result)
+        except ValueError:
+            body = None
+        status, content_type, payload = run_action(action, body)
+        self._send(status, payload, content_type)
+
+
+def _error(status: int, message: str):
+    return status, "application/json; charset=utf-8", json.dumps({"error": message}).encode("utf-8")
+
+
+def _extract(body):
+    try:
+        text = body["text"]
+        options = body.get("options", {})
+        if not isinstance(text, str) or not isinstance(options, dict):
+            raise TypeError
+    except (KeyError, TypeError, AttributeError):
+        return _error(400, "Send JSON like {\"text\": \"...\", \"options\": {}}.")
+    try:
+        result = ioc_extractor.extract(
+            text,
+            include_internal=bool(options.get("include_internal", False)),
+            filter_benign=bool(options.get("filter_benign", True)),
+            keep_file_like_tlds=bool(options.get("keep_file_like_tlds", False)),
+        )
+    except ValueError as exc:
+        return _error(413, str(exc))
+    except Exception:  # never leak internals to the page
+        return _error(500, "Something went wrong while analysing the text.")
+    result["exports"] = {"csv": ioc_extractor.to_csv(result), "text": ioc_extractor.to_text(result)}
+    return 200, "application/json; charset=utf-8", json.dumps(result).encode("utf-8")
+
+
+# Every action the UI (or the toolbox) can call: name -> function(body) -> (status, content type, bytes).
+# The security checks on the request itself (host, origin, JSON, size) happen before this.
+ACTIONS = {"extract": _extract}
+
+
+def run_action(action: str, body) -> tuple[int, str, bytes]:
+    """Run one action on an already-parsed JSON body. Used by this server and by the toolbox."""
+    if action not in ACTIONS:
+        return _error(404, "Not found.")
+    if not isinstance(body, dict):
+        return _error(400, "Send a JSON object.")
+    return ACTIONS[action](body)
 
 
 def make_server(port: int = 8765) -> ThreadingHTTPServer:

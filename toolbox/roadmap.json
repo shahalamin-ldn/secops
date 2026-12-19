@@ -1,0 +1,31 @@
+{
+  "note": "Projects from the 28-project plan that are not built yet. Built ones are found from each folder's tool.json.",
+  "planned": [
+    {"project": 1, "name": "Baseline login behaviour profiler", "stage": "detect"},
+    {"project": 2, "name": "Suspicious parent-child process mapper", "stage": "detect"},
+    {"project": 3, "name": "Rare binary execution detector", "stage": "detect"},
+    {"project": 4, "name": "Service restart frequency monitor", "stage": "detect"},
+    {"project": 5, "name": "Executable path anomaly detector", "stage": "detect"},
+    {"project": 6, "name": "New outbound IP and domain tracker", "stage": "detect"},
+    {"project": 7, "name": "Command length outlier detector", "stage": "detect"},
+    {"project": 8, "name": "Password spray simulator (local lab)", "stage": "test"},
+    {"project": 9, "name": "LOLBIN abuse mapper", "stage": "test"},
+    {"project": 10, "name": "Privilege discovery script", "stage": "test"},
+    {"project": 11, "name": "Recon automation tool (own lab)", "stage": "test"},
+    {"project": 12, "name": "Social engineering scenario generator", "stage": "test"},
+    {"project": 13, "name": "Attack path diagrammer", "stage": "test"},
+    {"project": 14, "name": "Command obfuscation playground", "stage": "test"},
+    {"project": 15, "name": "Suspicious login story builder", "stage": "investigate"},
+    {"project": 16, "name": "User risk scoring tool", "stage": "investigate"},
+    {"project": 17, "name": "File activity diff checker", "stage": "investigate"},
+    {"project": 18, "name": "Alert noise reduction filter", "stage": "triage"},
+    {"project": 20, "name": "Case evidence correlation tool", "stage": "investigate"},
+    {"project": 21, "name": "False positive explanation generator", "stage": "triage"},
+    {"project": 22, "name": "Alert triage simulator", "stage": "triage"},
+    {"project": 23, "name": "Shift handoff report generator", "stage": "report"},
+    {"project": 24, "name": "Alert SLA timer", "stage": "triage"},
+    {"project": 25, "name": "Known-good allowlist manager", "stage": "triage"},
+    {"project": 27, "name": "Escalation decision helper", "stage": "triage"},
+    {"project": 28, "name": "Daily SOC metrics dashboard", "stage": "report"}
+  ]
+}

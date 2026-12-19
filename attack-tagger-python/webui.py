@@ -65,37 +65,6 @@ class Handler(BaseHTTPRequestHandler):
     def _host_ok(self) -> bool:
         return self.headers.get("Host", "").lower() in self.server.allowed_hosts
 
-    def _read_json(self):
-        """Check the request and return the JSON body, or send an error and return None."""
-        if not self._host_ok():
-            self._json(403, {"error": "Unexpected Host header."})
-            return None
-        origin = self.headers.get("Origin")
-        if origin is not None and origin != f"http://{self.headers.get('Host', '')}":
-            self._json(403, {"error": "Cross-site requests are not allowed."})
-            return None
-        if not self.headers.get("Content-Type", "").lower().startswith("application/json"):
-            self._json(415, {"error": "Send the request as application/json."})
-            return None
-        try:
-            length = int(self.headers.get("Content-Length", ""))
-        except ValueError:
-            self._json(411, {"error": "Content-Length is required."})
-            return None
-        if length < 0 or length > MAX_BODY:
-            self._json(413, {"error": "Request is too large."})
-            return None
-        try:
-            body = json.loads(self.rfile.read(length).decode("utf-8"))
-            if not isinstance(body, dict) or not isinstance(body["text"], str):
-                raise TypeError
-            if not isinstance(body.get("options", {}), dict):
-                raise TypeError
-            return body
-        except (ValueError, KeyError, TypeError):
-            self._json(400, {"error": 'Send JSON like {"text": "...", "options": {}}.'})
-            return None
-
     def do_GET(self):
         if not self._host_ok():
             return self._json(403, {"error": "Unexpected Host header."})
@@ -111,30 +80,78 @@ class Handler(BaseHTTPRequestHandler):
         self._send(200, (UI_DIR / name).read_bytes(), content_type)
 
     def do_POST(self):
-        if self.path not in ("/api/tag", "/api/export"):
-            if not self._host_ok():
-                return self._json(403, {"error": "Unexpected Host header."})
+        if not self._host_ok():
+            return self._json(403, {"error": "Unexpected Host header."})
+        action = self.path[len("/api/"):] if self.path.startswith("/api/") else None
+        if action not in ACTIONS:
             return self._json(404, {"error": "Not found."})
-        body = self._read_json()
-        if body is None:
-            return
-        options = body.get("options", {})
+        origin = self.headers.get("Origin")
+        if origin is not None and origin != f"http://{self.headers.get('Host', '')}":
+            return self._json(403, {"error": "Cross-site requests are not allowed."})
+        if not self.headers.get("Content-Type", "").lower().startswith("application/json"):
+            return self._json(415, {"error": "Send the request as application/json."})
         try:
-            result = attack_tagger.tag(body["text"], include_possible=bool(options.get("include_possible", True)))
-        except ValueError as exc:
-            return self._json(413, {"error": str(exc)})
-        except Exception:  # never leak internals to the page
-            return self._json(500, {"error": "Something went wrong while analysing the text."})
+            length = int(self.headers.get("Content-Length", ""))
+        except ValueError:
+            return self._json(411, {"error": "Content-Length is required."})
+        if length < 0 or length > MAX_BODY:
+            return self._json(413, {"error": "Request is too large."})
+        try:
+            body = json.loads(self.rfile.read(length).decode("utf-8"))
+        except ValueError:
+            body = None
+        status, content_type, payload = run_action(action, body)
+        self._send(status, payload, content_type)
 
-        if self.path == "/api/tag":
-            return self._json(200, result)
 
-        fmt = body.get("format")
-        keep = body.get("keep")
-        if fmt not in EXPORTS or not (keep is None or (isinstance(keep, list) and all(isinstance(k, str) for k in keep))):
-            return self._json(400, {"error": "Choose a format (text, csv, navigator or json) and a list of IDs to keep."})
-        content_type, render = EXPORTS[fmt]
-        self._send(200, render(result, None if keep is None else set(keep)).encode("utf-8"), content_type)
+def _error(status: int, message: str):
+    return status, "application/json; charset=utf-8", json.dumps({"error": message}).encode("utf-8")
+
+
+def _analyse(body):
+    """Validate the body and tag the text. Returns (result, None) or (None, error response)."""
+    if not isinstance(body.get("text"), str) or not isinstance(body.get("options", {}), dict):
+        return None, _error(400, 'Send JSON like {"text": "...", "options": {}}.')
+    options = body.get("options", {})
+    try:
+        return attack_tagger.tag(body["text"], include_possible=bool(options.get("include_possible", True))), None
+    except ValueError as exc:
+        return None, _error(413, str(exc))
+    except Exception:  # never leak internals to the page
+        return None, _error(500, "Something went wrong while analysing the text.")
+
+
+def _tag(body):
+    result, err = _analyse(body)
+    if err:
+        return err
+    return 200, "application/json; charset=utf-8", json.dumps(result).encode("utf-8")
+
+
+def _export(body):
+    result, err = _analyse(body)
+    if err:
+        return err
+    fmt = body.get("format")
+    keep = body.get("keep")
+    if fmt not in EXPORTS or not (keep is None or (isinstance(keep, list) and all(isinstance(k, str) for k in keep))):
+        return _error(400, "Choose a format (text, csv, navigator or json) and a list of IDs to keep.")
+    content_type, render = EXPORTS[fmt]
+    return 200, content_type, render(result, None if keep is None else set(keep)).encode("utf-8")
+
+
+# Every action the UI (or the toolbox) can call: name -> function(body) -> (status, content type, bytes).
+# The security checks on the request itself (host, origin, JSON, size) happen before this.
+ACTIONS = {"tag": _tag, "export": _export}
+
+
+def run_action(action: str, body) -> tuple[int, str, bytes]:
+    """Run one action on an already-parsed JSON body. Used by this server and by the toolbox."""
+    if action not in ACTIONS:
+        return _error(404, "Not found.")
+    if not isinstance(body, dict):
+        return _error(400, "Send a JSON object.")
+    return ACTIONS[action](body)
 
 
 def make_server(port: int = 8766) -> ThreadingHTTPServer:

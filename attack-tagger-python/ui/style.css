@@ -135,3 +135,6 @@ details.ruled summary { cursor: pointer; font-family: var(--serif); font-weight:
 .exports[hidden] { display: none; }
 .credit { margin-top: 1.25rem; font-size: 0.8rem; color: var(--ink-soft); max-width: 70ch; }
 .credit[hidden] { display: none; }
+
+.toolbox-link { display: inline-block; margin-bottom: 0.4rem; font-size: 0.85rem; color: var(--accent); }
+.toolbox-link[hidden] { display: none; }

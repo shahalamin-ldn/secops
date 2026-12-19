@@ -5,6 +5,9 @@
 
 const $ = (id) => document.getElementById(id);
 
+// When this tool is opened from the secops toolbox, offer a way back.
+if (location.pathname.startsWith("/tools/")) $("toolbox-link").hidden = false;
+
 let lastResult = null;
 let lastText = "";
 const dismissed = new Set(); // IDs the analyst unticked
@@ -198,7 +201,7 @@ async function run() {
   button.disabled = true;
   setStatus("Working\u2026");
   try {
-    const response = await post("/api/tag", { text, options: { include_possible: $("opt-possible").checked } });
+    const response = await post("api/tag", { text, options: { include_possible: $("opt-possible").checked } });
     lastResult = await response.json();
     lastText = text;
     dismissed.clear();
@@ -220,7 +223,7 @@ async function run() {
 }
 
 async function exported(format) {
-  const response = await post("/api/export", { text: lastText, format, keep: kept(), options: { include_possible: $("opt-possible").checked } });
+  const response = await post("api/export", { text: lastText, format, keep: kept(), options: { include_possible: $("opt-possible").checked } });
   return response.text();
 }
 
@@ -235,7 +238,7 @@ function download(name, content, type) {
 
 async function loadSample() {
   try {
-    $("input").value = await (await fetch("/sample.txt")).text();
+    $("input").value = await (await fetch("sample.txt")).text();
     setTab("edit");
     setStatus("Sample loaded. It is made-up data. Press Suggest techniques.");
   } catch {

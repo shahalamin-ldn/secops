@@ -1,0 +1,352 @@
+"""The toolbox web server: one local address for the homepage, every tool, and the agent gateway.
+
+Routes
+  GET  /                          homepage
+  GET  /api/tools                 tool cards, workflow stages, roadmap, agent rules
+  GET  /api/health/<tool>         runs the tool's built-in probe and times it
+  GET  /api/audit?after=N         audit log entries after N
+  GET  /tools/<tool>/...          the tool's own web page, served inside the toolbox
+  POST /tools/<tool>/api/<action> what that page calls (a person in a browser)
+  GET  /agent/tools               the tool list an agent may see (MCP shape)   [gateway only]
+  POST /agent/call                the only door an agent is given              [gateway only]
+
+Security, same as the standalone tools plus the agent rules:
+  - listens on 127.0.0.1 only; Host header checked (stops DNS rebinding)
+  - POSTs must be JSON, same-origin, size-capped; browser calls must carry our Origin
+  - strict Content-Security-Policy, no third-party code
+  - the agent gateway is closed unless started with --agent-gateway, needs a token printed
+    at start-up, is rate-limited, validates input against each tool's schema, applies
+    policy.py, and marks and scans everything it returns
+"""
+from __future__ import annotations
+
+import hmac
+import json
+import secrets
+import shutil
+import threading
+import time
+from collections import deque
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+from . import policy
+from .audit import AuditLog
+from .registry import STAGES, TOOLBOX_DIR, load_roadmap, load_tools
+
+UI_DIR = TOOLBOX_DIR / "ui"
+CSP = (
+    "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
+    "img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+)
+TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8"}
+HOME_FILES = {"/": "index.html", "/app.js": "app.js", "/style.css": "style.css"}
+TOOL_FILES = {"": "index.html", "index.html": "index.html", "app.js": "app.js", "style.css": "style.css"}
+AGENT_CALLS_PER_MINUTE = 60
+JSON_TYPE = "application/json; charset=utf-8"
+
+
+class Toolbox:
+    """Everything the handler needs, built once at start-up."""
+
+    def __init__(self, agent_gateway: bool = False, root: Path | None = None):
+        self.tools, self.problems = load_tools(root) if root else load_tools()
+        self.by_id = {t.id: t for t in self.tools}
+        self.roadmap = load_roadmap(self.tools)
+        self.audit = AuditLog()
+        self.gateway_open = agent_gateway
+        self.agent_token = secrets.token_urlsafe(24) if agent_gateway else None
+        self._agent_calls: deque[float] = deque()
+        self._rate_lock = threading.Lock()
+        ioc = self.by_id.get("ioc-extractor")
+        self.scanner = getattr(ioc.module, "ioc_extractor", None) if ioc and ioc.runnable else None
+        self.max_body = max([t.max_body for t in self.tools if t.runnable] + [65536]) + 4096
+
+    def catalogue(self) -> dict:
+        return {
+            "stages": STAGES,
+            "tools": [{**t.public(), "agent": policy.describe(t)} for t in self.tools],
+            "planned": self.roadmap,
+            "problems": self.problems,
+            "gateway": {"open": self.gateway_open, "calls_per_minute": AGENT_CALLS_PER_MINUTE,
+                        "listed_for_agents": len(policy.mcp_tools(self.tools))},
+        }
+
+    def health(self, tool) -> dict:
+        if tool.manifest["runtime"] == "powershell":
+            found = shutil.which("pwsh") is not None
+            return {"state": "script", "detail": "PowerShell 7 found" if found else "Run it in PowerShell 7 (pwsh)"}
+        if not tool.runnable:
+            return {"state": "failed", "detail": "Not loaded"}
+        probes = [(n, a["probe"]) for n, a in tool.actions.items() if "probe" in a]
+        if not probes:
+            return {"state": "ready", "detail": "Loaded (no self-test defined)", "ms": 0}
+        start = time.perf_counter()
+        for name, probe in probes:
+            try:
+                status, _, _ = tool.run(name, dict(probe))
+            except Exception:
+                status = 500
+            if status != 200:
+                return {"state": "failed", "detail": f"Self-test of {name} returned {status}"}
+        ms = (time.perf_counter() - start) * 1000
+        return {"state": "ready", "detail": "Self-test passed", "ms": round(ms, 1)}
+
+    def allow_agent_call(self) -> bool:
+        now = time.monotonic()
+        with self._rate_lock:
+            while self._agent_calls and now - self._agent_calls[0] > 60:
+                self._agent_calls.popleft()
+            if len(self._agent_calls) >= AGENT_CALLS_PER_MINUTE:
+                return False
+            self._agent_calls.append(now)
+            return True
+
+
+def check_input(schema: dict, value, path: str = "input") -> str | None:
+    """A small JSON Schema check (type, required, properties, enum, items, additionalProperties).
+
+    The gateway refuses anything that does not match the tool's declared input, before the tool runs.
+    Returns an error message, or None when the value fits.
+    """
+    kind = schema.get("type")
+    types = {"object": dict, "string": str, "boolean": bool, "array": list}
+    if kind in types and (not isinstance(value, types[kind]) or (kind != "boolean" and isinstance(value, bool))):
+        return f"{path} must be a {kind}"
+    if "enum" in schema and value not in schema["enum"]:
+        return f"{path} must be one of {schema['enum']}"
+    if kind == "object":
+        props = schema.get("properties", {})
+        for key in schema.get("required", []):
+            if key not in value:
+                return f"{path}.{key} is required"
+        for key, item in value.items():
+            if key not in props:
+                if schema.get("additionalProperties", True) is False:
+                    return f"{path}.{key} is not allowed"
+                continue
+            err = check_input(props[key], item, f"{path}.{key}")
+            if err:
+                return err
+    if kind == "array" and "items" in schema:
+        for i, item in enumerate(value):
+            err = check_input(schema["items"], item, f"{path}[{i}]")
+            if err:
+                return err
+    return None
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "secops-toolbox"
+    sys_version = ""
+
+    def log_message(self, fmt, *args):  # never log request contents
+        pass
+
+    @property
+    def box(self) -> Toolbox:
+        return self.server.toolbox
+
+    # ---- responses -------------------------------------------------------
+    def _send(self, status: int, body: bytes, content_type: str, extra: dict | None = None):
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Content-Security-Policy", CSP)
+        for k, v in (extra or {}).items():
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _json(self, status: int, payload, extra: dict | None = None):
+        self._send(status, json.dumps(payload).encode("utf-8"), JSON_TYPE, extra)
+
+    def _host_ok(self) -> bool:
+        return self.headers.get("Host", "").lower() in self.server.allowed_hosts
+
+    def _same_origin(self, required: bool) -> bool:
+        origin = self.headers.get("Origin")
+        if origin is None:
+            return not required
+        return origin == f"http://{self.headers.get('Host', '')}"
+
+    def _read_json(self, limit: int):
+        """Content type, length and JSON checks. Returns (body, raw length) or (None, 0) after sending an error."""
+        if not self.headers.get("Content-Type", "").lower().startswith("application/json"):
+            self._json(415, {"error": "Send the request as application/json."})
+            return None, 0
+        try:
+            length = int(self.headers.get("Content-Length", ""))
+        except ValueError:
+            self._json(411, {"error": "Content-Length is required."})
+            return None, 0
+        if length < 0 or length > limit:
+            self._json(413, {"error": "Request is too large."})
+            return None, 0
+        try:
+            return json.loads(self.rfile.read(length).decode("utf-8")), length
+        except ValueError:
+            self._json(400, {"error": "The body is not valid JSON."})
+            return None, 0
+
+    # ---- GET -------------------------------------------------------------
+    def do_GET(self):
+        if not self._host_ok():
+            return self._json(403, {"error": "Unexpected Host header."})
+        url = urlsplit(self.path)
+        path = url.path
+        if path == "/favicon.ico":
+            return self._send(204, b"", "image/x-icon")
+        if path in HOME_FILES:
+            name = HOME_FILES[path]
+            return self._send(200, (UI_DIR / name).read_bytes(), TYPES[Path(name).suffix])
+        if path == "/api/tools":
+            return self._json(200, self.box.catalogue())
+        if path.startswith("/api/health/"):
+            tool = self.box.by_id.get(path[len("/api/health/"):])
+            if tool is None:
+                return self._json(404, {"error": "No such tool."})
+            return self._json(200, self.box.health(tool))
+        if path == "/api/audit":
+            try:
+                after = int(parse_qs(url.query).get("after", ["0"])[0])
+            except ValueError:
+                after = 0
+            return self._json(200, {"entries": self.box.audit.since(after)})
+        if path == "/agent/tools":
+            if not self._agent_ok():
+                return
+            return self._json(200, {"tools": policy.mcp_tools(self.box.tools)})
+        if path.startswith("/tools/"):
+            return self._tool_page(path)
+        return self._json(404, {"error": "Not found."})
+
+    def _tool_page(self, path: str):
+        parts = path.split("/")  # ["", "tools", "<id>", ...]
+        tool = self.box.by_id.get(parts[2]) if len(parts) > 2 else None
+        if tool is None or not tool.public()["ui"]:
+            return self._json(404, {"error": "No such tool page."})
+        if len(parts) == 3:  # /tools/<id> -> /tools/<id>/ so the page's relative links work
+            return self._send(301, b"", "text/plain", {"Location": f"/tools/{tool.id}/"})
+        rest = "/".join(parts[3:])
+        if rest == "sample.txt":
+            sample = tool.sample()
+            if sample is None:
+                return self._json(404, {"error": "No sample."})
+            return self._send(200, sample.encode("utf-8"), "text/plain; charset=utf-8")
+        name = TOOL_FILES.get(rest)
+        if name is None:
+            return self._json(404, {"error": "Not found."})
+        self._send(200, (tool.folder / "ui" / name).read_bytes(), TYPES[Path(name).suffix])
+
+    # ---- POST ------------------------------------------------------------
+    def do_POST(self):
+        if not self._host_ok():
+            return self._json(403, {"error": "Unexpected Host header."})
+        path = urlsplit(self.path).path
+        if path == "/agent/call":
+            return self._agent_call()
+        parts = path.split("/")  # ["", "tools", "<id>", "api", "<action>"]
+        if len(parts) != 5 or parts[1] != "tools" or parts[3] != "api":
+            return self._json(404, {"error": "Not found."})
+        tool = self.box.by_id.get(parts[2])
+        action = parts[4]
+        if tool is None or not tool.runnable or action not in tool.actions:
+            return self._json(404, {"error": "Not found."})
+        # Browser pages always send Origin on POST. Requiring it keeps this door for people in a
+        # browser; agents are meant to use /agent/call, where the rules apply.
+        if not self._same_origin(required=True):
+            return self._json(403, {"error": "Cross-site or non-browser requests are not allowed here."})
+        body, size = self._read_json(tool.max_body)
+        if body is None and size == 0:
+            return
+        start = time.perf_counter()
+        status, content_type, payload = tool.run(action, body)
+        self.box.audit.record(actor="person", tool=tool.id, action=action, effect=tool.actions[action]["effect"],
+                              decision="allowed", status=status, ms=(time.perf_counter() - start) * 1000,
+                              bytes_in=size)
+        self._send(status, payload, content_type)
+
+    def _agent_ok(self) -> bool:
+        """Gateway open, no browser origin, correct token. Sends the error itself when not."""
+        if not self.box.gateway_open:
+            self._json(403, {"error": "The agent gateway is closed. Start the toolbox with --agent-gateway."})
+            return False
+        if self.headers.get("Origin") is not None:
+            self._json(403, {"error": "Web pages cannot use the agent gateway."})
+            return False
+        auth = self.headers.get("Authorization", "")
+        token = auth[7:] if auth.startswith("Bearer ") else ""
+        if not hmac.compare_digest(token.encode(), self.box.agent_token.encode()):
+            # A wrong token is worth knowing about: something on this computer is probing the gateway.
+            self.box.audit.record(actor="unknown", tool="gateway", action=urlsplit(self.path).path[:60],
+                                  effect="?", decision=policy.BLOCK, status=401, ms=0, bytes_in=0,
+                                  note="Missing or wrong agent token")
+            self._json(401, {"error": "Missing or wrong agent token."}, {"WWW-Authenticate": "Bearer"})
+            return False
+        return True
+
+    def _agent_call(self):
+        if not self._agent_ok():
+            return
+        if not self.box.allow_agent_call():
+            return self._json(429, {"error": f"More than {AGENT_CALLS_PER_MINUTE} calls a minute. Slow down."},
+                              {"Retry-After": "60"})
+        body, size = self._read_json(self.box.max_body)
+        if body is None and size == 0:
+            return
+        if not isinstance(body, dict) or not isinstance(body.get("tool"), str):
+            return self._json(400, {"error": 'Send {"tool": "<name from /agent/tools>", "input": {...}}.'})
+        tool, action = policy.find_by_mcp_name(self.box.tools, body["tool"])
+        if tool is None:
+            self.box.audit.record(actor="agent", tool="?", action=body["tool"][:60], effect="?", decision=policy.BLOCK,
+                                  status=404, ms=0, bytes_in=size, note="Unknown tool name")
+            return self._json(404, {"error": "No such tool. Use a name from /agent/tools."})
+        spec = tool.actions[action]
+        decision, reason = policy.decide(tool, action)
+
+        def log(status, note="", ms=0.0):
+            self.box.audit.record(actor="agent", tool=tool.id, action=action, effect=spec["effect"],
+                                  decision=decision, status=status, ms=ms, bytes_in=size, note=note)
+
+        if decision != policy.ALLOW:
+            status = 403
+            log(status, reason)
+            return self._json(status, {"decision": decision, "reason": reason})
+        args = body.get("input", {})
+        problem = check_input(spec["input_schema"], args)
+        if problem:
+            decision = "refused"
+            log(400, f"Input refused: {problem}")
+            return self._json(400, {"decision": "refused", "reason": f"Input does not match the tool's schema: {problem}"})
+        start = time.perf_counter()
+        status, content_type, payload = tool.run(action, args)
+        ms = (time.perf_counter() - start) * 1000
+        risk = policy.injection_risk(self.box.scanner, payload) if status == 200 else "none"
+        note = f"Output injection risk: {risk}" if risk not in ("none", "unknown") else ""
+        log(status, note, ms)
+        try:
+            output = json.loads(payload.decode("utf-8")) if content_type.startswith("application/json") else payload.decode("utf-8")
+        except ValueError:
+            output = payload.decode("utf-8", "replace")
+        self._json(status, {
+            "decision": decision,
+            "status": status,
+            "output_is_untrusted": True,
+            "notice": policy.UNTRUSTED_NOTICE,
+            "injection_risk": risk,
+            "output": output,
+        })
+
+
+def make_server(port: int = 8700, agent_gateway: bool = False, root: Path | None = None) -> ThreadingHTTPServer:
+    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    server.daemon_threads = True
+    actual = server.server_address[1]
+    server.allowed_hosts = {f"127.0.0.1:{actual}", f"localhost:{actual}"}
+    server.toolbox = Toolbox(agent_gateway=agent_gateway, root=root)
+    return server

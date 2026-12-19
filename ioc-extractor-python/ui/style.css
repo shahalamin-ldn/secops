@@ -148,3 +148,6 @@ details.group summary { cursor: pointer; font-family: var(--serif); font-weight:
 @media (prefers-reduced-motion: no-preference) {
   .verdict { transition: border-left-color 0.2s; }
 }
+
+.toolbox-link { display: inline-block; margin-bottom: 0.4rem; font-size: 0.85rem; color: var(--accent); }
+.toolbox-link[hidden] { display: none; }

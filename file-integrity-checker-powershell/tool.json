@@ -1,0 +1,17 @@
+{
+  "id": "file-integrity-checker",
+  "name": "File integrity checker",
+  "summary": "Takes a hash baseline of files and reports later changes, additions and deletions.",
+  "stage": "detect",
+  "runtime": "powershell",
+  "ui": false,
+  "readme": "README.txt",
+  "run": [
+    "pwsh ./Invoke-FileIntegrityCheck.ps1 -Mode baseline -Path ./testdata -ManifestPath ./baseline/manifest.json -Recurse",
+    "pwsh ./Invoke-FileIntegrityCheck.ps1 -Mode verify -Path ./testdata -ManifestPath ./baseline/manifest.json -Recurse"
+  ],
+  "actions": [
+    {"name": "baseline", "description": "Write a new hash baseline for a folder.", "effect": "write"},
+    {"name": "verify", "description": "Compare a folder with its baseline and report changes.", "effect": "read"}
+  ]
+}

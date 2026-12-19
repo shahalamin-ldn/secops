@@ -4,6 +4,12 @@ Small, working security tools that I build to learn defensive security, with a f
 
 Each tool has its own folder, a README that explains the idea for someone new to security, tests, and synthetic sample data only (no real logs, credentials or targets).
 
+## Start here
+
+Run every tool from one homepage: `python -m toolbox` from the repo folder, then open http://127.0.0.1:8700. The [toolbox](toolbox/) lays the tools out along the path an alert takes. It also sets the rules an AI agent would have to follow to use them: read-only tools allowed, changes need a person, secrets never.
+
+![The alert path animation](toolbox/docs/alert-path.gif)
+
 ## Tools
 
 | Tool | What it does | Status |

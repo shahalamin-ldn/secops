@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>secops toolbox</title>
+  <meta name="description" content="Local security tools for an analyst, and the rules an AI agent must follow to use them.">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-text">
+      <h1>secops toolbox</h1>
+      <p class="lede">Security tools for one analyst, all on this computer, and the rules an AI agent would have to follow to use them.</p>
+    </div>
+    <dl class="status" id="status" aria-live="polite">
+      <div><dt>Ready</dt><dd id="st-ready">0</dd></div>
+      <div><dt>Planned</dt><dd id="st-planned">0</dd></div>
+      <div><dt>Agent gateway</dt><dd id="st-gateway">checking</dd></div>
+    </dl>
+  </header>
+
+  <section class="console" aria-labelledby="console-title">
+    <div class="console-head">
+      <h2 id="console-title">The path an alert takes</h2>
+      <p>Each point is a tool, placed where it helps. Lit points passed their self-test just now. Hollow points are planned.</p>
+    </div>
+    <div class="map-wrap">
+      <svg id="map" role="img" aria-labelledby="map-desc"><desc id="map-desc">Workflow map of the toolbox: harden, detect, triage, investigate, report, and a lab testing loop.</desc></svg>
+    </div>
+  </section>
+
+  <main>
+    <section class="tools" aria-labelledby="tools-title">
+      <h2 id="tools-title" class="section-title">Tools</h2>
+      <div id="problems" class="problems" hidden></div>
+      <div id="stages"></div>
+    </section>
+
+    <section class="agent" aria-labelledby="agent-title">
+      <h2 id="agent-title" class="section-title">Agent access</h2>
+      <p class="agent-lede">No AI agent is connected. If one were, these rules decide what it may do. It gets the least power that lets it help, and every reply it receives is marked untrusted and scanned for hidden instructions first.</p>
+      <div class="rules" id="rules"></div>
+      <p class="gateway-line" id="gateway-line"></p>
+
+      <div class="audit">
+        <div class="audit-head">
+          <h3>Audit log</h3>
+          <p>Every tool call, by a person or an agent. It records the call, never the text that was analysed.</p>
+        </div>
+        <div class="audit-scroll">
+          <table id="audit">
+            <thead><tr><th>Time</th><th>Who</th><th>Tool</th><th>Action</th><th>Decision</th><th>Result</th></tr></thead>
+            <tbody id="audit-body"></tbody>
+          </table>
+          <p class="audit-empty" id="audit-empty">Nothing yet. Open a tool and analyse something, and the call shows up here.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Start it with <code>python -m toolbox</code> from the repo folder. Add <code>--agent-gateway</code> to open the agent door, which stays closed by default.</p>
+    <p>All sample data is synthetic. Nothing you paste leaves this computer.</p>
+  </footer>
+</body>
+</html>

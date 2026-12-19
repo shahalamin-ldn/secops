@@ -1,0 +1,13 @@
+{
+  "id": "password-generator",
+  "name": "Secure password generator",
+  "summary": "Generates passwords from the operating system's secure random source, with an entropy-based strength estimate.",
+  "stage": "harden",
+  "runtime": "powershell",
+  "ui": false,
+  "readme": "README.txt",
+  "run": ["pwsh ./Generate-SecurePassword.ps1 -Length 20 -IncludeSymbols -NoAmbiguous"],
+  "actions": [
+    {"name": "generate", "description": "Generate a new password.", "effect": "secret"}
+  ]
+}

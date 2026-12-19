@@ -1,0 +1,36 @@
+{
+  "id": "ioc-extractor",
+  "name": "IOC extractor",
+  "summary": "Pulls indicators of compromise out of alerts, emails and web pages, and flags hidden instructions aimed at AI agents.",
+  "stage": "investigate",
+  "project": 19,
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "actions": [
+    {
+      "name": "extract",
+      "description": "Extract IPs, domains, URLs, hashes, emails and CVEs from text (defanged or not), and report signs of prompt injection aimed at AI agents.",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "text": {"type": "string", "description": "The alert, log, email or page text to analyse."},
+          "options": {
+            "type": "object",
+            "properties": {
+              "include_internal": {"type": "boolean", "default": false},
+              "filter_benign": {"type": "boolean", "default": true},
+              "keep_file_like_tlds": {"type": "boolean", "default": false}
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": ["text"],
+        "additionalProperties": false
+      },
+      "probe": {"text": "Beacon to hxxp://update-check[.]example/a from 203.0.113.7"}
+    }
+  ]
+}

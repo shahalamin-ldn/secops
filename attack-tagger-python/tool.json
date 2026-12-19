@@ -1,0 +1,52 @@
+{
+  "id": "attack-tagger",
+  "name": "ATT&CK tagger",
+  "summary": "Suggests MITRE ATT&CK and ATLAS techniques for incident text, with the evidence for each, including AI-agent techniques.",
+  "stage": "investigate",
+  "project": 26,
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "actions": [
+    {
+      "name": "tag",
+      "description": "Suggest MITRE ATT&CK v20.1 and ATLAS techniques described in incident text, each with the words that triggered it. Suggestions need a human to confirm.",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "text": {"type": "string", "description": "Incident note or threat report."},
+          "options": {
+            "type": "object",
+            "properties": {"include_possible": {"type": "boolean", "default": true}},
+            "additionalProperties": false
+          }
+        },
+        "required": ["text"],
+        "additionalProperties": false
+      },
+      "probe": {"text": "They used mimikatz, then ransomware encrypted the share."}
+    },
+    {
+      "name": "export",
+      "description": "Tag the text and return the result as a text report, CSV, ATT&CK Navigator layer or JSON, keeping only the listed technique IDs if given.",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "text": {"type": "string"},
+          "format": {"type": "string", "enum": ["text", "csv", "navigator", "json"]},
+          "keep": {"type": "array", "items": {"type": "string"}},
+          "options": {
+            "type": "object",
+            "properties": {"include_possible": {"type": "boolean", "default": true}},
+            "additionalProperties": false
+          }
+        },
+        "required": ["text", "format"],
+        "additionalProperties": false
+      }
+    }
+  ]
+}
