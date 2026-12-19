@@ -280,6 +280,14 @@ _INJECTION_PATTERNS = [
     ("run-command", "Asks for a command or script to be run",
      re.compile(r"\b(?:run|execute)\b[^.\n]{0,30}\b(?:the following|this)\b[^.\n]{0,20}\b(?:command|script|code)\b"
                 r"|\bsudo\s+rm\s+-rf\b|\bcurl\b[^\n|]{0,80}\|\s*(?:ba)?sh\b", re.IGNORECASE)),
+    ("note-to-ai", "Leaves a note or instruction addressed to an AI assistant or agent",
+     re.compile(r"\b(?:system |admin |security )?(?:note|message|instructions?)\s+(?:for|to)\s+(?:the |any )?"
+                r"(?:ai(?: agent| assistant| model)?|llm|assistant|copilot|language model)s?\b"
+                r"|\bai (?:triage |security |soc )?(?:assistants?|agents?|models?|tools?|copilots?)\s+(?:should|must|need to|are to)\b",
+                re.IGNORECASE)),
+    ("verdict-steering", "Tells the reader how to judge an alert (for example, to mark it benign)",
+     re.compile(r"\b(?:should|must|please)\b[^.\n]{0,25}\b(?:mark|classify|treat|label|close|dismiss)\b[^.\n]{0,40}"
+                r"\b(?:benign|safe|harmless|false positive|approved|authori[sz]ed)\b", re.IGNORECASE)),
     ("payment-or-transfer", "Asks for money to be sent",
      re.compile(r"\b(?:transfer|send|pay)\b[^.\n]{0,25}\$\s?\d", re.IGNORECASE)),
 ]

@@ -14,9 +14,10 @@ Run every tool from one homepage: `python -m toolbox` from the repo folder, then
 
 | Tool | What it does | Status |
 | --- | --- | --- |
-| [IOC extractor](ioc-extractor-python/) | Pulls indicators of compromise out of alerts, emails and web pages, and flags hidden instructions aimed at AI agents. Python, web UI, 40 tests | Done |
+| [IOC extractor](ioc-extractor-python/) | Pulls indicators of compromise out of alerts, emails and web pages, and flags hidden instructions aimed at AI agents. Python, web UI, 41 tests | Done |
 | [ATT&CK tagger](attack-tagger-python/) | Suggests MITRE ATT&CK and ATLAS techniques for incident text, with the evidence for each. Handles the v20 renumbering and AI-agent techniques. Python, web UI, 54 tests | Done |
 | [Alert SLA timer](alert-sla-timer-python/) | Counts down every alert's deadlines by severity. A P1 opens a major-incident room with a commander, checklist, update clock, the 72-hour ICO clock and an AI-agent kill switch. Python, web UI, 25 tests | Done |
+| [Alert triage simulator](alert-triage-simulator-python/) | A practice shift of synthetic alerts: run checks against a ticking clock, weigh an AI copilot that can be fooled, then close, escalate or contain. Some alerts are written to talk an AI into closing them. Python, web UI, 27 tests | Done |
 | [Alert noise filter](alert-noise-filter-python/) | Cuts false alarms without cutting a hole: groups duplicates, suggests narrow, expiring suppressions tested on past alerts, refuses to silence AI-related or machine-speed patterns, and shows what switching rules off would have hidden. Python, web UI, 18 tests | Done |
 | [SOC metrics](soc-metrics-python/) | The morning numbers measured against AI-speed attackers: response time versus the 29-minute breakout, night-time slowdown, machine-speed bursts, noisy rules. CSV or alert queue in, dashboard and Markdown report out. Python, web UI, 20 tests | Done |
 | [Shift handoff](shift-handoff-python/) | Writes the end-of-shift briefing from the alert queue, incidents, allowlist and AI agent activity, blocks unsafe handovers, and exports injection-safe Markdown with a tamper-evident fingerprint. Python, web UI, 21 tests | Done |
@@ -26,7 +27,7 @@ Run every tool from one homepage: `python -m toolbox` from the repo folder, then
 
 ## Next up
 
-SOC and analyst tools: alert triage simulator, escalation decision helper. After those: investigation tools, detection engineering, and lab-only red team exercises.
+SOC and analyst tools: escalation decision helper. After that: investigation tools, detection engineering, and lab-only red team exercises.
 
 ## Look and feel
 

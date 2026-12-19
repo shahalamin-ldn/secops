@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alert triage simulator</title>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a id="toolbox-link" class="toolbox-link" href="../../" hidden>Back to the toolbox</a>
+    <h1>Alert triage simulator</h1>
+    <p class="lede">A practice shift of made-up alerts. Run checks, weigh up what the AI copilot says, then close, escalate or contain. Real attacks keep moving while you read, and some alerts are written to talk you, or your AI, into closing them.</p>
+  </header>
+
+  <main class="main">
+    <!-- start -->
+    <section id="intro" class="intro">
+      <div class="panel start">
+        <h2>Start a shift</h2>
+        <div class="row">
+          <span class="label" id="len-label">Alerts in the shift</span>
+          <div class="seg" role="group" aria-labelledby="len-label">
+            <button type="button" data-len="6" aria-pressed="false">6</button>
+            <button type="button" data-len="8" aria-pressed="true">8</button>
+            <button type="button" data-len="12" aria-pressed="false">12</button>
+          </div>
+        </div>
+        <button type="button" class="primary big-btn" id="start">Start the shift</button>
+        <p class="msg" id="start-msg" aria-live="polite"></p>
+      </div>
+      <div class="panel rules">
+        <h2>How it's scored</h2>
+        <ul>
+          <li><b>Best decision</b>: 100 points. An acceptable one: 60.</li>
+          <li><b>Closing a real attack</b>: minus 100. It's the one call you can't take back, so even one caps your grade at Analyst.</li>
+          <li><b>Containing something harmless</b>: minus 40. People can't work while it's offline.</li>
+          <li><b>Escalating a false alarm</b>: 10. Safe, but it costs a colleague's time.</li>
+          <li><b>Too slow</b>: minus 30 if the attack spread while you were checking. Each check costs simulated minutes. Human-run attacks spread in about 29 minutes on average; machine-speed ones in a few.</li>
+        </ul>
+        <p class="small">Everything is synthetic. The copilot is a stand-in for an AI assistant: often useful, sometimes fooled.</p>
+      </div>
+      <div class="panel board">
+        <h2>Scoreboard</h2>
+        <div id="board"></div>
+      </div>
+    </section>
+
+    <!-- play -->
+    <section id="play" class="play" hidden>
+      <div class="console">
+        <div class="queue" id="queue" aria-label="Alerts in this shift"></div>
+        <div class="clock" aria-live="off">
+          <span class="clock-label">Shift clock</span>
+          <b id="clock">00:00</b>
+          <span class="clock-sub" id="on-alert"></span>
+        </div>
+      </div>
+
+      <div class="desk">
+        <article class="alert" id="alert" aria-live="polite"></article>
+        <aside class="side">
+          <div class="copilot" id="copilot"></div>
+          <div class="decide" id="decide">
+            <h3>Your call</h3>
+            <button type="button" class="dec close" data-decision="close"><b>Close</b><span>It's a false alarm or harmless</span></button>
+            <button type="button" class="dec escalate" data-decision="escalate"><b>Escalate</b><span>Open an incident for the response team</span></button>
+            <button type="button" class="dec contain" data-decision="contain"><b>Contain now</b><span>Isolate the machine or disable the account first</span></button>
+          </div>
+          <div class="feedback" id="feedback" hidden></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- end -->
+    <section id="end" class="end" hidden></section>
+  </main>
+</body>
+</html>
