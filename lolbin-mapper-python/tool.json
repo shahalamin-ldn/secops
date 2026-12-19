@@ -1,0 +1,58 @@
+{
+  "id": "lolbin-mapper",
+  "name": "LOLBIN abuse mapper",
+  "project": 9,
+  "stage": "test",
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "summary": "A field guide to 23 built-in Windows tools attackers borrow, with ATT&CK v20.1 techniques and detection patterns. Check a command, or scan process events and see unusual misuse separated from routine admin habits.",
+  "actions": [
+    {
+      "name": "guide",
+      "effect": "read",
+      "description": "The guide entries.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "probe": {}
+    },
+    {
+      "name": "check",
+      "effect": "read",
+      "description": "Check one command line against the misuse patterns.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "command": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "command"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "scan",
+      "effect": "read",
+      "description": "Scan process events (CSV or JSON text) or the sample. Saves nothing.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  ]
+}
