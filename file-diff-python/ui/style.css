@@ -1,0 +1,17 @@
+code { font: 0.86em var(--mono); }
+.verdict { display: grid; gap: 0.15rem; padding: 0.9rem 1.1rem; border-radius: 6px; background: var(--wash); border: 1px solid var(--tone); }
+.verdict b { font: 700 1.35rem var(--serif); color: var(--tone); }
+.burst { border-color: var(--amber); font-size: 0.9rem; }
+.group { border: 1px solid var(--tone); background: var(--wash); border-radius: 4px; padding: 0.6rem 0.8rem; margin-bottom: 0.6rem; }
+.group summary { cursor: pointer; }
+.paths { list-style: none; margin: 0.5rem 0 0; padding: 0; font-size: 0.76rem; max-height: 16rem; overflow: auto; display: grid; gap: 0.15rem; }
+.flagged { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.flagged li { border-left: 3px solid var(--tone); padding-left: 0.7rem; }
+.flagged .row { display: flex; gap: 0.5rem; align-items: baseline; flex-wrap: wrap; }
+.path { font-size: 0.84rem; overflow-wrap: anywhere; }
+.flagged p { margin: 0.15rem 0 0; }
+.list-head { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; flex-wrap: wrap; }
+.seg button { background: transparent; color: var(--ink-soft); border: 0; border-left: 1px solid var(--rule); padding: 0.3rem 0.65rem; font-size: 0.82rem; }
+.seg button:first-child { border-left: 0; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }

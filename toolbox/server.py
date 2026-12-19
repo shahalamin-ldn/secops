@@ -54,7 +54,8 @@ CSP = (
 )
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8"}
 HOME_FILES = {"/": "index.html", "/app.js": "app.js", "/style.css": "style.css", "/theme.js": "theme.js", "/warden.js": "warden.js"}
-TOOL_FILES = {"": "index.html", "index.html": "index.html", "app.js": "app.js", "style.css": "style.css", "theme.js": "theme.js"}
+TOOL_FILES = {"": "index.html", "index.html": "index.html", "app.js": "app.js", "style.css": "style.css", "theme.js": "theme.js",
+              "kit.js": "kit.js", "base.css": "base.css"}  # kit.js and base.css: shared helpers in newer tools
 AGENT_CALLS_PER_MINUTE = 60
 MAX_PENDING = 20
 APPROVAL_TTL_SECONDS = 15 * 60

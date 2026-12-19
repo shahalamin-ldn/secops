@@ -1,0 +1,46 @@
+{
+  "id": "file-diff",
+  "name": "File activity diff checker",
+  "project": 17,
+  "stage": "investigate",
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "summary": "Compares two folder snapshots and pulls the changes that matter to the top: mass encryption, ransom notes, start-up scripts, deleted logs, disguised file names, and edited AI assistant instruction and MCP config files.",
+  "actions": [
+    {
+      "name": "compare",
+      "effect": "read",
+      "description": "Compare two snapshots (CSV or JSON text), or the sample pair. Saves nothing.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "before": {
+            "type": "string"
+          },
+          "after": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "probe": {
+        "sample": true
+      }
+    },
+    {
+      "name": "sample",
+      "effect": "read",
+      "description": "Get the synthetic before and after snapshots.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    }
+  ]
+}
