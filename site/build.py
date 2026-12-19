@@ -20,7 +20,7 @@ SITE = REPO / "site"
 OUT = REPO / "docs"
 GITHUB = "https://github.com/shahalamin-ldn/secops"
 EMAIL = "shahalamin.sa@gmail.com"
-LINKEDIN = ""  # add the profile address here to show the LinkedIn button
+LINKEDIN = "https://www.linkedin.com/in/shahalamin0904/"  # add the profile address here to show the LinkedIn button
 BLOCK = {"privilege-discovery": "discover", "recon-lab": "discover"}  # parts that need a real machine or network
 STAGES = [("harden", "Harden", "Make systems harder to break into"), ("detect", "Detect", "Notice that something is wrong"),
           ("triage", "Triage", "Decide what matters and what is noise"), ("investigate", "Investigate", "Work out what happened"),
