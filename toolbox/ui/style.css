@@ -26,20 +26,12 @@
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #12191f; --panel: #19232b; --ink: #e4eaee; --ink-soft: #9aa9b5; --rule: #2e3c47;
-    --accent: #5fc2bb; --accent-wash: #1b3b3c; --amber: #e0b354; --amber-wash: #3b3019;
-    --rust: #f0a070; --rust-wash: #432a1c; --idle: #93a1ac; --idle-wash: #24313a;
-    --c-bg: #0e171d; --c-line: #263845;
-    color-scheme: dark;
-  }
-}
+/* Dark is the default (theme.js sets it before the page draws); light is one click away. */
 :root[data-theme="dark"] {
-  --paper: #12191f; --panel: #19232b; --ink: #e4eaee; --ink-soft: #9aa9b5; --rule: #2e3c47;
-  --accent: #5fc2bb; --accent-wash: #1b3b3c; --amber: #e0b354; --amber-wash: #3b3019;
-  --rust: #f0a070; --rust-wash: #432a1c; --idle: #93a1ac; --idle-wash: #24313a;
-  --c-bg: #0e171d; --c-line: #263845;
+  --paper: #10171c; --panel: #172129; --ink: #e4eaee; --ink-soft: #9aa9b5; --rule: #2a3843;
+  --accent: #5fc2bb; --accent-wash: #173a3a; --amber: #e0b354; --amber-wash: #3a2f17;
+  --rust: #f0a070; --rust-wash: #42291b; --idle: #93a1ac; --idle-wash: #222f38;
+  --c-bg: #0a1116; --c-line: #24394a;
   color-scheme: dark;
 }
 
@@ -68,7 +60,7 @@ code { font-family: var(--mono); font-size: 0.88em; }
 .status dd.open { color: var(--amber); }
 
 /* ---- console band: the memorable part -------------------------------------- */
-.console { background: var(--c-bg); color: var(--c-text); padding: 1.6rem 0 1.2rem; }
+.console { background: var(--c-bg); color: var(--c-text); padding: 1.6rem 0 1.2rem; border-block: 1px solid var(--c-line); }
 .console-head { max-width: 84rem; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3rem); display: flex; flex-wrap: wrap; gap: 0.3rem 2rem; align-items: baseline; }
 .console-head h2 { font-size: 1.3rem; }
 .console-head p { color: var(--c-soft); font-size: 0.92rem; max-width: 46rem; }
@@ -131,6 +123,10 @@ main { max-width: 84rem; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3rem); }
 .card-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: auto; padding-top: 0.2rem; }
 .btn { font: inherit; font-size: 0.9rem; padding: 0.4rem 0.85rem; border-radius: 3px; border: 1px solid var(--rule); background: transparent; color: var(--ink); text-decoration: none; cursor: pointer; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--panel); }
+:root[data-theme="dark"] .btn.primary { color: #06201f; }
+.masthead-side { display: flex; flex-direction: column; align-items: flex-end; gap: 0.6rem; }
+.theme-toggle { font: inherit; font-size: 0.85rem; padding: 0.3rem 0.75rem; border-radius: 999px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink-soft); cursor: pointer; }
+.theme-toggle:hover { color: var(--ink); border-color: var(--accent); }
 .btn:hover { border-color: var(--accent); }
 .run { margin: 0; display: grid; gap: 0.3rem; }
 .run code { display: block; background: var(--paper); border: 1px solid var(--rule); border-radius: 3px; padding: 0.45rem 0.6rem; overflow-x: auto; white-space: pre; font-size: 0.8rem; }
@@ -176,6 +172,8 @@ ul.planned { margin: 0; padding: 0; }
 @media (max-width: 720px) {
   .stage { grid-template-columns: 1fr; gap: 0.7rem; }
   .status { width: 100%; }
+  .masthead-side { width: 100%; align-items: stretch; }
+  .theme-toggle { align-self: flex-start; }
   .status div { flex: 1; padding: 0.5rem 0.7rem; }
   .section-title { margin-top: 2.2rem; }
 }

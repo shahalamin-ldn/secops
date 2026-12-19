@@ -41,8 +41,8 @@ CSP = (
     "img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 )
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8"}
-HOME_FILES = {"/": "index.html", "/app.js": "app.js", "/style.css": "style.css"}
-TOOL_FILES = {"": "index.html", "index.html": "index.html", "app.js": "app.js", "style.css": "style.css"}
+HOME_FILES = {"/": "index.html", "/app.js": "app.js", "/style.css": "style.css", "/theme.js": "theme.js"}
+TOOL_FILES = {"": "index.html", "index.html": "index.html", "app.js": "app.js", "style.css": "style.css", "theme.js": "theme.js"}
 AGENT_CALLS_PER_MINUTE = 60
 JSON_TYPE = "application/json; charset=utf-8"
 

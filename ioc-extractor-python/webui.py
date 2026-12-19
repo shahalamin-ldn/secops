@@ -26,6 +26,7 @@ STATIC = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
     "/style.css": ("style.css", "text/css; charset=utf-8"),
+    "/theme.js": ("theme.js", "text/javascript; charset=utf-8"),
 }
 MAX_BODY = ioc_extractor.MAX_INPUT_CHARS * 4 + 4096  # worst case: 4 bytes per character
 CSP = (

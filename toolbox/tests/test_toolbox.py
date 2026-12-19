@@ -188,6 +188,13 @@ class Homepage(ServerBase):
             self.assertIn("script-src 'self'", resp.getheader("Content-Security-Policy"))
             self.assertEqual(resp.getheader("X-Content-Type-Options"), "nosniff")
 
+    def test_theme_script_served_everywhere(self):
+        for path in ("/theme.js", "/tools/attack-tagger/theme.js", "/tools/ioc-extractor/theme.js"):
+            resp, body = self.request("GET", path)
+            self.assertEqual(resp.status, 200, path)
+            self.assertIn(b"secops-theme", body)
+            self.assertIn(b"try", body)  # storage can be blocked; the page must still work
+
     def test_catalogue(self):
         resp, body = self.request("GET", "/api/tools")
         data = json.loads(body)

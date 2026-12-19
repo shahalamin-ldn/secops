@@ -10,6 +10,7 @@ One local homepage for every tool in this repo, laid out along the path an alert
 
 - **A workbench, not a drawer.** Each tool still works on its own. The toolbox puts them all behind one address, grouped by the stage of an analyst's day they help with: harden, detect, triage, investigate, report, and test in the lab.
 - **Every tool has an ID card** (`tool.json`): what it does, its stage, and what each action does: **read** (only looks), **write** (changes something) or **secret** (creates or shows secrets). The homepage and the agent rules are both built from these cards. A new tool is a new folder with a card, nothing else.
+- **Dark by default**, with a light/dark switch that the tools opened from it follow too.
 - **Live, not decoration.** On load, the page runs each tool's built-in self-test and lights up its point on the map. The moving dot is an alert travelling from Detect to Report. Each stage lights its working tools as the dot arrives.
 - **Built for an agent, safely.** Attackers already run AI agents that call tools through the Model Context Protocol (MCP). Companies are starting to do the same for defence. The interesting question is what an agent should not be able to do. The answers here are below.
 

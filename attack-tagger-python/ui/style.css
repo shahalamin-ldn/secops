@@ -15,7 +15,7 @@
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --paper: #12191f;
     --panel: #19232b;
     --ink: #e4eaee;
@@ -27,7 +27,22 @@
     --ai-wash: #432a1c;
     --ok: #7ec28a;
     --warn: #d9b84a;
+    color-scheme: dark;
   }
+}
+:root[data-theme="dark"] {
+  --paper: #12191f;
+  --panel: #19232b;
+  --ink: #e4eaee;
+  --ink-soft: #9aa9b5;
+  --rule: #2e3c47;
+  --accent: #5fc2bb;
+  --accent-wash: #1b3b3c;
+  --ai: #f0a070;
+  --ai-wash: #432a1c;
+  --ok: #7ec28a;
+  --warn: #d9b84a;
+  color-scheme: dark;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 var(--sans); }
@@ -48,7 +63,8 @@ a { color: var(--accent); }
 .quiet { background: transparent; color: var(--ink); border: 1px solid var(--rule); border-radius: 4px; padding: 0.4rem 0.8rem; }
 .quiet:hover { border-color: var(--ink-soft); }
 .primary { background: var(--accent); color: var(--paper); border: 0; border-radius: 4px; padding: 0.55rem 1rem; font-weight: 600; }
-@media (prefers-color-scheme: dark) { .primary { color: #08201f; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .primary { color: #08201f; } }
+:root[data-theme="dark"] .primary { color: #08201f; }
 .primary:disabled { opacity: 0.6; cursor: progress; }
 
 /* The attack-stage strip: the memorable part. Lit cells are stages the text touches. */

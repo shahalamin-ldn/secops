@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>secops toolbox</title>
   <meta name="description" content="Local security tools for an analyst, and the rules an AI agent must follow to use them.">
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
 </head>
@@ -14,11 +15,14 @@
       <h1>secops toolbox</h1>
       <p class="lede">Security tools for one analyst, all on this computer, and the rules an AI agent would have to follow to use them.</p>
     </div>
+    <div class="masthead-side">
+    <button type="button" class="theme-toggle" id="theme-toggle">Switch to light</button>
     <dl class="status" id="status" aria-live="polite">
       <div><dt>Ready</dt><dd id="st-ready">0</dd></div>
       <div><dt>Planned</dt><dd id="st-planned">0</dd></div>
       <div><dt>Agent gateway</dt><dd id="st-gateway">checking</dd></div>
     </dl>
+    </div>
   </header>
 
   <section class="console" aria-labelledby="console-title">

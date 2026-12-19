@@ -19,7 +19,7 @@
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --paper: #12191f;
     --panel: #19232b;
     --ink: #e4eaee;
@@ -35,7 +35,26 @@
     --low: #d9b84a;
     --medium: #f0a050;
     --high: #f28b82;
+    color-scheme: dark;
   }
+}
+:root[data-theme="dark"] {
+  --paper: #12191f;
+  --panel: #19232b;
+  --ink: #e4eaee;
+  --ink-soft: #9aa9b5;
+  --rule: #2e3c47;
+  --accent: #5fc2bb;
+  --accent-wash: #1b3b3c;
+  --signal: #f0a070;
+  --signal-wash: #432a1c;
+  --hidden: #b9a5f2;
+  --hidden-wash: #31285a;
+  --ok: #7ec28a;
+  --low: #d9b84a;
+  --medium: #f0a050;
+  --high: #f28b82;
+  color-scheme: dark;
 }
 * { box-sizing: border-box; }
 body {
@@ -66,7 +85,8 @@ button, label.file-btn { font: inherit; cursor: pointer; }
   background: var(--accent); color: var(--paper); border: 0; border-radius: 4px;
   padding: 0.55rem 1rem; font-weight: 600;
 }
-@media (prefers-color-scheme: dark) { .primary { color: #08201f; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .primary { color: #08201f; } }
+:root[data-theme="dark"] .primary { color: #08201f; }
 .primary:disabled { opacity: 0.6; cursor: progress; }
 
 .workspace {

@@ -26,6 +26,7 @@ STATIC = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
     "/style.css": ("style.css", "text/css; charset=utf-8"),
+    "/theme.js": ("theme.js", "text/javascript; charset=utf-8"),
 }
 MAX_BODY = attack_tagger.MAX_INPUT_CHARS * 4 + 65536  # worst case: 4 bytes per character, plus options
 CSP = (

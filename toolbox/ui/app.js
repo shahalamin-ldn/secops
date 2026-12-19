@@ -351,9 +351,24 @@ async function pollAudit() {
   $("audit-empty").hidden = body.children.length > 0;
 }
 
+// ---- light / dark ----------------------------------------------------------------
+
+function setupThemeToggle() {
+  const btn = $("theme-toggle");
+  const label = () => { btn.textContent = document.documentElement.dataset.theme === "light" ? "Switch to dark" : "Switch to light"; };
+  label();
+  btn.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("secops-theme", next); } catch { /* not remembered, still switched */ }
+    label();
+  });
+}
+
 // ---- start ----------------------------------------------------------------------------
 
 async function start() {
+  setupThemeToggle();
   try {
     catalogue = await (await fetch("api/tools")).json();
   } catch {
