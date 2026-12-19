@@ -131,7 +131,7 @@ SCENARIOS = [
              "text": "Not company-managed. Never seen before."},
         ],
         "lesson": "A few seconds of someone's voice from a video or podcast is enough for AI to clone it. 'The voice matched' is no longer identity. Revoke the sessions, delete the rule, warn finance about payment requests, and change the helpdesk process: always call back on a number you already hold.",
-        "technique": "T1656 Impersonation",
+        "technique": "T1684.001 Social engineering: impersonation",
     },
     {
         "id": "shadow-copies",

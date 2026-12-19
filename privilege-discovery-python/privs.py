@@ -111,7 +111,7 @@ def report(f: dict) -> dict:
         ai = "AI" in l["meaning"]
         add(40 if ai else 35, l["label"], [f"{l['path']} exists: {l['meaning']}. Nothing was read from it."], "T1552.001 Credentials in files")
     if f["secret_env"]:
-        add(40, f"{len(f['secret_env'])} environment variable(s) that look like secrets", [f"Names only: {', '.join(f['secret_env'][:12])}. Every program you start, including AI agents and their tools, can read these."], "T1552.007 Container API")
+        add(40, f"{len(f['secret_env'])} environment variable(s) that look like secrets", [f"Names only: {', '.join(f['secret_env'][:12])}. Every program you start, including AI agents and their tools, can read these."], "T1552 Unsecured credentials")
     for d in f["writable_path"][:3]:
         add(55, f"Can write to a shared program folder: {d}", ["It's on your PATH and outside your home folder. A program planted here could be run by other users or by admin tasks."], "T1574.007 Path interception by PATH environment variable")
     findings.sort(key=lambda x: -x["score"])

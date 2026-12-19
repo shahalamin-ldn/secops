@@ -507,5 +507,27 @@ class Hygiene(unittest.TestCase):
         self.assertNotIn("eval(", js)
 
 
+class TechniqueIds(unittest.TestCase):
+    def test_every_attack_id_in_tool_code_exists(self):
+        """Every ATT&CK or ATLAS ID a tool mentions must exist in the tagger's MITRE data (catches renumbering)."""
+        import importlib.util
+        import re as _re
+        sys.path.insert(0, str(REPO / "attack-tagger-python"))  # the tagger imports its hints module
+        spec = importlib.util.spec_from_file_location("secops_ids_tagger", REPO / "attack-tagger-python" / "attack_tagger.py")
+        tagger = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tagger)
+        bad = []
+        for py in REPO.glob("*-python/*.py"):
+            if py.parent.name == "attack-tagger-python":
+                continue
+            text = py.read_text(encoding="utf-8")
+            for m in _re.finditer(r"(?<![\w.])((?:AML\.)?T\d{4}(?:\.\d{3})?)(?![\w])", text):
+                if text[max(0, m.start() - 9):m.start()].lower().endswith("formerly "):
+                    continue
+                if tagger.lookup(m.group(1)) is None:
+                    bad.append(f"{py.parent.name}/{py.name}: {m.group(1)}")
+        self.assertEqual(sorted(set(bad)), [])
+
+
 if __name__ == "__main__":
     unittest.main()
