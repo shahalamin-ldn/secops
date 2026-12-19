@@ -1,0 +1,44 @@
+{
+  "id": "user-risk",
+  "name": "User risk scoring tool",
+  "project": 16,
+  "stage": "investigate",
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "summary": "Scores people, service accounts and AI agents by how likely a takeover is and how much damage it would do, with every point explained and the fixes that remove the most risk. Counts AI-scaled phishing, MFA fatigue, voice cloning and AI agents that act without approval.",
+  "actions": [
+    {
+      "name": "score",
+      "effect": "read",
+      "description": "Score accounts (CSV or JSON text), optionally with sign-in records, or the sample company. Saves nothing.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "accounts": {
+            "type": "string"
+          },
+          "signins": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "sample_csv",
+      "effect": "read",
+      "description": "Get the synthetic sample accounts as CSV.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "probe": {}
+    }
+  ]
+}

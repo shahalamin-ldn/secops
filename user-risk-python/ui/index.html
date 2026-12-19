@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>User risk scoring</title>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a id="toolbox-link" class="toolbox-link" href="../../" hidden>Back to the toolbox</a>
+    <h1>User risk scoring</h1>
+    <p class="lede">Which accounts would hurt most if taken over? Each one, whether a person, a service account or an AI agent, gets a likelihood (how easy to take over) times an impact (how much damage), with every point explained. It scores the account, not the person: it's for deciding what to fix first.</p>
+    <div class="load">
+      <button type="button" class="primary" id="sample">Load the sample company</button>
+      <label class="quiet file-btn">Accounts file<input type="file" id="accounts-file" accept=".csv,.json,.txt"></label>
+      <label class="quiet file-btn">Sign-ins file (optional)<input type="file" id="signins-file" accept=".csv,.json,.txt"></label>
+      <button type="button" class="quiet" id="score" disabled>Score my files</button>
+      <span class="msg" id="msg" aria-live="polite"></span>
+    </div>
+  </header>
+  <main class="main" id="main" hidden>
+    <section class="overview" id="overview"></section>
+    <section class="block" id="fixes"></section>
+    <div class="layout">
+      <section class="block list">
+        <div class="list-head">
+          <h2>Accounts, riskiest first</h2>
+          <div class="seg" role="group" aria-label="Show">
+            <button type="button" data-type="all" aria-pressed="true">All</button>
+            <button type="button" data-type="human" aria-pressed="false">People</button>
+            <button type="button" data-type="service" aria-pressed="false">Service</button>
+            <button type="button" data-type="ai_agent" aria-pressed="false">AI agents</button>
+          </div>
+        </div>
+        <div class="table-wrap"><table id="table"></table></div>
+      </section>
+      <aside class="block detail" id="detail" aria-live="polite"></aside>
+    </div>
+  </main>
+</body>
+</html>
