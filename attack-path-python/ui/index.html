@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Attack path diagrammer</title>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="kit.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a id="toolbox-link" class="toolbox-link" href="../../" hidden>Back to the toolbox</a>
+    <h1>Attack path diagrammer</h1>
+    <p class="lede">Draw an attacker's route step by step with MITRE's official names (ATT&amp;CK, plus ATLAS for attacks on AI), and see which tools in this toolbox would catch each step, and where the gaps are.</p>
+    <div class="load" id="presets"><span class="label">Start from:</span></div>
+  </header>
+  <main class="main">
+    <section class="block builder">
+      <label class="field"><span>Title</span><input class="input" id="title" maxlength="100"></label>
+      <ol class="steps" id="steps"></ol>
+      <div class="row-btns">
+        <button type="button" class="quiet" id="add">Add a step</button>
+        <label class="quiet file-btn">Open a saved path<input type="file" id="file" accept=".json"></label>
+        <span class="msg" id="msg" aria-live="polite"></span>
+      </div>
+    </section>
+    <section id="diagram" aria-live="polite"></section>
+  </main>
+</body>
+</html>

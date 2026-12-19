@@ -1,0 +1,44 @@
+{
+  "id": "attack-path",
+  "name": "Attack path diagrammer",
+  "project": 13,
+  "stage": "test",
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "summary": "Build an attacker's route from MITRE ATT&CK v20.1 and ATLAS techniques, see which tools in this toolbox would catch each step and where the gaps are, and export a Navigator layer, Markdown or JSON. Includes a hijacked AI agent path.",
+  "actions": [
+    {
+      "name": "catalog",
+      "effect": "read",
+      "description": "Tactics, techniques and sample paths.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "probe": {}
+    },
+    {
+      "name": "build",
+      "effect": "read",
+      "description": "Check a path of technique IDs and return the diagram data, coverage and exports. Saves nothing.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "steps"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}
