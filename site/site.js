@@ -28,15 +28,14 @@
     $("tools").append(h("section", { class: "stage", id: s.id },
       h("div", { class: "stage-head" }, h("h2", { text: s.name }), h("p", { text: s.blurb })),
       h("div", { class: "grid" }, tools.map((t) => h("article", { class: "card" },
-        t.shot ? h("img", { src: t.shot, alt: `Screenshot of the ${t.name}`, loading: "lazy", width: "1440", height: "900" }) : null,
-        h("div", { class: "body" },
-          t.project ? h("span", { class: "tag", text: `Project ${t.project}${s.id === "test" ? " · lab only" : ""}` }) : h("span", { class: "tag", text: "PowerShell · run locally" }),
-          h("h3", { text: t.name }),
-          t.plain ? h("p", { class: "plain", text: t.plain }) : null,
-          h("p", { class: "tech", text: t.summary }),
-          h("div", { class: "row" },
-            t.live ? h("a", { class: "btn primary", href: `tools/${t.id}/`, text: "Try it live" }) : null,
-            h("a", { class: "btn", href: t.code, text: "Code and README" }))))))));
+        h("div", { class: "top" },
+          h("span", { class: "tag", text: t.project ? `#${t.project}` : "PowerShell" }),
+          s.id === "test" ? h("span", { class: "tag lab", text: "lab only" }) : null),
+        h("h3", {}, t.live ? h("a", { href: `tools/${t.id}/`, class: "stretch", text: t.name }) : document.createTextNode(t.name)),
+        h("p", { class: "plain", text: t.plain || t.summary }),
+        h("div", { class: "row" },
+          h("span", { class: t.live ? "go" : "go off", text: t.live ? "Try it live" : "Runs locally" }),
+          h("a", { class: "code", href: t.code, text: "Code" })))))));
   }
   const owl = Warden.mount($("warden"), $("warden-says"));
   owl.set("calm", `Hoo. I'm Warden. ${live} tools, all running in your browser. Pick one and press the big button.`);
