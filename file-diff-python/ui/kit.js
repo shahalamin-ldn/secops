@@ -47,3 +47,8 @@ function table(headers, rows, rowClass) {
     h("thead", {}, h("tr", {}, headers.map((x) => h("th", { class: x.startsWith("#") ? "n" : "", text: x.replace(/^#/, "") })))),
     h("tbody", {}, rows.map((r, i) => h("tr", { class: rowClass ? rowClass(i) : "" }, r.map((c) => c instanceof Node ? h("td", {}, c) : h("td", { text: c ?? "" })))))));
 }
+
+// Replace an element's contents; nested lists are flattened and empty entries skipped.
+function put(el, ...kids) {
+  el.replaceChildren(...kids.flat(Infinity).filter((k) => k !== null && k !== undefined && k !== false));
+}

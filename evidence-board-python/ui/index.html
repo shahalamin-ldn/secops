@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Evidence board</title>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="kit.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a id="toolbox-link" class="toolbox-link" href="../../" hidden>Back to the toolbox</a>
+    <h1>Case evidence correlation</h1>
+    <p class="lede">The detective's pinboard with red string. Give it evidence from anywhere (emails, logs, alerts, notes) and it joins items that mention the same person, machine, address, domain or file into threads, in time order. Items that link to nothing fall away.</p>
+    <div class="load">
+      <button type="button" class="primary" id="sample">Load the sample case</button>
+      <label class="quiet file-btn">Open evidence (CSV or JSON)<input type="file" id="file" accept=".csv,.json,.txt"></label>
+      <span class="msg" id="msg" aria-live="polite"></span>
+    </div>
+  </header>
+  <main class="main" id="main" hidden></main>
+</body>
+</html>
