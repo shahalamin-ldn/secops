@@ -1,0 +1,10 @@
+.dlist { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 0.7rem; }
+.dlist li { border-left: 3px solid var(--amber); padding-left: 0.7rem; }
+.dhead { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.dlist p { margin: 0.15rem 0; }
+.code { font: 0.78rem/1.45 var(--mono); background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: 0.5rem; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.25rem 0 0; }
+.verdict { display: grid; gap: 0.15rem; padding: 0.6rem 0.8rem; border-radius: 4px; background: var(--wash); border: 1px solid var(--tone); margin: 0.6rem 0; }
+.verdict b { color: var(--tone); font-size: 1.05rem; }
+.steps { margin: 0.6rem 0 0; padding-left: 1.2rem; display: grid; gap: 0.5rem; font-size: 0.86rem; }
+#reveal h3 { font-size: 0.9rem; margin: 0.8rem 0 0; }
+.recovered { border-color: var(--accent); }

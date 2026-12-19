@@ -1,0 +1,50 @@
+{
+  "id": "obfuscation-playground",
+  "name": "Command obfuscation playground",
+  "project": 14,
+  "stage": "test",
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "summary": "Shows six common ways commands get disguised (base64, string splitting, backticks, carets, mixed case, character codes) on an allowlist of harmless commands only, and undoes those tricks on any pasted command with an obfuscation score.",
+  "actions": [
+    {
+      "name": "disguise",
+      "effect": "read",
+      "description": "Disguise a harmless allowlisted command six ways.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "command": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "command"
+        ],
+        "additionalProperties": false
+      },
+      "probe": {
+        "command": "Get-Date"
+      }
+    },
+    {
+      "name": "reveal",
+      "effect": "read",
+      "description": "Undo common disguises on any command and score how obfuscated it was.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}
