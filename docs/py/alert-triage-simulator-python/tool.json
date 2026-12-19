@@ -1,0 +1,141 @@
+{
+  "id": "triage-sim",
+  "name": "Alert triage simulator",
+  "project": 22,
+  "stage": "triage",
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "summary": "A practice shift of synthetic alerts: run checks against a simulated clock, weigh an AI copilot that can be fooled, then close, escalate or contain. Teaches spotting prompt injection, machine-speed attacks and lookalikes of normal.",
+  "actions": [
+    {
+      "name": "start",
+      "effect": "read",
+      "description": "Start a practice shift of 4 to 12 synthetic alerts. Kept in memory only. Returns the first alert without its answer.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "alerts": {
+            "type": "integer"
+          },
+          "seed": {
+            "type": "integer"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "state",
+      "effect": "read",
+      "description": "Show the current alert of a shift and the results so far.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "shift": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "shift"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "check",
+      "effect": "read",
+      "description": "Run one check on the current alert. Costs simulated minutes. Practice only, nothing is saved.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "shift": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "shift",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "decide",
+      "effect": "read",
+      "description": "Decide the current alert (close, escalate or contain) and get the score, the truth and the lesson. Practice only, nothing is saved.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "shift": {
+            "type": "string"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "close",
+              "escalate",
+              "contain"
+            ]
+          }
+        },
+        "required": [
+          "shift",
+          "decision"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "summary",
+      "effect": "read",
+      "description": "Score, grade and coaching for a finished shift.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "shift": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "shift"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "scoreboard",
+      "effect": "read",
+      "description": "List saved shifts.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "probe": {}
+    },
+    {
+      "name": "save",
+      "effect": "write",
+      "description": "Save a finished shift to the scoreboard, marked with who played it.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "shift": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "shift"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

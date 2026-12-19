@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rare binary detector</title>
+  <script src="../../pyodide/pyodide.js"></script>
+  <script src="../../assets/pyshim.js" data-tool="rare-binary-python" data-block=""></script>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="../../fonts/fonts.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="kit.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a id="toolbox-link" class="toolbox-link" href="../../">Back to all 28 tools</a>
+    <h1>Rare binary execution detector</h1>
+    <p class="lede">Most programs run on lots of machines. This counts every program by its fingerprint across all machines and surfaces the odd ones out: run on one or two machines, new this week, unsigned, or wearing a famous program's name with the wrong fingerprint.</p>
+    <div class="load">
+      <button type="button" class="primary" id="sample">Analyse the sample two weeks of process events</button>
+      <label class="quiet file-btn">Open process events (CSV or JSON)<input type="file" id="file" accept=".csv,.json,.txt"></label>
+      <span class="msg" id="msg" aria-live="polite"></span>
+    </div>
+  </header>
+  <main class="main" id="main" hidden></main>
+</body>
+</html>

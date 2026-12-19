@@ -1,0 +1,130 @@
+{
+  "id": "noise-filter",
+  "name": "Alert noise filter",
+  "project": 18,
+  "stage": "triage",
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "summary": "Groups duplicate alerts into cases, ranks noisy rules, and suggests only narrow, expiring, watched suppressions, each replayed against history and checked for how an AI-driven attacker could hide behind it.",
+  "actions": [
+    {
+      "name": "analyse",
+      "effect": "read",
+      "description": "Group duplicates, rank noisy rules, suggest narrow suppressions with evidence, attacker blend-in risk and watch conditions, list patterns that must not be suppressed, and replay the suggestions, the accepted suppressions and the 'switch off the noisiest rules' shortcut against the alerts.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "csv",
+              "sample"
+            ]
+          },
+          "csv": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "probe": {
+        "source": "sample"
+      }
+    },
+    {
+      "name": "list",
+      "effect": "read",
+      "description": "List accepted suppressions with owner, expiry and status.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "export",
+      "effect": "read",
+      "description": "Export the active suppressions as JSON or CSV.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "format": {
+            "type": "string",
+            "enum": [
+              "json",
+              "csv"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "sample_csv",
+      "effect": "read",
+      "description": "Download the synthetic alerts as CSV.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "accept",
+      "effect": "write",
+      "description": "Accept a suggested suppression (as returned by analyse) with an owner, a reason and an expiry of at most 90 days.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "suggestion": {
+            "type": "object"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "days": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "suggestion",
+          "owner",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "retire",
+      "effect": "write",
+      "description": "Retire a suppression so the alerts come back.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

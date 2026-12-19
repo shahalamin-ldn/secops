@@ -1,0 +1,16 @@
+.verdict { display: grid; padding: 0.6rem 0.8rem; border-radius: 4px; background: var(--wash); border: 1px solid var(--tone); margin: 0.6rem 0; }
+.verdict b { color: var(--tone); }
+.hit { margin-top: 0.4rem; }
+.groups { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 0.5rem; }
+.groups li { border-left: 3px solid var(--tone); padding-left: 0.7rem; }
+.groups p { margin: 0.15rem 0; }
+.ex { font-size: 0.74rem; overflow-wrap: anywhere; color: var(--ink-soft); }
+.guide-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.guide-head .input { max-width: 20rem; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 0.7rem; margin-top: 0.6rem; }
+.card { border: 1px solid var(--rule); border-radius: 4px; padding: 0.7rem 0.8rem; display: grid; gap: 0.3rem; align-content: start; background: var(--paper); }
+.card-head { display: flex; justify-content: space-between; gap: 0.5rem; align-items: baseline; flex-wrap: wrap; }
+.card p { margin: 0; font-size: 0.86rem; }
+.kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.2rem 0.6rem; margin: 0.2rem 0 0; font-size: 0.78rem; }
+.kv dt { color: var(--ink-soft); }
+.kv dd { margin: 0; overflow-wrap: anywhere; }

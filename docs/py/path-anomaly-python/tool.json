@@ -1,0 +1,33 @@
+{
+  "id": "path-anomaly",
+  "name": "Executable path anomaly detector",
+  "project": 5,
+  "stage": "detect",
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "summary": "Flags system programs running away from System32, lookalike names, double extensions, hidden characters, and programs or DLLs running from user-writable folders, while learning which odd folders are normal installs in your company.",
+  "actions": [
+    {
+      "name": "analyse",
+      "effect": "read",
+      "description": "Analyse process events (CSV or JSON text) or the sample. Saves nothing.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "probe": {
+        "sample": true
+      }
+    }
+  ]
+}

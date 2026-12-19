@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>File diff checker</title>
+  <script src="../../pyodide/pyodide.js"></script>
+  <script src="../../assets/pyshim.js" data-tool="file-diff-python" data-block=""></script>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="../../fonts/fonts.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="kit.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a id="toolbox-link" class="toolbox-link" href="../../">Back to all 28 tools</a>
+    <h1>File activity diff checker</h1>
+    <p class="lede">Compare two snapshots of a folder: what appeared, what changed, what vanished, and which of those changes matter. Make a snapshot with <code>python diffcheck.py snapshot &lt;folder&gt;</code>, which only reads files.</p>
+    <div class="load">
+      <button type="button" class="primary" id="sample">Compare the sample snapshots</button>
+      <label class="quiet file-btn">Before snapshot<input type="file" id="before" accept=".csv,.json,.txt"></label>
+      <label class="quiet file-btn">After snapshot<input type="file" id="after" accept=".csv,.json,.txt"></label>
+      <button type="button" class="quiet" id="go" disabled>Compare my snapshots</button>
+      <span class="msg" id="msg" aria-live="polite"></span>
+    </div>
+  </header>
+  <main class="main" id="main" hidden></main>
+</body>
+</html>

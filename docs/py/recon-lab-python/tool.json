@@ -1,0 +1,43 @@
+{
+  "id": "recon-lab",
+  "name": "Recon automation tool (own lab)",
+  "project": 11,
+  "stage": "test",
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "summary": "Lab only. Checks ports, banners, web titles and AI tool servers on this computer or private lab machines you list (public addresses always refused), with a built-in fake lab including an open AI tool server offering run_shell.",
+  "actions": [
+    {
+      "name": "analyse",
+      "effect": "read",
+      "description": "Show the sample report, or re-open a saved one. Saves nothing.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "probe": {
+        "sample": true
+      }
+    },
+    {
+      "name": "discover",
+      "effect": "write",
+      "description": "Start the fake lab on this computer and scan it. Sends network traffic, so an AI agent needs a person's approval.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    }
+  ]
+}

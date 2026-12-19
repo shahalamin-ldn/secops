@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recon lab</title>
+  <script src="../../pyodide/pyodide.js"></script>
+  <script src="../../assets/pyshim.js" data-tool="recon-lab-python" data-block="discover"></script>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="../../fonts/fonts.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="kit.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a id="toolbox-link" class="toolbox-link" href="../../">Back to all 28 tools</a>
+    <h1>Recon automation (your own lab only)</h1>
+    <p class="lede">A guard walking round your own building checking which doors are open. It only scans this computer (or private lab machines you list yourself), and it comes with a built-in fake lab to practise on, including an AI tool server left open with no password.</p>
+    <div class="load">
+      <button type="button" class="primary" id="scan">Start the fake lab and scan it</button>
+      <button type="button" class="quiet" id="sample">Show a sample report</button>
+      <label class="quiet file-btn">Open a saved report (JSON)<input type="file" id="file" accept=".csv,.json,.txt"></label>
+      <span class="msg" id="msg" aria-live="polite"></span>
+    </div>
+  </header>
+  <main class="main" id="main" hidden></main>
+</body>
+</html>

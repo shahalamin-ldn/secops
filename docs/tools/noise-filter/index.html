@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alert noise filter</title>
+  <script src="../../pyodide/pyodide.js"></script>
+  <script src="../../assets/pyshim.js" data-tool="alert-noise-filter-python" data-block=""></script>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="../../fonts/fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <a id="toolbox-link" class="toolbox-link" href="../../">Back to all 28 tools</a>
+      <h1>Alert noise filter</h1>
+      <p class="lede">Cut the noise without cutting a hole. Attackers using AI agents copy whatever you have taught your team to ignore, so every suggestion here is narrow, expires, says how an attacker could hide behind it, and is tested against past alerts first.</p>
+    </div>
+  </header>
+
+  <div class="filters" role="group" aria-label="Data">
+    <div class="seg">
+      <button type="button" data-source="sample" aria-pressed="true">Synthetic fortnight</button>
+      <button type="button" id="open-csv" aria-pressed="false">Open CSV</button>
+      <input id="csv-file" type="file" accept=".csv,text/csv" hidden>
+    </div>
+    <div class="exports">
+      <button type="button" class="quiet" id="get-sample">Example CSV</button>
+      <button type="button" class="quiet" data-export="json">Export suppressions (JSON)</button>
+      <button type="button" class="quiet" data-export="csv">Export suppressions (CSV)</button>
+    </div>
+  </div>
+  <p class="source-line" id="source-line" aria-live="polite">Loading...</p>
+  <p class="problems" id="problems" hidden></p>
+
+  <main id="main" class="main">
+    <section class="compare" aria-labelledby="cmp-title">
+      <h2 id="cmp-title">Two ways to cut the noise</h2>
+      <div class="cmp-grid">
+        <article class="way bad" id="way-shortcut"></article>
+        <article class="way good" id="way-careful"></article>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="g-title">
+      <div class="card-head"><h2 id="g-title">Grouping duplicates</h2><p id="g-sum" class="sum"></p></div>
+      <p class="note">The same rule on the same machine, account and address, again and again within an hour, is one case to look at. Grouping hides nothing: every alert is still there inside its case.</p>
+      <div id="storms" class="table-wrap"></div>
+    </section>
+
+    <section class="card" aria-labelledby="s-title">
+      <div class="card-head"><h2 id="s-title">Suggested suppressions</h2></div>
+      <p class="note">Each one hides a single rule for a single machine, account or address, for at most 90 days. Hidden alerts come back on their own if anything about them changes.</p>
+      <div id="suggestions" class="suggestions"></div>
+    </section>
+
+    <section class="card" aria-labelledby="x-title">
+      <div class="card-head"><h2 id="x-title">Will not suggest</h2></div>
+      <div id="refused" class="refused"></div>
+    </section>
+
+    <section class="card" aria-labelledby="a-title">
+      <div class="card-head"><h2 id="a-title">Your suppressions</h2><p id="a-sum" class="sum"></p></div>
+      <div id="accepted" class="table-wrap"></div>
+    </section>
+
+    <section class="card" aria-labelledby="r-title">
+      <div class="card-head"><h2 id="r-title">Noisiest rules</h2></div>
+      <div id="ranking" class="table-wrap"></div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,41 @@
+{
+  "id": "evidence-board",
+  "name": "Case evidence correlation tool",
+  "project": 20,
+  "stage": "investigate",
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "summary": "Links evidence from emails, logs, alerts and notes into case threads by the people, machines, addresses, domains and files they share, in time order. Calls out machine-speed steps, AI agents in the chain and evidence that talks to AI tools.",
+  "actions": [
+    {
+      "name": "correlate",
+      "effect": "read",
+      "description": "Link evidence items (CSV or JSON text, or a list), or the sample case. Saves nothing.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "evidence": {},
+          "sample": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "probe": {
+        "sample": true
+      }
+    },
+    {
+      "name": "sample",
+      "effect": "read",
+      "description": "Get the synthetic sample evidence.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    }
+  ]
+}

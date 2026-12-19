@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SOC metrics</title>
+  <script src="../../pyodide/pyodide.js"></script>
+  <script src="../../assets/pyshim.js" data-tool="soc-metrics-python" data-block=""></script>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="../../fonts/fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <a id="toolbox-link" class="toolbox-link" href="../../">Back to all 28 tools</a>
+      <h1>SOC metrics</h1>
+      <p class="lede">The morning numbers for a security team, measured against attackers who use AI: how fast you respond compared with how fast they move.</p>
+    </div>
+  </header>
+
+  <div class="filters" role="group" aria-label="What to show">
+    <div class="seg" role="radiogroup" aria-label="Data">
+      <button type="button" data-source="sample" aria-pressed="true">Synthetic month</button>
+      <button type="button" data-source="sla" aria-pressed="false">Alert queue</button>
+      <button type="button" id="open-csv" aria-pressed="false">Open CSV</button>
+      <input id="csv-file" type="file" accept=".csv,text/csv" hidden>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="Period">
+      <button type="button" data-days="7" aria-pressed="false">7 days</button>
+      <button type="button" data-days="14" aria-pressed="false">14 days</button>
+      <button type="button" data-days="30" aria-pressed="true">30 days</button>
+    </div>
+    <div class="exports">
+      <button type="button" class="quiet" data-export="markdown">Morning report (.md)</button>
+      <button type="button" class="quiet" data-export="csv">Daily CSV</button>
+      <button type="button" class="quiet" id="get-sample">Example CSV</button>
+    </div>
+  </div>
+  <p class="source-line" id="source-line" aria-live="polite">Loading...</p>
+  <p class="problems" id="problems" hidden></p>
+
+  <main id="main" class="main">
+    <!-- The speed gap: the one number that matters most when attackers use AI -->
+    <section class="gap" aria-labelledby="gap-title">
+      <div class="gap-head">
+        <h2 id="gap-title">The speed gap</h2>
+        <p id="gap-verdict" class="gap-verdict"></p>
+      </div>
+      <div id="gap-chart" class="gap-chart"></div>
+      <p class="note">Your bars: median time for someone to pick up a P1 or P2 alert. Attacker bars: how long it takes an attacker to spread from the first machine they break into, from the CrowdStrike 2026 Global Threat Report (2025 figures).</p>
+    </section>
+
+    <section class="tiles" id="tiles" aria-label="Key numbers"></section>
+
+    <section class="findings-box" aria-labelledby="f-title">
+      <h2 id="f-title">What stands out</h2>
+      <ul id="findings" class="findings"></ul>
+    </section>
+
+    <div class="grid2">
+      <section class="card" aria-labelledby="d-title">
+        <div class="card-head">
+          <h2 id="d-title">Alerts per day</h2>
+          <button type="button" class="link" id="daily-table-toggle" aria-expanded="false">Show as table</button>
+        </div>
+        <div class="legend" id="sev-legend"></div>
+        <div id="daily-chart" class="chart"></div>
+        <div id="daily-table" class="table-wrap" hidden></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-title">
+        <div class="card-head"><h2 id="h-title">When alerts arrive</h2></div>
+        <p class="note">Each square is one hour of the week (UTC). The outlined block is office hours. Attacks run by AI agents do not wait for it.</p>
+        <div id="heatmap" class="chart"></div>
+        <div class="heat-key" id="heat-key"></div>
+      </section>
+    </div>
+
+    <div class="grid2">
+      <section class="card" aria-labelledby="r-title">
+        <div class="card-head"><h2 id="r-title">Response by severity</h2></div>
+        <div id="response" class="table-wrap"></div>
+      </section>
+      <section class="card" aria-labelledby="b-title">
+        <div class="card-head"><h2 id="b-title">Machine-speed bursts</h2></div>
+        <p class="note">At least 20 alerts from one rule within 10 minutes. Humans do not work that fast; scripts and AI agents do.</p>
+        <ul id="bursts" class="bursts"></ul>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="n-title">
+      <div class="card-head"><h2 id="n-title">Busiest rules</h2></div>
+      <p class="note">A rule that is mostly false positives trains people to ignore it, which is exactly where an attacker hides. "Tune me" marks rules with 80% or more false positives and at least 20 alerts.</p>
+      <div id="rules" class="table-wrap"></div>
+    </section>
+  </main>
+  <div id="tip" class="tip" role="tooltip" hidden></div>
+</body>
+</html>

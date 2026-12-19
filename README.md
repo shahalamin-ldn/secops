@@ -45,9 +45,13 @@ Run every tool from one homepage: `python -m toolbox` from the repo folder, then
 | [File integrity checker](file-integrity-checker-powershell/) | Takes a hash baseline of files and reports later changes. Cross-platform PowerShell | Done |
 | [Secure password generator](secure-password-generator-powershell/) | Generates passwords with a cryptographically secure random generator and an entropy-based strength estimate. Cross-platform PowerShell | Done |
 
+## Showcase website
+
+**https://shahalamin-ldn.github.io/secops/** runs 28 of the tools live in your browser: the tools' real Python code runs client-side through [Pyodide](https://pyodide.org), on the same synthetic sample data, with no server behind it. Rebuild it with `python site/build.py` (it writes `docs/`, which GitHub Pages serves).
+
 ## Next up
 
-All 28 projects are built, with 528 tests between them. Next: a public showcase website for the toolbox.
+All 28 projects are built, with 528 tests between them, and the showcase website is live.
 
 ## Look and feel
 

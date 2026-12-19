@@ -1,0 +1,89 @@
+{
+  "id": "escalation-helper",
+  "name": "Escalation decision helper",
+  "project": 27,
+  "stage": "triage",
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "summary": "Answer a few questions about an alert and get its priority, who to bring in and by when, what to do first and not do, the clocks that are running (including the ICO's 72 hours) and a ready-to-send message. Machine speed, tricked AI agents and deepfaked leaders change the answer.",
+  "actions": [
+    {
+      "name": "assess",
+      "effect": "read",
+      "description": "Assess an alert from structured answers. Saves nothing.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "answers": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "string"
+              },
+              "spread": {
+                "type": "string"
+              },
+              "data": {
+                "type": "string"
+              },
+              "who": {
+                "type": "string"
+              },
+              "impact": {
+                "type": "string"
+              },
+              "ai": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "summary": {
+                "type": "string"
+              },
+              "discovered": {
+                "type": "string"
+              },
+              "crown_jewels": {
+                "type": "boolean"
+              },
+              "ransomware_signs": {
+                "type": "boolean"
+              },
+              "exec_request": {
+                "type": "boolean"
+              },
+              "money": {
+                "type": "boolean"
+              },
+              "data_left": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "answers"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "questions",
+      "effect": "read",
+      "description": "List the questions, allowed answers and ready-made samples.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "probe": {}
+    }
+  ]
+}

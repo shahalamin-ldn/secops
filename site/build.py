@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""Build the showcase website into docs/ (served by GitHub Pages).
+
+  python site/build.py
+
+It copies every Python tool's own web page into docs/tools/<id>/, adds the Pyodide bridge
+(site/pyshim.js) so the page's API calls are answered by the tool's real Python code
+running in the visitor's browser, and copies just the Python files each tool needs into
+docs/py/. The landing page lists every tool. docs/pyodide/ (vendored Pyodide) is kept.
+"""
+from __future__ import annotations
+
+import json
+import re
+import shutil
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+SITE = REPO / "site"
+OUT = REPO / "docs"
+GITHUB = "https://github.com/shahalamin-ldn/secops"
+EMAIL = "shahalamin.sa@gmail.com"
+LINKEDIN = ""  # add the profile address here to show the LinkedIn button
+BLOCK = {"privilege-discovery": "discover", "recon-lab": "discover"}  # parts that need a real machine or network
+STAGES = [("harden", "Harden", "Make systems harder to break into"), ("detect", "Detect", "Notice that something is wrong"),
+          ("triage", "Triage", "Decide what matters and what is noise"), ("investigate", "Investigate", "Work out what happened"),
+          ("report", "Report", "Hand over, measure, improve"), ("test", "Test in the lab", "Attack your own lab to check the defences")]
+PLAIN = {  # the tracker's plain-English line for each project
+    19: "A highlighter that finds the bad addresses and fingerprints in a wall of text, and warns you if the text is trying to boss an AI around.",
+    26: "Describe what a burglar did; it tells you the official crime code for each move.",
+    25: "The building's guest list: who's allowed in, who vouched for them, and when their pass runs out.",
+    24: "A kitchen timer for every alert. It goes red before the deadline, with a movie-style alarm for emergencies.",
+    23: "The note the night nurse leaves the morning nurse: what's open, what's done, what to watch.",
+    28: "The team's report card: how many alerts, how fast we answered, and whether attackers are faster than us.",
+    18: "Turns down the false alarms without taping over the smoke alarm.",
+    22: "A flight simulator for analysts: practise closing, escalating or containing fake alerts against the clock.",
+    27: "A triage nurse for alerts: how urgent, who to call, and what not to do.",
+    15: "Reads the door log and tells each flat's story: who tried the door, who got in, what they took.",
+    16: "An insurance quote for every account: how likely it is to be broken into, times how bad that would be.",
+    17: "Spot the difference between two photos of a folder: what appeared, what changed, what vanished.",
+    20: "The detective's pinboard with red string: links clues that share a person, address or time into one story.",
+    21: "Writes the 'why this was a false alarm' note for the ticket, with the proof, so nobody has to guess later.",
+    1: "Learns everyone's usual routine, then taps you on the shoulder when someone logs in at 3am from somewhere new.",
+    7: "Flags commands that are suspiciously long, like a note with far too much small print.",
+    3: "Spots the program only one computer in the company has ever run: the odd one out.",
+    5: "Flags programs running from the junk drawer (Downloads, Temp) instead of the proper cupboard.",
+    4: "Notices when a background service keeps falling over and getting back up more than normal.",
+    6: "A list of places our computers phoned today that they've never phoned before.",
+    2: "A family tree of programs that highlights odd couples, like Word giving birth to PowerShell.",
+    10: "Lists what keys your own account holds on your own computer. It looks, never touches.",
+    11: "A guard walking round your own building checking which doors are open. Your lab only.",
+    13: "Draw the burglar's route step by step, with the official name for each move.",
+    9: "A guide to everyday Windows tools that burglars borrow, and how to catch them doing it.",
+    12: "Makes clearly labelled fake-scam scenarios to train staff to spot the real thing.",
+    14: "Shows how attackers disguise commands, and how a detector takes the disguise off.",
+    8: "A practice burglar trying common passwords on a fake front door in your lab, to test the alarms.",
+}
+DEP = re.compile(r'"([a-z0-9-]+-python|shared)"')
+
+
+def deps(folder: str, seen: set[str]) -> set[str]:
+    """Folders a tool reads code or data from (found by name in its Python files), recursively."""
+    if folder in seen:
+        return seen
+    seen.add(folder)
+    for py in (REPO / folder).rglob("*.py"):
+        if "tests" in py.parts:
+            continue
+        for m in DEP.finditer(py.read_text(encoding="utf-8")):
+            dep = m.group(1)
+            if (REPO / dep).is_dir():
+                deps(dep, seen)
+    return seen
+
+
+def runtime_files(folder: str) -> list[str]:
+    out = []
+    for p in sorted((REPO / folder).rglob("*")):
+        rel = p.relative_to(REPO)
+        if not p.is_file() or any(part in ("tests", "ui", "docs", "__pycache__", "fonts") for part in rel.parts):
+            continue
+        if p.suffix in (".py", ".json") and not p.name.endswith(".local.json"):
+            out.append(rel.as_posix())
+    return out
+
+
+def build() -> None:
+    for child in OUT.iterdir() if OUT.exists() else []:
+        if child.name != "pyodide":
+            shutil.rmtree(child) if child.is_dir() else child.unlink()
+    OUT.mkdir(exist_ok=True)
+    shutil.copytree(REPO / "shared" / "fonts", OUT / "fonts")
+    (OUT / "assets").mkdir()
+    for name in ("pyshim.js", "site.css", "site.js", "warden.css"):
+        shutil.copy(SITE / name, OUT / "assets" / name)
+    shutil.copy(REPO / "toolbox" / "ui" / "warden.js", OUT / "assets" / "warden.js")
+    copied, tools = set(), []
+    for card_path in sorted(REPO.glob("*/tool.json")):
+        card = json.loads(card_path.read_text(encoding="utf-8"))
+        folder = card_path.parent.name
+        entry = {"id": card["id"], "name": card["name"], "project": card.get("project"), "stage": card["stage"], "summary": card["summary"],
+                 "plain": PLAIN.get(card.get("project"), ""), "code": f"{GITHUB}/tree/main/{folder}", "live": False, "shot": ""}
+        ui = card_path.parent / "ui"
+        if card.get("runtime") == "python" and ui.is_dir() and (card_path.parent / "webui.py").exists():
+            dest = OUT / "tools" / card["id"]
+            shutil.copytree(ui, dest)
+            files = sorted({f for d in deps(folder, set()) for f in runtime_files(d)})
+            for f in files:
+                if f not in copied:
+                    (OUT / "py" / f).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy(REPO / f, OUT / "py" / f)
+                    copied.add(f)
+            (dest / "files.json").write_text(json.dumps(files), encoding="utf-8")
+            html = (dest / "index.html").read_text(encoding="utf-8")
+            html = html.replace('href="/fonts/fonts.css"', 'href="../../fonts/fonts.css"')
+            html = html.replace('class="toolbox-link" href="../../" hidden>Back to the toolbox', 'class="toolbox-link" href="../../">Back to all 28 tools')
+            bridge = (f'<script src="../../pyodide/pyodide.js"></script>\n  <script src="../../assets/pyshim.js" data-tool="{folder}" '
+                      f'data-block="{BLOCK.get(card["id"], "")}"></script>\n  ')
+            html = html.replace('<script src="theme.js"></script>', bridge + '<script src="theme.js"></script>', 1)
+            (dest / "index.html").write_text(html, encoding="utf-8")
+            entry["live"] = True
+        shot = card_path.parent / "docs" / "screenshot.png"
+        if shot.exists():
+            (OUT / "shots").mkdir(exist_ok=True)
+            shutil.copy(shot, OUT / "shots" / f"{card['id']}.png")
+            entry["shot"] = f"shots/{card['id']}.png"
+        tools.append(entry)
+    order = {s[0]: i for i, s in enumerate(STAGES)}
+    tools.sort(key=lambda t: (order.get(t["stage"], 99), t["name"]))
+    data = {"stages": [{"id": a, "name": b, "blurb": c} for a, b, c in STAGES], "tools": tools, "github": GITHUB, "email": EMAIL, "linkedin": LINKEDIN,
+            "tests": count_tests(), "built": sum(1 for t in tools if t["project"])}
+    (OUT / "assets" / "tools.json").write_text(json.dumps(data, indent=1), encoding="utf-8")
+    shutil.copy(SITE / "index.html", OUT / "index.html")
+    (OUT / ".nojekyll").write_text("", encoding="utf-8")  # serve files as they are
+    print(f"Built {len(tools)} tool cards ({sum(t['live'] for t in tools)} live) and {len(copied)} Python/data files into docs/.")
+
+
+def count_tests() -> int:
+    n = 0
+    for f in REPO.glob("*/tests/test_*.py"):
+        n += len(re.findall(r"^\s+def test_", f.read_text(encoding="utf-8"), re.M))
+    return n
+
+
+if __name__ == "__main__":
+    build()

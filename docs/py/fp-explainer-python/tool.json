@@ -1,0 +1,51 @@
+{
+  "id": "fp-explainer",
+  "name": "False positive explanation generator",
+  "project": 21,
+  "stage": "triage",
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "summary": "Writes a ticket-ready false-positive note with the evidence, what would have made it real and a narrow tuning suggestion. Refuses when the only proof is the alert's own words or the alert talks to AI, because that's how attackers get alerts closed.",
+  "actions": [
+    {
+      "name": "explain",
+      "effect": "read",
+      "description": "Check the reasoning and write the note. Saves nothing.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "alert": {
+            "type": "object"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "array"
+          },
+          "analyst": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "alert",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "samples",
+      "effect": "read",
+      "description": "Example alerts, reasons and evidence types.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "probe": {}
+    }
+  ]
+}

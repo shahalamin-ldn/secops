@@ -1,0 +1,53 @@
+{
+  "id": "spray-simulator",
+  "name": "Password spray simulator (local lab)",
+  "project": 8,
+  "stage": "test",
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "summary": "Lab only, in memory. Runs four password spray styles (burst, rotating addresses, low and slow, AI-adaptive) against a pretend login service and scores six detections on what they caught, including the login story and baseline tools. Nothing touches a network.",
+  "actions": [
+    {
+      "name": "analyse",
+      "effect": "read",
+      "description": "Run the four simulated attacks and score the detections, or run the detections on your own sign-in log. Saves nothing.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "probe": {
+        "sample": true
+      }
+    },
+    {
+      "name": "log",
+      "effect": "read",
+      "description": "Get one simulated attack's sign-in log as CSV, to feed to other tools.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "style": {
+            "type": "string",
+            "enum": [
+              "burst",
+              "rotating",
+              "low-and-slow",
+              "ai-adaptive"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  ]
+}

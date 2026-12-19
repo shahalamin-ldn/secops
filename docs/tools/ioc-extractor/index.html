@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IOC extractor</title>
+  <script src="../../pyodide/pyodide.js"></script>
+  <script src="../../assets/pyshim.js" data-tool="ioc-extractor-python" data-block=""></script>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="../../fonts/fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <a id="toolbox-link" class="toolbox-link" href="../../">Back to all 28 tools</a>
+      <h1>IOC extractor</h1>
+      <p class="lede">Paste an alert, log, email or web page. Get the indicators out, and see what an AI agent reading it would be told.</p>
+    </div>
+    <div class="top-actions">
+      <button id="load-sample" type="button" class="quiet">Load sample</button>
+      <label class="quiet file-btn" for="file">Open file</label>
+      <input id="file" type="file" hidden>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="source" aria-labelledby="source-h">
+      <div class="pane-head">
+        <h2 id="source-h">Source</h2>
+        <div class="seg" role="tablist" aria-label="Source view">
+          <button id="tab-edit" type="button" role="tab" aria-selected="true">Edit</button>
+          <button id="tab-view" type="button" role="tab" aria-selected="false">Annotated</button>
+        </div>
+      </div>
+      <textarea id="input" spellcheck="false" aria-label="Text to analyse"
+        placeholder="Paste text here, or load the sample. Nothing leaves this computer."></textarea>
+      <pre id="annotated" hidden tabindex="0" aria-label="Source with findings marked"></pre>
+      <p id="legend" class="legend" hidden>
+        <span class="key k-ioc">Indicator</span>
+        <span class="key k-signal">Aimed at an AI</span>
+        <span class="key k-hidden">Hidden character</span>
+      </p>
+      <div class="controls">
+        <button id="extract" type="button" class="primary">Extract indicators</button>
+        <label><input type="checkbox" id="opt-internal"> Include private and internal IPs</label>
+        <label><input type="checkbox" id="opt-benign" checked> Hide common safe domains</label>
+        <label><input type="checkbox" id="opt-filelike"> Treat names like run.py or a.zip as domains</label>
+        <span id="status" role="status"></span>
+      </div>
+    </section>
+
+    <section class="findings" aria-label="Findings">
+      <div id="verdict" class="verdict" data-risk="idle">
+        <p class="verdict-line">Paste something and press Extract indicators.</p>
+      </div>
+      <div id="signals"></div>
+      <div id="indicators"></div>
+      <div id="exports" class="exports" hidden>
+        <button id="copy-text" type="button" class="quiet">Copy report</button>
+        <button id="dl-json" type="button" class="quiet">Download JSON</button>
+        <button id="dl-csv" type="button" class="quiet">Download CSV</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

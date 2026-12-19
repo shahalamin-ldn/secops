@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Process tree mapper</title>
+  <script src="../../pyodide/pyodide.js"></script>
+  <script src="../../assets/pyshim.js" data-tool="process-tree-python" data-block=""></script>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="../../fonts/fonts.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="kit.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a id="toolbox-link" class="toolbox-link" href="../../">Back to all 28 tools</a>
+    <h1>Suspicious parent-child process mapper</h1>
+    <p class="lede">Every program is started by another one, like a family tree. This builds the trees for every machine and highlights the odd couples, like Word giving birth to PowerShell, or an AI coding assistant starting a shell that downloads and runs code.</p>
+    <div class="load">
+      <button type="button" class="primary" id="sample">Analyse the sample two weeks of process events</button>
+      <label class="quiet file-btn">Open process events (CSV or JSON)<input type="file" id="file" accept=".csv,.json,.txt"></label>
+      <span class="msg" id="msg" aria-live="polite"></span>
+    </div>
+  </header>
+  <main class="main" id="main" hidden></main>
+</body>
+</html>

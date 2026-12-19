@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shift handoff</title>
+  <script src="../../pyodide/pyodide.js"></script>
+  <script src="../../assets/pyshim.js" data-tool="shift-handoff-python" data-block=""></script>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="../../fonts/fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <a id="toolbox-link" class="toolbox-link" href="../../">Back to all 28 tools</a>
+      <h1>Shift handoff</h1>
+      <p class="lede">The end-of-shift briefing, written for you from the alert queue, incidents, allowlist and AI agent activity. It tells you what is not safe to hand over yet.</p>
+    </div>
+    <div class="top-actions">
+      <label class="quiet toggle"><input id="example" type="checkbox"> Try with example data</label>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <section class="pane form-pane" aria-labelledby="form-title">
+      <h2 id="form-title">Your part</h2>
+      <div class="form">
+        <label>Outgoing analyst <input id="outgoing" maxlength="60" placeholder="Your name"></label>
+        <label>Incoming analyst <input id="incoming" maxlength="60" placeholder="Who takes over"></label>
+        <label>Shift <input id="shift" maxlength="60" value="Night shift" list="shift-names"></label>
+        <datalist id="shift-names"><option value="Night shift"><option value="Day shift"><option value="Late shift"><option value="Weekend shift"></datalist>
+        <label>Covering the last (hours) <input id="hours" type="number" min="1" max="24" value="12"></label>
+        <label class="wide">Keep an eye on <span class="hint">one per line</span>
+          <textarea id="watch" maxlength="4000" rows="3" placeholder="203.0.113.50 started scanning again at 04:10"></textarea></label>
+        <label class="wide">Notes for the next shift
+          <textarea id="notes" maxlength="4000" rows="5" placeholder="What you tried, what you are waiting on, who you called."></textarea></label>
+      </div>
+      <p class="sources" id="sources"></p>
+
+      <div class="actions">
+        <button id="copy" type="button" class="quiet">Copy as Markdown</button>
+        <button id="download" type="button" class="quiet">Download .md</button>
+        <button id="save" type="button" class="primary">Save handoff</button>
+      </div>
+      <p id="status" class="status" aria-live="polite"></p>
+
+      <details class="history" open>
+        <summary>Saved handoffs</summary>
+        <ol id="history"></ol>
+        <p id="history-empty" class="hint">None yet. Save one and the next shift can accept it here.</p>
+      </details>
+    </section>
+
+    <section class="pane report-pane" aria-labelledby="report-title" aria-live="polite">
+      <div class="readiness" id="readiness"><span id="ready-word">Building...</span></div>
+      <article class="report" id="report">
+        <h2 id="report-title" class="r-title">Handoff</h2>
+      </article>
+    </section>
+  </div>
+</body>
+</html>

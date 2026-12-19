@@ -1,0 +1,371 @@
+{
+ "stages": [
+  {
+   "id": "harden",
+   "name": "Harden",
+   "blurb": "Make systems harder to break into"
+  },
+  {
+   "id": "detect",
+   "name": "Detect",
+   "blurb": "Notice that something is wrong"
+  },
+  {
+   "id": "triage",
+   "name": "Triage",
+   "blurb": "Decide what matters and what is noise"
+  },
+  {
+   "id": "investigate",
+   "name": "Investigate",
+   "blurb": "Work out what happened"
+  },
+  {
+   "id": "report",
+   "name": "Report",
+   "blurb": "Hand over, measure, improve"
+  },
+  {
+   "id": "test",
+   "name": "Test in the lab",
+   "blurb": "Attack your own lab to check the defences"
+  }
+ ],
+ "tools": [
+  {
+   "id": "password-generator",
+   "name": "Secure password generator",
+   "project": null,
+   "stage": "harden",
+   "summary": "Generates passwords from the operating system's secure random source, with an entropy-based strength estimate.",
+   "plain": "",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/secure-password-generator-powershell",
+   "live": false,
+   "shot": ""
+  },
+  {
+   "id": "login-baseline",
+   "name": "Baseline login behaviour profiler",
+   "project": 1,
+   "stage": "detect",
+   "summary": "Learns each account's normal sign-in hours, days, places, networks, devices and apps, then scores new sign-ins with reasons. Multi-signal on purpose: an attacker or AI agent copying the usual hour still stands out, and clockwork automation is told apart from people.",
+   "plain": "Learns everyone's usual routine, then taps you on the shoulder when someone logs in at 3am from somewhere new.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/login-baseline-python",
+   "live": true,
+   "shot": "shots/login-baseline.png"
+  },
+  {
+   "id": "cmd-length",
+   "name": "Command length outlier detector",
+   "project": 7,
+   "stage": "detect",
+   "summary": "Learns the usual command length for each program and flags commands far outside it, then decodes hidden payloads and counts links, piped shells and chained steps, the style of machine-written one-liners.",
+   "plain": "Flags commands that are suspiciously long, like a note with far too much small print.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/cmd-length-python",
+   "live": true,
+   "shot": "shots/cmd-length.png"
+  },
+  {
+   "id": "path-anomaly",
+   "name": "Executable path anomaly detector",
+   "project": 5,
+   "stage": "detect",
+   "summary": "Flags system programs running away from System32, lookalike names, double extensions, hidden characters, and programs or DLLs running from user-writable folders, while learning which odd folders are normal installs in your company.",
+   "plain": "Flags programs running from the junk drawer (Downloads, Temp) instead of the proper cupboard.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/path-anomaly-python",
+   "live": true,
+   "shot": "shots/path-anomaly.png"
+  },
+  {
+   "id": "file-integrity-checker",
+   "name": "File integrity checker",
+   "project": null,
+   "stage": "detect",
+   "summary": "Takes a hash baseline of files and reports later changes, additions and deletions.",
+   "plain": "",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/file-integrity-checker-powershell",
+   "live": false,
+   "shot": ""
+  },
+  {
+   "id": "new-destinations",
+   "name": "New outbound IP and domain tracker",
+   "project": 6,
+   "stage": "detect",
+   "summary": "Lists destinations machines connected to today for the first time, oddest first: never seen anywhere, raw IPs, beacons on a timer, big uploads, lookalike and random-looking names, and AI services that aren't the approved one. Planned rollouts are scored down.",
+   "plain": "A list of places our computers phoned today that they've never phoned before.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/new-destinations-python",
+   "live": true,
+   "shot": "shots/new-destinations.png"
+  },
+  {
+   "id": "rare-binary",
+   "name": "Rare binary execution detector",
+   "project": 3,
+   "stage": "detect",
+   "summary": "Counts every program by fingerprint across machines and surfaces the odd ones out: run on one or two machines, new, unsigned, in user-writable folders, or using a famous program's name with the wrong fingerprint. Catches one-off tools an AI agent writes per target.",
+   "plain": "Spots the program only one computer in the company has ever run: the odd one out.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/rare-binary-python",
+   "live": true,
+   "shot": "shots/rare-binary.png"
+  },
+  {
+   "id": "service-restarts",
+   "name": "Service restart frequency monitor",
+   "project": 4,
+   "stage": "detect",
+   "summary": "Learns how often each service restarts, flags far more than usual and crash loops, ignores fleet-wide patch nights, and treats security services (EDR, Sysmon, backup, AI guardrails) stopped or left down as serious. Daily chart per service.",
+   "plain": "Notices when a background service keeps falling over and getting back up more than normal.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/service-restarts-python",
+   "live": true,
+   "shot": "shots/service-restarts.png"
+  },
+  {
+   "id": "process-tree",
+   "name": "Suspicious parent-child process mapper",
+   "project": 2,
+   "stage": "detect",
+   "summary": "Builds process trees for every machine and highlights odd couples (Office starting shells, WMI starting PowerShell, downloads through certutil, unsigned programs from user folders), pairs never seen before, machine-speed spawning, and AI coding assistants running plugins or download-and-run shells.",
+   "plain": "A family tree of programs that highlights odd couples, like Word giving birth to PowerShell.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/process-tree-python",
+   "live": true,
+   "shot": "shots/process-tree.png"
+  },
+  {
+   "id": "alert-sla",
+   "name": "Alert SLA timer",
+   "project": 24,
+   "stage": "triage",
+   "summary": "Counts down every alert's deadlines by severity, and turns a P1 into a major-incident room with a commander, checklist, update clock and the 72-hour ICO clock.",
+   "plain": "A kitchen timer for every alert. It goes red before the deadline, with a movie-style alarm for emergencies.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/alert-sla-timer-python",
+   "live": true,
+   "shot": ""
+  },
+  {
+   "id": "noise-filter",
+   "name": "Alert noise filter",
+   "project": 18,
+   "stage": "triage",
+   "summary": "Groups duplicate alerts into cases, ranks noisy rules, and suggests only narrow, expiring, watched suppressions, each replayed against history and checked for how an AI-driven attacker could hide behind it.",
+   "plain": "Turns down the false alarms without taping over the smoke alarm.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/alert-noise-filter-python",
+   "live": true,
+   "shot": "shots/noise-filter.png"
+  },
+  {
+   "id": "triage-sim",
+   "name": "Alert triage simulator",
+   "project": 22,
+   "stage": "triage",
+   "summary": "A practice shift of synthetic alerts: run checks against a simulated clock, weigh an AI copilot that can be fooled, then close, escalate or contain. Teaches spotting prompt injection, machine-speed attacks and lookalikes of normal.",
+   "plain": "A flight simulator for analysts: practise closing, escalating or containing fake alerts against the clock.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/alert-triage-simulator-python",
+   "live": true,
+   "shot": "shots/triage-sim.png"
+  },
+  {
+   "id": "allowlist",
+   "name": "Allowlist manager",
+   "project": 25,
+   "stage": "triage",
+   "summary": "Keeps the list of known-good IPs, domains, files and accounts, each with an owner, reason and expiry, and checks new entries for the blind spots attackers exploit.",
+   "plain": "The building's guest list: who's allowed in, who vouched for them, and when their pass runs out.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/known-good-allowlist-python",
+   "live": true,
+   "shot": "shots/allowlist.png"
+  },
+  {
+   "id": "escalation-helper",
+   "name": "Escalation decision helper",
+   "project": 27,
+   "stage": "triage",
+   "summary": "Answer a few questions about an alert and get its priority, who to bring in and by when, what to do first and not do, the clocks that are running (including the ICO's 72 hours) and a ready-to-send message. Machine speed, tricked AI agents and deepfaked leaders change the answer.",
+   "plain": "A triage nurse for alerts: how urgent, who to call, and what not to do.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/escalation-helper-python",
+   "live": true,
+   "shot": "shots/escalation-helper.png"
+  },
+  {
+   "id": "fp-explainer",
+   "name": "False positive explanation generator",
+   "project": 21,
+   "stage": "triage",
+   "summary": "Writes a ticket-ready false-positive note with the evidence, what would have made it real and a narrow tuning suggestion. Refuses when the only proof is the alert's own words or the alert talks to AI, because that's how attackers get alerts closed.",
+   "plain": "Writes the 'why this was a false alarm' note for the ticket, with the proof, so nobody has to guess later.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/fp-explainer-python",
+   "live": true,
+   "shot": "shots/fp-explainer.png"
+  },
+  {
+   "id": "attack-tagger",
+   "name": "ATT&CK tagger",
+   "project": 26,
+   "stage": "investigate",
+   "summary": "Suggests MITRE ATT&CK and ATLAS techniques for incident text, with the evidence for each, including AI-agent techniques.",
+   "plain": "Describe what a burglar did; it tells you the official crime code for each move.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/attack-tagger-python",
+   "live": true,
+   "shot": "shots/attack-tagger.png"
+  },
+  {
+   "id": "evidence-board",
+   "name": "Case evidence correlation tool",
+   "project": 20,
+   "stage": "investigate",
+   "summary": "Links evidence from emails, logs, alerts and notes into case threads by the people, machines, addresses, domains and files they share, in time order. Calls out machine-speed steps, AI agents in the chain and evidence that talks to AI tools.",
+   "plain": "The detective's pinboard with red string: links clues that share a person, address or time into one story.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/evidence-board-python",
+   "live": true,
+   "shot": "shots/evidence-board.png"
+  },
+  {
+   "id": "file-diff",
+   "name": "File activity diff checker",
+   "project": 17,
+   "stage": "investigate",
+   "summary": "Compares two folder snapshots and pulls the changes that matter to the top: mass encryption, ransom notes, start-up scripts, deleted logs, disguised file names, and edited AI assistant instruction and MCP config files.",
+   "plain": "Spot the difference between two photos of a folder: what appeared, what changed, what vanished.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/file-diff-python",
+   "live": true,
+   "shot": "shots/file-diff.png"
+  },
+  {
+   "id": "ioc-extractor",
+   "name": "IOC extractor",
+   "project": 19,
+   "stage": "investigate",
+   "summary": "Pulls indicators of compromise out of alerts, emails and web pages, and flags hidden instructions aimed at AI agents.",
+   "plain": "A highlighter that finds the bad addresses and fingerprints in a wall of text, and warns you if the text is trying to boss an AI around.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/ioc-extractor-python",
+   "live": true,
+   "shot": "shots/ioc-extractor.png"
+  },
+  {
+   "id": "login-story",
+   "name": "Suspicious login story builder",
+   "project": 15,
+   "stage": "investigate",
+   "summary": "Turns sign-in records into a plain-English story per account: what normal looked like, how the attacker got in, and what they did next. Spots password sprays, MFA fatigue, scripted clients, machine-speed actions and notes aimed at AI log summarisers.",
+   "plain": "Reads the door log and tells each flat's story: who tried the door, who got in, what they took.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/login-story-python",
+   "live": true,
+   "shot": "shots/login-story.png"
+  },
+  {
+   "id": "user-risk",
+   "name": "User risk scoring tool",
+   "project": 16,
+   "stage": "investigate",
+   "summary": "Scores people, service accounts and AI agents by how likely a takeover is and how much damage it would do, with every point explained and the fixes that remove the most risk. Counts AI-scaled phishing, MFA fatigue, voice cloning and AI agents that act without approval.",
+   "plain": "An insurance quote for every account: how likely it is to be broken into, times how bad that would be.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/user-risk-python",
+   "live": true,
+   "shot": "shots/user-risk.png"
+  },
+  {
+   "id": "soc-metrics",
+   "name": "SOC metrics",
+   "project": 28,
+   "stage": "report",
+   "summary": "Daily SOC numbers from a CSV or the alert queue, measured against AI-speed attackers: response time versus the 29-minute breakout, night-time slowdown, machine-speed bursts and noisy rules.",
+   "plain": "The team's report card: how many alerts, how fast we answered, and whether attackers are faster than us.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/soc-metrics-python",
+   "live": true,
+   "shot": "shots/soc-metrics.png"
+  },
+  {
+   "id": "shift-handoff",
+   "name": "Shift handoff",
+   "project": 23,
+   "stage": "report",
+   "summary": "Builds the end-of-shift handover from the alert queue, incidents, allowlist changes and AI agent activity, warns about anything unsafe to hand over, and exports injection-safe Markdown.",
+   "plain": "The note the night nurse leaves the morning nurse: what's open, what's done, what to watch.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/shift-handoff-python",
+   "live": true,
+   "shot": "shots/shift-handoff.png"
+  },
+  {
+   "id": "attack-path",
+   "name": "Attack path diagrammer",
+   "project": 13,
+   "stage": "test",
+   "summary": "Build an attacker's route from MITRE ATT&CK v20.1 and ATLAS techniques, see which tools in this toolbox would catch each step and where the gaps are, and export a Navigator layer, Markdown or JSON. Includes a hijacked AI agent path.",
+   "plain": "Draw the burglar's route step by step, with the official name for each move.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/attack-path-python",
+   "live": true,
+   "shot": "shots/attack-path.png"
+  },
+  {
+   "id": "obfuscation-playground",
+   "name": "Command obfuscation playground",
+   "project": 14,
+   "stage": "test",
+   "summary": "Shows six common ways commands get disguised (base64, string splitting, backticks, carets, mixed case, character codes) on an allowlist of harmless commands only, and undoes those tricks on any pasted command with an obfuscation score.",
+   "plain": "Shows how attackers disguise commands, and how a detector takes the disguise off.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/obfuscation-playground-python",
+   "live": true,
+   "shot": "shots/obfuscation-playground.png"
+  },
+  {
+   "id": "lolbin-mapper",
+   "name": "LOLBIN abuse mapper",
+   "project": 9,
+   "stage": "test",
+   "summary": "A field guide to 23 built-in Windows tools attackers borrow, with ATT&CK v20.1 techniques and detection patterns. Check a command, or scan process events and see unusual misuse separated from routine admin habits.",
+   "plain": "A guide to everyday Windows tools that burglars borrow, and how to catch them doing it.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/lolbin-mapper-python",
+   "live": true,
+   "shot": "shots/lolbin-mapper.png"
+  },
+  {
+   "id": "spray-simulator",
+   "name": "Password spray simulator (local lab)",
+   "project": 8,
+   "stage": "test",
+   "summary": "Lab only, in memory. Runs four password spray styles (burst, rotating addresses, low and slow, AI-adaptive) against a pretend login service and scores six detections on what they caught, including the login story and baseline tools. Nothing touches a network.",
+   "plain": "A practice burglar trying common passwords on a fake front door in your lab, to test the alarms.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/spray-simulator-python",
+   "live": true,
+   "shot": "shots/spray-simulator.png"
+  },
+  {
+   "id": "privilege-discovery",
+   "name": "Privilege discovery script",
+   "project": 10,
+   "stage": "test",
+   "summary": "Read-only report of what your own account can do on your own computer: admin groups, sudo rules, powerful privileges, cloud and AI tool logins, secret-looking environment variables (names only), writable PATH folders, and what an AI agent running as you inherits.",
+   "plain": "Lists what keys your own account holds on your own computer. It looks, never touches.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/privilege-discovery-python",
+   "live": true,
+   "shot": "shots/privilege-discovery.png"
+  },
+  {
+   "id": "recon-lab",
+   "name": "Recon automation tool (own lab)",
+   "project": 11,
+   "stage": "test",
+   "summary": "Lab only. Checks ports, banners, web titles and AI tool servers on this computer or private lab machines you list (public addresses always refused), with a built-in fake lab including an open AI tool server offering run_shell.",
+   "plain": "A guard walking round your own building checking which doors are open. Your lab only.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/recon-lab-python",
+   "live": true,
+   "shot": "shots/recon-lab.png"
+  },
+  {
+   "id": "se-scenarios",
+   "name": "Social engineering scenario generator",
+   "project": 12,
+   "stage": "test",
+   "summary": "Labelled, fictional scam scenarios for awareness training across email, text, phone, chat and video calls, with red flags, what to do and discussion questions. Hard mode is AI-polished with cloned voices and faces in mind; links can't work and inputs are fixed.",
+   "plain": "Makes clearly labelled fake-scam scenarios to train staff to spot the real thing.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/social-engineering-python",
+   "live": true,
+   "shot": "shots/se-scenarios.png"
+  }
+ ],
+ "github": "https://github.com/shahalamin-ldn/secops",
+ "email": "shahalamin.sa@gmail.com",
+ "linkedin": "",
+ "tests": 528,
+ "built": 28
+}

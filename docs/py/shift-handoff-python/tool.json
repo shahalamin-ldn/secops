@@ -1,0 +1,132 @@
+{
+  "id": "shift-handoff",
+  "name": "Shift handoff",
+  "project": 23,
+  "stage": "report",
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "summary": "Builds the end-of-shift handover from the alert queue, incidents, allowlist changes and AI agent activity, warns about anything unsafe to hand over, and exports injection-safe Markdown.",
+  "actions": [
+    {
+      "name": "preview",
+      "effect": "read",
+      "description": "Build the handoff report now: incidents, open alerts by deadline, resolved alerts, allowlist changes and expiries, warnings, Markdown and a SHA-256 fingerprint. Agents cannot supply the agent activity log themselves.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "outgoing": {
+            "type": "string"
+          },
+          "incoming": {
+            "type": "string"
+          },
+          "shift_name": {
+            "type": "string"
+          },
+          "hours": {
+            "type": "integer"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "watch": {
+            "type": "string"
+          },
+          "example": {
+            "type": "boolean"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "probe": {
+        "outgoing": "self-test",
+        "hours": 1
+      }
+    },
+    {
+      "name": "history",
+      "effect": "read",
+      "description": "List saved handoffs, who wrote them and who accepted them.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get",
+      "effect": "read",
+      "description": "Fetch one saved handoff and check its fingerprint still matches (that it has not been edited).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "save",
+      "effect": "write",
+      "description": "Save the handoff with its fingerprint so it can be accepted by the next shift.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "outgoing": {
+            "type": "string"
+          },
+          "incoming": {
+            "type": "string"
+          },
+          "shift_name": {
+            "type": "string"
+          },
+          "hours": {
+            "type": "integer"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "watch": {
+            "type": "string"
+          },
+          "example": {
+            "type": "boolean"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "acknowledge",
+      "effect": "write",
+      "description": "The incoming analyst accepts a saved handoff. Must be done by the person, never through an agent.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+.kill-row[hidden] { display: none; }
+.kill-note { font-size: 0.86rem; color: var(--ink-soft); max-width: 40rem; }
+.chip.cancelled { background: var(--idle-wash); color: var(--idle); }
+
+/* ---- Warden, the pixel owl: mascot and face of the toolbox's agent ---- */
+.masthead-main { display: flex; align-items: center; gap: clamp(1rem, 3vw, 2rem); min-width: 0; }
+.warden-art { width: clamp(5rem, 11vw, 8.5rem); height: clamp(5rem, 11vw, 8.5rem); flex: none; --owl-eye: var(--accent); }
+.warden-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.warden-says { position: relative; display: inline-block; max-width: 36rem; margin: 0.8rem 0 0 10px; padding: 0.55rem 0.75rem; font: 0.8rem/1.45 var(--mono); color: var(--ink);
+  background: var(--panel); border: 2px solid var(--ink-soft); box-shadow: 3px 3px 0 var(--rule); }
+.warden-says::before { content: ""; position: absolute; left: -9px; top: 50%; width: 8px; height: 8px; margin-top: -4px;
+  background: var(--panel); border-left: 2px solid var(--ink-soft); border-bottom: 2px solid var(--ink-soft); transform: rotate(45deg); }
+.px-K { fill: #0b1216; } .px-B { fill: #4a6272; } .px-D { fill: #364a57; } .px-L { fill: #d4dde2; } .px-l { fill: #9fb0ba; }
+.px-E { fill: #eef3f5; } .px-P { fill: var(--owl-eye); } .px-Y { fill: #e0a43a; } .px-F { fill: #e0a43a; }
+.px-Z { fill: var(--ink-soft); } .px-R { fill: #ff4d4f; }
+:root[data-theme="light"] .px-K { fill: #16222b; }
+.w-zzz, .w-bang { display: none; }
+.w-body { animation: bob 2.4s steps(2, jump-none) infinite; }
+.w-eyes-open { animation: blink 5s steps(1) infinite; }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-0.5px); } }
+@keyframes blink { 0%, 96% { opacity: 1; } 97%, 99% { opacity: 0; } }
+
+.warden-art[data-mood="alert"] { --owl-eye: var(--amber); }
+.warden-art[data-mood="alert"] .px-P { transform: translateX(1px); }
+.warden-art[data-mood="alert"] .w-body { animation: tilt 1.6s steps(2, jump-none) infinite; transform-origin: 8px 14px; }
+@keyframes tilt { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-6deg); } }
+.warden-art[data-mood="worried"] { --owl-eye: var(--amber); }
+.warden-art[data-mood="alarm"] { --owl-eye: #ff4d4f; }
+.warden-art[data-mood="alarm"] .px-E { fill: #ffd5d5; }
+.warden-art[data-mood="alarm"] .w-bang { display: inline; animation: flash 0.5s steps(1) infinite; }
+.warden-art[data-mood="alarm"] .w-body { animation: shake 0.25s steps(2, jump-none) infinite; }
+.warden-says[data-mood="alarm"] { border-color: #ff4d4f; box-shadow: 3px 3px 0 #5a0b0b; }
+.warden-says[data-mood="alarm"]::before { border-color: #ff4d4f; }
+.warden-says[data-mood="alert"], .warden-says[data-mood="worried"] { border-color: var(--amber); }
+.warden-says[data-mood="alert"]::before, .warden-says[data-mood="worried"]::before { border-color: var(--amber); }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(0.5px); } }
+@keyframes flash { 50% { opacity: 0; } }
+.warden-art[data-mood="asleep"] .w-eyes-open { display: none; }
+.warden-art[data-mood="asleep"] .w-zzz { display: inline; animation: drift 2.4s steps(3) infinite; }
+.warden-art[data-mood="asleep"] .w-body { animation: breathe 3.2s steps(2, jump-none) infinite; }
+@keyframes drift { 0% { opacity: 0.2; transform: translateY(1px); } 100% { opacity: 1; transform: translateY(-1px); } }
+@keyframes breathe { 50% { transform: translateY(0.5px); } }
+@media (max-width: 720px) { .masthead-main { align-items: flex-start; } }

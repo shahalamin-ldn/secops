@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ATT&amp;CK tagger</title>
+  <script src="../../pyodide/pyodide.js"></script>
+  <script src="../../assets/pyshim.js" data-tool="attack-tagger-python" data-block=""></script>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="../../fonts/fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <a id="toolbox-link" class="toolbox-link" href="../../">Back to all 28 tools</a>
+      <h1>ATT&amp;CK tagger</h1>
+      <p class="lede">Paste an incident note or report. Get the standard labels for what the attacker did, with the exact words behind each one.</p>
+    </div>
+    <div class="top-actions">
+      <button id="load-sample" type="button" class="quiet">Load sample</button>
+      <label class="quiet file-btn" for="file">Open file</label>
+      <input id="file" type="file" hidden>
+    </div>
+  </header>
+
+  <nav id="chain" class="chain" aria-label="Attack stages found" hidden></nav>
+
+  <main class="workspace">
+    <section class="source" aria-labelledby="source-h">
+      <div class="pane-head">
+        <h2 id="source-h">Incident text</h2>
+        <div class="seg" role="tablist" aria-label="Text view">
+          <button id="tab-edit" type="button" role="tab" aria-selected="true">Edit</button>
+          <button id="tab-view" type="button" role="tab" aria-selected="false">Marked up</button>
+        </div>
+      </div>
+      <textarea id="input" spellcheck="false" aria-label="Incident text to label"
+        placeholder="Paste text here, or load the sample. Nothing leaves this computer."></textarea>
+      <pre id="annotated" hidden tabindex="0" aria-label="Text with evidence marked"></pre>
+      <p id="legend" class="legend" hidden>
+        <span class="key k-attack">Evidence for an ATT&amp;CK technique</span>
+        <span class="key k-atlas">Evidence for an attack on AI (ATLAS)</span>
+      </p>
+      <div class="controls">
+        <button id="tag" type="button" class="primary">Suggest techniques</button>
+        <label><input type="checkbox" id="opt-possible" checked> Include weaker, name-only matches</label>
+        <span id="status" role="status"></span>
+      </div>
+    </section>
+
+    <section class="findings" aria-label="Suggestions">
+      <div id="verdict" class="verdict" data-state="idle">
+        <p class="verdict-line">Paste something and press Suggest techniques.</p>
+      </div>
+      <div id="notices"></div>
+      <div id="groups"></div>
+      <div id="ruled-out"></div>
+      <div id="exports" class="exports" hidden>
+        <button id="copy-text" type="button" class="quiet">Copy report</button>
+        <button id="dl-csv" type="button" class="quiet">Download CSV</button>
+        <button id="dl-nav" type="button" class="quiet">Download Navigator layer</button>
+        <button id="dl-json" type="button" class="quiet">Download JSON</button>
+      </div>
+      <p id="credit" class="credit" hidden></p>
+    </section>
+  </main>
+</body>
+</html>

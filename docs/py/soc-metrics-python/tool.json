@@ -1,0 +1,90 @@
+{
+  "id": "soc-metrics",
+  "name": "SOC metrics",
+  "project": 28,
+  "stage": "report",
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "summary": "Daily SOC numbers from a CSV or the alert queue, measured against AI-speed attackers: response time versus the 29-minute breakout, night-time slowdown, machine-speed bursts and noisy rules.",
+  "actions": [
+    {
+      "name": "analyse",
+      "effect": "read",
+      "description": "Work out the metrics for the last N days: volume by severity, time to acknowledge and resolve, SLA met, false positives, after-hours share, machine-speed bursts, AI-related alerts, noisy rules, and plain-language findings.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "csv",
+              "sla",
+              "sample"
+            ]
+          },
+          "csv": {
+            "type": "string"
+          },
+          "days": {
+            "type": "integer"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "probe": {
+        "source": "sample",
+        "days": 7
+      }
+    },
+    {
+      "name": "export",
+      "effect": "read",
+      "description": "Export the metrics as a daily CSV, a Markdown morning report, or JSON.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "csv",
+              "sla",
+              "sample"
+            ]
+          },
+          "csv": {
+            "type": "string"
+          },
+          "days": {
+            "type": "integer"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "csv",
+              "markdown",
+              "json"
+            ]
+          }
+        },
+        "required": [
+          "format"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "sample_csv",
+      "effect": "read",
+      "description": "Download the synthetic month of alerts as CSV, to see the expected columns.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  ]
+}
