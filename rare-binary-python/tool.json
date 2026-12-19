@@ -1,0 +1,33 @@
+{
+  "id": "rare-binary",
+  "name": "Rare binary execution detector",
+  "project": 3,
+  "stage": "detect",
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "summary": "Counts every program by fingerprint across machines and surfaces the odd ones out: run on one or two machines, new, unsigned, in user-writable folders, or using a famous program's name with the wrong fingerprint. Catches one-off tools an AI agent writes per target.",
+  "actions": [
+    {
+      "name": "analyse",
+      "effect": "read",
+      "description": "Analyse process events (CSV or JSON text) or the sample. Saves nothing.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "probe": {
+        "sample": true
+      }
+    }
+  ]
+}
