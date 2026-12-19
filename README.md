@@ -25,6 +25,10 @@ Run every tool from one homepage: `python -m toolbox` from the repo folder, then
 
 SOC and analyst tools: shift handoff report generator, alert noise reduction filter. After those: investigation tools, detection engineering, and lab-only red team exercises.
 
+## Look and feel
+
+One type system across every tool, stored in [shared/fonts](shared/fonts/) so nothing loads from the internet: Martian Mono for headings, IBM Plex Sans for reading, Commit Mono for IDs, hashes and clocks. All under the SIL Open Font Licence.
+
 ## Ground rules
 
 - Defensive first. Anything offensive runs only against a fake local lab I control.

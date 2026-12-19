@@ -221,6 +221,16 @@ class Homepage(ServerBase):
             self.assertIn(b"secops-theme", body)
             self.assertIn(b"try", body)  # storage can be blocked; the page must still work
 
+    def test_fonts_are_served_locally(self):
+        resp, body = self.request("GET", "/fonts/fonts.css")
+        self.assertEqual(resp.status, 200)
+        self.assertIn(b"Martian Mono", body)
+        self.assertIn("font-src 'self'", resp.getheader("Content-Security-Policy"))
+        resp, body = self.request("GET", "/fonts/commit-mono-400.woff2")
+        self.assertEqual((resp.status, resp.getheader("Content-Type")), (200, "font/woff2"))
+        for path in ("/fonts/../toolbox/server.py", "/fonts/LICENSE-commit-mono.txt", "/fonts/", "/fonts/nope.woff2"):
+            self.assertEqual(self.request("GET", path)[0].status, 404, path)
+
     def test_catalogue(self):
         resp, body = self.request("GET", "/api/tools")
         data = json.loads(body)

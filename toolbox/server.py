@@ -45,8 +45,11 @@ from .audit import AuditLog
 from .registry import STAGES, TOOLBOX_DIR, load_roadmap, load_tools
 
 UI_DIR = TOOLBOX_DIR / "ui"
+FONTS_DIR = TOOLBOX_DIR.parent / "shared" / "fonts"  # shared by every tool
+FONT_TYPES = {".woff2": "font/woff2", ".css": "text/css; charset=utf-8"}
+FONT_FILES = {p.name for p in FONTS_DIR.glob("*") if p.suffix in FONT_TYPES} if FONTS_DIR.is_dir() else set()
 CSP = (
-    "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
+    "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; "
     "img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 )
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8"}
@@ -342,6 +345,11 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(404, {"error": f"Agents use {where}, not this one."})
         if path == "/favicon.ico":
             return self._send(204, b"", "image/x-icon")
+        if path.startswith("/fonts/"):
+            name = path[len("/fonts/"):]
+            if name not in FONT_FILES:  # only files that exist in shared/fonts, so no path tricks
+                return self._json(404, {"error": "Not found."})
+            return self._send(200, (FONTS_DIR / name).read_bytes(), FONT_TYPES[Path(name).suffix])
         if path in HOME_FILES:
             name = HOME_FILES[path]
             return self._send(200, (UI_DIR / name).read_bytes(), TYPES[Path(name).suffix])

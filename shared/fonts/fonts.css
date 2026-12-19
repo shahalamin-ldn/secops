@@ -1,0 +1,9 @@
+/* secops type system: Martian Mono for headings, IBM Plex Sans for reading, Commit Mono for data.
+   Served by each tool from /fonts/, never from the internet. All three are under the SIL Open Font Licence. */
+@font-face { font-family: "Martian Mono"; src: url("martian-mono-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Martian Mono"; src: url("martian-mono-700.woff2") format("woff2"); font-weight: 500 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url("ibm-plex-sans-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url("ibm-plex-sans-600.woff2") format("woff2"); font-weight: 500 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url("ibm-plex-sans-700.woff2") format("woff2"); font-weight: 700 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Commit Mono"; src: url("commit-mono-400.woff2") format("woff2"); font-weight: 400 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Commit Mono"; src: url("commit-mono-700.woff2") format("woff2"); font-weight: 600 800; font-style: normal; font-display: swap; }
