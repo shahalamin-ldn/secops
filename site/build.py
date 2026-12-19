@@ -131,6 +131,7 @@ def build() -> None:
             "tests": count_tests(), "built": sum(1 for t in tools if t["project"])}
     (OUT / "assets" / "tools.json").write_text(json.dumps(data, indent=1), encoding="utf-8")
     shutil.copy(SITE / "index.html", OUT / "index.html")
+    shutil.copytree(SITE / "agent", OUT / "agent")  # analyst agent replay
     (OUT / ".nojekyll").write_text("", encoding="utf-8")  # serve files as they are
     print(f"Built {len(tools)} tool cards ({sum(t['live'] for t in tools)} live) and {len(copied)} Python/data files into docs/.")
 

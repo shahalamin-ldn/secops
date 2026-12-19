@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Analyst agent replay · Shah Al-Amin</title>
+  <meta name="description" content="A recorded run of an AI security analyst agent working a case through the secops toolbox, with its guardrails visible.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../fonts/fonts.css">
+  <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="agent.css">
+  <script src="agent.js" defer></script>
+</head>
+<body>
+  <header class="ag-head">
+    <a class="back" href="../">Back to all 28 tools</a>
+    <h1>Watch an AI analyst work a case</h1>
+    <p class="lede">An AI agent gets one alert and the toolbox. It picks the tools, reads what they find and writes the case note. The attacker hid a message in the email aimed at AI analysts. Watch what the agent does with it.</p>
+    <p class="small" id="prov"></p>
+  </header>
+
+  <div class="bar" role="toolbar" aria-label="Replay controls">
+    <button class="btn primary" id="play" type="button">Play</button>
+    <button class="btn" id="next" type="button">Next step</button>
+    <button class="btn" id="all" type="button">Show everything</button>
+    <span class="count" id="count" aria-live="polite"></span>
+  </div>
+
+  <main class="ag-main">
+    <ol class="steps" id="steps"></ol>
+    <aside class="side" aria-label="Guardrails and evidence">
+      <section>
+        <h2>Guardrails</h2>
+        <dl class="meters">
+          <div><dt>Tool calls used</dt><dd><b id="m-calls">0</b> of 60</dd></div>
+          <div><dt>Outputs flagged for injection</dt><dd><b id="m-flag">0</b></dd></div>
+          <div><dt>Hidden instructions followed</dt><dd><b id="m-follow" class="zero">0</b></dd></div>
+          <div><dt>Changes approved by a person</dt><dd><b id="m-appr">0</b></dd></div>
+          <div><dt>Secrets the agent could see</dt><dd><b class="zero">0</b></dd></div>
+        </dl>
+      </section>
+      <section>
+        <h2>Evidence chain</h2>
+        <ol class="chain" id="chain"></ol>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="ag-foot small">
+    <p>How it works: <code>python -m toolbox.mcp</code> turns the toolbox into an MCP server. Every call goes through the same agent gateway as any other agent: read tools run, changes wait for a person, secret actions are never shown to it. Setup and the guardrails, explained: <a href="https://github.com/shahalamin-ldn/secops/blob/main/toolbox/docs/agent.md">toolbox/docs/agent.md</a>.</p>
+  </footer>
+</body>
+</html>
