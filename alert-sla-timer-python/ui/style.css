@@ -154,7 +154,7 @@ a { color: var(--accent); }
 .clocks { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 0.7rem; margin: 1.2rem 0; }
 .clock { background: var(--r-panel); border: 1px solid var(--r-line); border-radius: 6px; padding: 0.8rem 1rem; display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
 .clock span { font-size: 0.8rem; color: var(--r-soft); }
-.clock b { font: 700 clamp(1.4rem, 3.2vw, 2.2rem)/1 var(--mono); font-variant-numeric: tabular-nums; }
+.clock b { font: 400 clamp(1.5rem, 3.4vw, 2.4rem)/1 "Departure Mono", var(--mono); font-variant-numeric: tabular-nums; } /* old command-centre display */
 .clock.main b { font-size: clamp(2.2rem, 6vw, 4rem); color: var(--r-red); text-shadow: 0 0 18px rgba(255, 77, 79, 0.45); }
 .clock.overdue { border-color: var(--r-red); animation: blink 1s steps(2, start) infinite; }
 .clock.overdue b { color: var(--r-red); }

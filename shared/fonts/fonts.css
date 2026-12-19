@@ -7,3 +7,4 @@
 @font-face { font-family: "IBM Plex Sans"; src: url("ibm-plex-sans-700.woff2") format("woff2"); font-weight: 700 800; font-style: normal; font-display: swap; }
 @font-face { font-family: "Commit Mono"; src: url("commit-mono-400.woff2") format("woff2"); font-weight: 400 500; font-style: normal; font-display: swap; }
 @font-face { font-family: "Commit Mono"; src: url("commit-mono-700.woff2") format("woff2"); font-weight: 600 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Departure Mono"; src: url("departure-mono-400.woff2") format("woff2"); font-weight: 400 800; font-style: normal; font-display: swap; }

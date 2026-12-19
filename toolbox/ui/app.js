@@ -17,6 +17,9 @@ const RULES = [
 ];
 
 let catalogue = null;
+let pendingCount = 0;
+let readyCount = 0;
+let owl = null;
 const nodes = new Map();      // tool id or "p<project>" -> {node, halo, stage}
 const toolNames = new Map();
 let lastSeq = 0;
@@ -236,6 +239,7 @@ async function runHealthChecks() {
       t.health = { state: "failed", detail: "No answer from the toolbox" };
     }
     if (t.health.state === "ready") ready += 1;
+    readyCount = ready;
     $("st-ready").textContent = String(ready);
     const pill = $(`health-${t.id}`);
     if (pill) {
@@ -395,6 +399,7 @@ async function killSwitch(btn, note) {
     if (note) note.textContent = `Gateway closed. ${data.cancelled} waiting requests cancelled.`;
     catalogue = await (await fetch("api/tools")).json();
     drawAgent();
+    updateOwl();
     pollBanners();
     pollAudit();
     pollApprovals();
@@ -440,6 +445,8 @@ async function pollBanners() {
   let fresh;
   try { fresh = (await (await fetch("api/banners")).json()).banners; } catch { return; }
   bannerAt = Date.now();
+  bannerData = fresh;
+  updateOwl();
   const shape = JSON.stringify(fresh.map((b) => [b.level, b.id, b.count, b.title])) + String(catalogue?.gateway.open);
   bannerData = fresh;
   if (shape !== drawBanners.shape || document.querySelector(".banner .btn.danger[data-armed='yes']") === null) {
@@ -452,6 +459,20 @@ async function pollBanners() {
     el?.querySelector(".b-update")?.setAttribute("data-base", b.next_update_s);
   }
   tickBanners();
+}
+
+// ---- Warden's mood ----------------------------------------------------------------------
+
+function updateOwl() {
+  if (!owl || !catalogue) return;
+  const p1 = bannerData.find((b) => b.level === "p1");
+  const breach = bannerData.find((b) => b.level === "breach");
+  if (catalogue.gateway.killed_at) owl.set("asleep", "Agents cut off. I'm switched off until the toolbox restarts. Zzz.");
+  else if (p1) owl.set("alarm", `Major incident ${p1.id}! Everyone to the incident room.`);
+  else if (pendingCount) owl.set("alert", `An agent wants to change something (${pendingCount} waiting). It's your call, not mine.`);
+  else if (breach) owl.set("worried", `${breach.count} alert${breach.count === 1 ? "" : "s"} missed a deadline. Worth a look.`);
+  else if (catalogue.gateway.open) owl.set("calm", `All quiet. ${readyCount} tools passed their self-test. Watching the agent door.`);
+  else owl.set("calm", `All quiet. ${readyCount} tools passed their self-test. Agent door closed.`);
 }
 
 // ---- approvals ------------------------------------------------------------------------
@@ -497,6 +518,8 @@ async function pollApprovals() {
   if (document.visibilityState !== "visible") return;
   let requests;
   try { requests = (await (await fetch("api/approvals")).json()).requests; } catch { return; }
+  pendingCount = requests.length;
+  updateOwl();
   const ids = requests.map((r) => r.id).join(",");
   if (ids === approvalIds) return; // leave cards alone while someone is reading them
   approvalIds = ids;
@@ -508,6 +531,7 @@ async function pollApprovals() {
 
 async function start() {
   setupThemeToggle();
+  owl = Warden.mount($("warden"), $("warden-says"));
   try {
     catalogue = await (await fetch("api/tools")).json();
   } catch {
@@ -529,6 +553,7 @@ async function start() {
     }, 150);
   });
   await runHealthChecks();
+  updateOwl();
   if (MOTION) requestAnimationFrame(animate);
   $("kill").addEventListener("click", () => killSwitch($("kill"), $("kill-note")));
   pollAudit();

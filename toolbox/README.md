@@ -10,6 +10,14 @@ One local homepage for every tool in this repo, laid out along the path an alert
 
 - **A workbench, not a drawer.** Each tool still works on its own. The toolbox puts them all behind one address, grouped by the stage of an analyst's day they help with: harden, detect, triage, investigate, report, and test in the lab.
 - **Every tool has an ID card** (`tool.json`): what it does, its stage, and what each action does: **read** (only looks), **write** (changes something) or **secret** (creates or shows secrets). The homepage and the agent rules are both built from these cards. A new tool is a new folder with a card, nothing else.
+- **Warden, the pixel owl.** The toolbox's mascot and the face of its AI agent. An owl keeps watch through the night, like a security operations centre. Warden's mood follows what is happening:
+  - **Calm:** all quiet.
+  - **Head tilted, amber eyes:** an agent is waiting for your approval.
+  - **Worried:** alerts have missed their deadline.
+  - **Red eyes and a flashing "!":** a major incident is running.
+  - **Asleep, with a "z":** the kill switch has been pulled.
+
+  Warden is drawn from a 16 by 16 grid of squares in code, so there are no image files and it stays sharp at any size.
 - **Dark by default**, with a light/dark switch that the tools opened from it follow too.
 - **Urgent news at the top.** Tools can raise a banner. While the alert SLA timer has a major incident running, a red bar shows the incident clock and the next update due, with a link into the incident room.
 - **Live, not decoration.** On load, the page runs each tool's built-in self-test and lights up its point on the map. The moving dot is an alert travelling from Detect to Report. Each stage lights its working tools as the dot arrives.

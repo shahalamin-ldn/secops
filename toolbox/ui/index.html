@@ -8,14 +8,19 @@
   <script src="theme.js"></script>
   <link rel="stylesheet" href="/fonts/fonts.css">
   <link rel="stylesheet" href="style.css">
+  <script src="warden.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
   <div id="banners" class="banners" aria-live="assertive"></div>
   <header class="masthead">
-    <div class="masthead-text">
-      <h1>secops toolbox</h1>
-      <p class="lede">Security tools for one analyst, all on this computer, and the rules an AI agent would have to follow to use them.</p>
+    <div class="masthead-main">
+      <div id="warden" class="warden-art" role="img" aria-label="Warden, the toolbox's owl"></div>
+      <div class="masthead-text">
+        <h1>secops toolbox</h1>
+        <p class="lede">Security tools for one analyst, all on this computer, and the rules an AI agent would have to follow to use them.</p>
+        <p id="warden-says" class="warden-says" aria-live="polite">Warden is waking up...</p>
+      </div>
     </div>
     <div class="masthead-side">
     <button type="button" class="theme-toggle" id="theme-toggle">Switch to light</button>
