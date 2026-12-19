@@ -29,6 +29,8 @@ def isolate_allowlist(by_id, name):
     sla_mod.STORE = sla_mod.sla.Store(Path(TMP) / f"{name}-sla.json")
     ho = by_id["shift-handoff"].module
     ho.STORE = ho.handoff.Store(Path(TMP) / f"{name}-handoff.json")
+    nz = by_id["noise-filter"].module
+    nz.STORE = nz.noise.Store(Path(TMP) / f"{name}-noise.json")
 
 
 isolate_allowlist(BY_ID, "registry")
@@ -37,7 +39,7 @@ isolate_allowlist(BY_ID, "registry")
 class Registry(unittest.TestCase):
     def test_every_tool_card_loads(self):
         self.assertEqual(PROBLEMS, [])
-        self.assertLessEqual({"ioc-extractor", "attack-tagger", "allowlist", "alert-sla", "shift-handoff", "soc-metrics", "file-integrity-checker", "password-generator"}, set(BY_ID))
+        self.assertLessEqual({"ioc-extractor", "attack-tagger", "allowlist", "alert-sla", "shift-handoff", "soc-metrics", "noise-filter", "file-integrity-checker", "password-generator"}, set(BY_ID))
 
     def test_python_tools_are_runnable_and_match_their_cards(self):
         for t in TOOLS:
@@ -237,7 +239,7 @@ class Homepage(ServerBase):
         resp, body = self.request("GET", "/api/tools")
         data = json.loads(body)
         self.assertEqual(len(data["stages"]), 6)
-        self.assertEqual(len(data["planned"]), 22)
+        self.assertEqual(len(data["planned"]), 21)
         self.assertFalse(data["gateway"]["open"])
         tagger = next(t for t in data["tools"] if t["id"] == "attack-tagger")
         self.assertTrue(tagger["ui"])
