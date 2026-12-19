@@ -1,0 +1,39 @@
+{
+  "id": "new-destinations",
+  "name": "New outbound IP and domain tracker",
+  "project": 6,
+  "stage": "detect",
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "summary": "Lists destinations machines connected to today for the first time, oddest first: never seen anywhere, raw IPs, beacons on a timer, big uploads, lookalike and random-looking names, and AI services that aren't the approved one. Planned rollouts are scored down.",
+  "actions": [
+    {
+      "name": "analyse",
+      "effect": "read",
+      "description": "Analyse connection logs (CSV or JSON text) or the sample. Saves nothing.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean"
+          },
+          "approved_ai": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "probe": {
+        "sample": true
+      }
+    }
+  ]
+}

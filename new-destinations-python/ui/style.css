@@ -1,0 +1,19 @@
+.verdict { display: grid; gap: 0.15rem; padding: 0.9rem 1.1rem; border-radius: 6px; background: var(--wash); border: 1px solid var(--tone); }
+.verdict b { font: 700 1.35rem var(--serif); color: var(--tone); }
+.notes { font-size: 0.88rem; }
+.findings { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.finding { width: 100%; display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 0.6rem; align-items: start; text-align: left; background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-left: 4px solid var(--tone); border-radius: 4px; padding: 0.45rem 0.6rem; }
+.finding[aria-current="true"] { background: var(--wash); border-color: var(--tone); }
+.finding .chip { text-align: center; }
+.ft { display: grid; min-width: 0; }
+.ft b { font-size: 0.88rem; overflow-wrap: anywhere; }
+.ft .small { overflow-wrap: anywhere; margin: 0; }
+.detail { display: grid; gap: 0.6rem; align-content: start; position: sticky; top: 0.8rem; min-width: 0; }
+@media (max-width: 900px) { .detail { position: static; } }
+.detail .head { display: grid; gap: 0.1rem; padding: 0.6rem 0.8rem; border-radius: 4px; background: var(--wash); border: 1px solid var(--tone); }
+.detail .head b { font: 700 1.05rem var(--serif); color: var(--tone); overflow-wrap: anywhere; }
+.kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.25rem 0.8rem; margin: 0; font-size: 0.82rem; }
+.kv dt { color: var(--ink-soft); }
+.kv dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; font-size: 0.78rem; }
+.spark { display: flex; align-items: flex-end; gap: 1px; height: 3.5rem; border-bottom: 1px solid var(--rule); }
+.spark span { flex: 1; min-width: 1px; height: calc(4% + var(--v) * 96%); background: var(--tone, var(--accent)); border-radius: 1px 1px 0 0; }
