@@ -1,0 +1,43 @@
+{
+  "id": "privilege-discovery",
+  "name": "Privilege discovery script",
+  "project": 10,
+  "stage": "test",
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "summary": "Read-only report of what your own account can do on your own computer: admin groups, sudo rules, powerful privileges, cloud and AI tool logins, secret-looking environment variables (names only), writable PATH folders, and what an AI agent running as you inherits.",
+  "actions": [
+    {
+      "name": "analyse",
+      "effect": "read",
+      "description": "Show the sample report, or re-open a saved one. Saves nothing.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "probe": {
+        "sample": true
+      }
+    },
+    {
+      "name": "discover",
+      "effect": "secret",
+      "description": "Look at this computer (read-only). Blocked for AI agents: mapping an account's privileges is exactly what an attacker's agent would do first.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    }
+  ]
+}
