@@ -318,8 +318,8 @@ function drawAgent() {
   $("gateway-line").replaceChildren(
     h("strong", { text: g.open ? "The gateway is open. " : "The gateway is closed. " }),
     g.open
-      ? `An agent holding the start-up token can see ${g.listed_for_agents} actions, at most ${g.calls_per_minute} calls a minute. Its input is checked against each tool's schema before anything runs.`
-      : `Started with --agent-gateway, it would show an agent ${g.listed_for_agents} read-only actions, require a token, allow at most ${g.calls_per_minute} calls a minute and check every input against the tool's schema.`);
+      ? `Agents use their own door on port ${g.port}, with the token printed at start-up. They can see ${g.listed_for_agents} actions, make at most ${g.calls_per_minute} calls a minute, and every input is checked against the tool's schema. Changes wait below for you, for up to ${g.approval_minutes} minutes.`
+      : `Started with --agent-gateway, agents get their own door on a separate port. It shows them ${g.listed_for_agents} actions, needs a token, allows at most ${g.calls_per_minute} calls a minute, checks every input, and sends anything that changes something to you for approval.`);
 }
 
 function fmtTime(iso) {
@@ -365,6 +365,56 @@ function setupThemeToggle() {
   });
 }
 
+// ---- approvals ------------------------------------------------------------------------
+
+let approvalIds = "";
+
+function valueText(v) {
+  return typeof v === "string" ? v : JSON.stringify(v);
+}
+
+function approvalCard(req) {
+  const msg = h("span", { class: "approval-msg" });
+  const decide = async (decision, btns) => {
+    btns.forEach((b) => { b.disabled = true; });
+    try {
+      const res = await fetch(`api/approvals/${encodeURIComponent(req.id)}`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ decision }) });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "That did not work.");
+      msg.textContent = decision === "reject" ? "Rejected." : data.result_status === 200 ? "Approved and done." : `Approved, but the tool refused: ${valueText(data.output?.error || data.output)}`;
+      setTimeout(pollApprovals, 1200);
+      pollAudit();
+    } catch (err) { msg.textContent = err.message; btns.forEach((b) => { b.disabled = false; }); }
+  };
+  const approve = h("button", { type: "button", class: "btn primary", text: "Approve" });
+  const reject = h("button", { type: "button", class: "btn", text: "Reject" });
+  approve.addEventListener("click", () => decide("approve", [approve, reject]));
+  reject.addEventListener("click", () => decide("reject", [approve, reject]));
+  const findings = req.preview?.findings || [];
+  return h("article", { class: "approval" },
+    h("div", { class: "approval-top" },
+      h("h4", { text: `${req.tool_name}: ${req.action}` }),
+      h("span", { class: "mono small", text: `${req.id}, asked at ${fmtTime(req.created)}` })),
+    h("p", { class: "summary", text: req.description }),
+    h("dl", { class: "fields" }, Object.entries(req.input).flatMap(([k, v]) => [h("dt", { text: k }), h("dd", { class: "mono", text: valueText(v) })])),
+    req.preview?.error ? h("p", { class: "finding block", text: `The tool says this is not valid: ${req.preview.error}` }) : null,
+    findings.length ? h("ul", { class: "findings" }, findings.map((f) =>
+      h("li", { class: `finding ${f.level}`, text: `${f.level === "block" ? "Stop" : f.level === "warn" ? "Warning" : "Note"}: ${f.message}${f.technique ? ` (${f.technique})` : ""}` }))) : null,
+    h("div", { class: "card-actions" }, approve, reject, msg));
+}
+
+async function pollApprovals() {
+  if (document.visibilityState !== "visible") return;
+  let requests;
+  try { requests = (await (await fetch("api/approvals")).json()).requests; } catch { return; }
+  const ids = requests.map((r) => r.id).join(",");
+  if (ids === approvalIds) return; // leave cards alone while someone is reading them
+  approvalIds = ids;
+  $("approvals").hidden = requests.length === 0;
+  $("approval-list").replaceChildren(...requests.map(approvalCard));
+}
+
 // ---- start ----------------------------------------------------------------------------
 
 async function start() {
@@ -392,8 +442,9 @@ async function start() {
   await runHealthChecks();
   if (MOTION) requestAnimationFrame(animate);
   pollAudit();
-  setInterval(pollAudit, 2500);
-  document.addEventListener("visibilitychange", pollAudit);
+  pollApprovals();
+  setInterval(() => { pollAudit(); pollApprovals(); }, 2500);
+  document.addEventListener("visibilitychange", () => { pollAudit(); pollApprovals(); });
 }
 
 start();

@@ -1,0 +1,118 @@
+{
+  "id": "allowlist",
+  "name": "Allowlist manager",
+  "summary": "Keeps the list of known-good IPs, domains, files and accounts, each with an owner, reason and expiry, and checks new entries for the blind spots attackers exploit.",
+  "stage": "triage",
+  "project": 25,
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "actions": [
+    {
+      "name": "check",
+      "description": "Check indicators (from alert text, or a list of values) against the allowlist. Reports allowed, expired or not listed, and flags lookalike domains of allowlisted ones.",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "text": {"type": "string", "description": "Alert or log text; IPs, domains and hashes are pulled out of it."},
+          "values": {"type": "array", "items": {"type": "string"}, "description": "Or: individual values to check."}
+        },
+        "additionalProperties": false
+      },
+      "probe": {"values": ["192.0.2.1", "example.org"]}
+    },
+    {
+      "name": "list",
+      "description": "List every allowlist entry with its owner, reason, expiry and status.",
+      "effect": "read",
+      "input_schema": {"type": "object", "properties": {}, "additionalProperties": false},
+      "probe": {}
+    },
+    {
+      "name": "lint",
+      "description": "Check a proposed entry for risks (too broad, shared platforms, AI services, privileged accounts, no expiry) without saving it.",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "type": {"type": "string", "enum": ["ip", "cidr", "domain", "hash", "user", "host", "process"]},
+          "value": {"type": "string"},
+          "reason": {"type": "string"},
+          "owner": {"type": "string"},
+          "days": {"type": "integer"},
+          "ticket": {"type": "string"}
+        },
+        "required": ["type", "value"],
+        "additionalProperties": false
+      },
+      "probe": {"type": "ip", "value": "192.0.2.1", "reason": "Self-test only, never saved.", "owner": "toolbox", "days": 1}
+    },
+    {
+      "name": "history",
+      "description": "Show the change log: who added, renewed or retired what, and why.",
+      "effect": "read",
+      "input_schema": {"type": "object", "properties": {}, "additionalProperties": false}
+    },
+    {
+      "name": "export",
+      "description": "Export the allowlist as CSV, or as JSON with its change log.",
+      "effect": "read",
+      "input_schema": {
+        "type": "object",
+        "properties": {"format": {"type": "string", "enum": ["csv", "json"]}},
+        "required": ["format"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "add",
+      "description": "Add an entry. It needs a reason, an owner and an expiry (at most 365 days). Entries with warnings need acknowledge_risks: true.",
+      "effect": "write",
+      "approval_preview": "lint",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "type": {"type": "string", "enum": ["ip", "cidr", "domain", "hash", "user", "host", "process"]},
+          "value": {"type": "string"},
+          "reason": {"type": "string"},
+          "owner": {"type": "string"},
+          "days": {"type": "integer"},
+          "ticket": {"type": "string"},
+          "acknowledge_risks": {"type": "boolean"}
+        },
+        "required": ["type", "value", "reason", "owner"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "retire",
+      "description": "Retire an entry so it no longer matches. It stays in the history.",
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "properties": {"id": {"type": "string"}, "reason": {"type": "string"}},
+        "required": ["id", "reason"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "renew",
+      "description": "Extend an entry's expiry by a number of days (at most 365) with a reason.",
+      "effect": "write",
+      "input_schema": {
+        "type": "object",
+        "properties": {"id": {"type": "string"}, "days": {"type": "integer"}, "reason": {"type": "string"}},
+        "required": ["id", "days", "reason"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "load_sample",
+      "description": "Load the synthetic sample allowlist.",
+      "effect": "write",
+      "input_schema": {"type": "object", "properties": {}, "additionalProperties": false}
+    }
+  ]
+}

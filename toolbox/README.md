@@ -19,13 +19,14 @@ One local homepage for every tool in this repo, laid out along the path an alert
 | Action type | Agent may... | Why |
 | --- | --- | --- |
 | read | run it | It only analyses the text it is given |
-| write | only with a person's approval each time | It changes something |
+| write | only after a person approves that exact request on the homepage | It changes something |
 | secret | never, and is never shown it | Anything an agent sees can end up in its model's context, logs or replies |
 | tool with no gateway connection | never, and is never shown it | It has not been wired up and checked yet |
 
 How it is enforced:
 
-- **Closed by default.** The agent gateway only opens with `--agent-gateway`.
+- **Closed by default, and a separate door.** The agent gateway only opens with `--agent-gateway`, on its own port (8701). People use port 8700, and the agent's door serves nothing but agent routes, so a firewall or container rule can let an agent reach 8701 and nothing else.
+- **Approval queue.** When an agent asks for a write, the request waits on the homepage. The card shows exactly what it asked for, plus the tool's own risk check (for the allowlist, its lint). It expires after 15 minutes. The agent gets a request ID and can ask for the outcome later. Approvals can only come from the toolbox page, never through the agent's door.
 - **Token.** A random token is printed at start-up and changes every run. Wrong tokens are refused and logged.
 - **Not for web pages.** Requests carrying a browser Origin are refused, so a web page you visit cannot drive it.
 - **Input checks.** Input is checked against the tool's declared schema before anything runs; unknown fields are refused.
@@ -35,13 +36,15 @@ How it is enforced:
 
 The agent-facing tool list uses the same shape as MCP's `tools/list`, with `readOnlyHint` annotations.
 
+A write request gets `202` with a `request_id`; `GET /agent/requests/<request_id>` on the gateway port returns `pending`, `approved` (with the tool's output), `rejected`, `failed` or `expired`.
+
 ## Run it
 
 Python 3.10 or newer (tested on 3.13), no packages to install. From the repo folder:
 
 ```bash
 python -m toolbox                    # homepage at http://127.0.0.1:8700
-python -m toolbox --agent-gateway    # also open the agent gateway (prints a token)
+python -m toolbox --agent-gateway    # also open the agent gateway on port 8701 (prints a token)
 python -m toolbox --list             # tools and their agent rules
 python -m toolbox --describe         # the tool list an agent would see
 python -m unittest discover -s toolbox/tests
@@ -50,7 +53,7 @@ python -m unittest discover -s toolbox/tests
 An agent call looks like this:
 
 ```bash
-curl -X POST http://127.0.0.1:8700/agent/call \
+curl -X POST http://127.0.0.1:8701/agent/call \
   -H "Authorization: Bearer <token>" -H "Content-Type: application/json" \
   -d '{"tool": "attack_tagger_tag", "input": {"text": "They ran mimikatz"}}'
 ```
@@ -58,7 +61,7 @@ curl -X POST http://127.0.0.1:8700/agent/call \
 ## Limits
 
 - No AI agent is connected yet. The gateway, rules and log are built and tested; plugging in an agent (for example through a small MCP bridge) is a later step.
-- The approval step for write actions is a refusal for now. No tool writes anything yet. The first one will be the allowlist manager (#25), and the approval screen comes with it.
-- The gateway is a policy checkpoint, not a sandbox. A real agent should run somewhere it can only reach the gateway (for example a container with no other network access). Otherwise it could call the tools' browser endpoints directly.
+- The gateway is a policy checkpoint, not a sandbox. The separate port makes isolation possible, but you still have to set it up: run the agent somewhere it can reach port 8701 and nothing else (for example a container with that one port exposed). Otherwise it could call the people's door directly.
+- The approval queue is kept in memory, so waiting requests are lost when the toolbox stops.
 - The two PowerShell tools are shown with run instructions but are not connected. PowerShell is not always installed, and they would need a wrapper and their own tests first.
 - The audit log is kept in memory and cleared when the toolbox stops.

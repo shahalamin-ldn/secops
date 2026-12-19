@@ -15,7 +15,7 @@ import webbrowser
 
 from . import policy
 from .registry import load_tools
-from .server import make_server
+from .server import make_gateway, make_server
 
 
 def main(argv=None) -> int:
@@ -23,7 +23,8 @@ def main(argv=None) -> int:
     p.add_argument("--port", type=int, default=8700)
     p.add_argument("--no-browser", action="store_true", help="Do not open a browser tab.")
     p.add_argument("--agent-gateway", action="store_true",
-                   help="Open the agent gateway (read-only tools only, token required). Closed by default.")
+                   help="Open the agent gateway on its own port (token required). Closed by default.")
+    p.add_argument("--gateway-port", type=int, default=8701, help="Port for the agent gateway (default 8701).")
     p.add_argument("--list", action="store_true", help="List tools and their agent rules, then exit.")
     p.add_argument("--describe", action="store_true", help="Print the agent-facing tool list as JSON, then exit.")
     args = p.parse_args(argv)
@@ -47,14 +48,24 @@ def main(argv=None) -> int:
         print(f"error: cannot listen on port {args.port}: {exc}", file=sys.stderr)
         return 2
     box = server.toolbox
+    gateway = None
+    if args.agent_gateway:
+        try:
+            gateway = make_gateway(box, args.gateway_port)
+        except OSError as exc:
+            print(f"error: cannot open the agent gateway on port {args.gateway_port}: {exc}", file=sys.stderr)
+            server.server_close()
+            return 2
+        threading.Thread(target=gateway.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{server.server_address[1]}/"
     print(f"secops toolbox running at {url} (this computer only). Press Ctrl+C to stop.")
     print(f"{len(box.tools)} tools loaded, {len(box.roadmap)} planned.")
     for prob in box.problems:
         print(f"! skipped {prob['folder']}: {prob['error']}", file=sys.stderr)
     if box.gateway_open:
-        print(f"Agent gateway OPEN at {url}agent/  token: {box.agent_token}")
-        print("Give the token only to the agent process. It changes every time the toolbox starts.")
+        print(f"Agent gateway OPEN at http://127.0.0.1:{box.gateway_port}/agent/  token: {box.agent_token}")
+        print("Give the token only to the agent process, and let the agent reach only that port.")
+        print("The token changes every time the toolbox starts. Changes an agent asks for wait for you on the homepage.")
     else:
         print("Agent gateway closed (start with --agent-gateway to open it).")
     if not args.no_browser:
@@ -65,6 +76,9 @@ def main(argv=None) -> int:
         print("\nStopped.")
     finally:
         server.server_close()
+        if gateway:
+            gateway.shutdown()
+            gateway.server_close()
     return 0
 
 

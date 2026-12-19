@@ -151,6 +151,27 @@ ul.planned { margin: 0; padding: 0; }
 .gateway-line { font-size: 0.92rem; }
 .gateway-line strong { font-weight: 600; }
 
+.approvals { margin-top: 1.6rem; border: 1px solid var(--amber); border-radius: 4px; padding: 1rem 1.1rem; background: var(--amber-wash); }
+.approvals[hidden] { display: none; }
+.approvals h3 { font-size: 1.2rem; }
+.approvals > p { font-size: 0.9rem; margin: 0.3rem 0 0.8rem; max-width: 52rem; }
+#approval-list { display: grid; gap: 0.8rem; }
+.approval { background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; padding: 0.9rem 1rem; display: grid; gap: 0.55rem; }
+.approval-top { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; align-items: baseline; }
+.approval h4 { margin: 0; font: 700 1.1rem/1.25 var(--serif); }
+.small { font-size: 0.78rem; color: var(--ink-soft); }
+.mono { font-family: var(--mono); }
+.fields { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.25rem 0.9rem; margin: 0; font-size: 0.88rem; }
+.fields dt { color: var(--ink-soft); }
+.fields dd { margin: 0; overflow-wrap: anywhere; }
+.findings { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
+.finding { font-size: 0.86rem; padding: 0.35rem 0.6rem; border-left: 3px solid var(--idle); background: var(--idle-wash); border-radius: 2px; margin: 0; }
+.finding.block { border-color: var(--rust); background: var(--rust-wash); }
+.finding.warn { border-color: var(--amber); background: var(--amber-wash); }
+.approval-msg { font-size: 0.88rem; color: var(--ink-soft); align-self: center; }
+.chip.refused, .chip.expired { background: var(--amber-wash); color: var(--amber); }
+.chip.approved { background: var(--accent-wash); color: var(--accent); }
+.chip.rejected { background: var(--rust-wash); color: var(--rust); }
 .audit { margin-top: 2rem; }
 .audit-head { display: flex; flex-wrap: wrap; gap: 0.2rem 1.5rem; align-items: baseline; margin-bottom: 0.6rem; }
 .audit-head h3 { font-size: 1.25rem; }

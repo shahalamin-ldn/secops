@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Allowlist manager</title>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <a id="toolbox-link" class="toolbox-link" href="../../" hidden>Back to the toolbox</a>
+      <h1>Allowlist manager</h1>
+      <p class="lede">The things your team has decided are normal. Each one needs an owner, a reason and an expiry date, and every new entry is checked for the mistakes attackers look for.</p>
+    </div>
+    <div class="top-actions">
+      <button id="load-sample" type="button" class="quiet">Load sample list</button>
+      <button id="load-alerts" type="button" class="quiet">Load sample alerts</button>
+    </div>
+  </header>
+
+  <section class="health" aria-label="Allowlist health">
+    <div class="cell" data-k="active"><span>Active</span><b id="h-active">0</b></div>
+    <div class="cell" data-k="expiring"><span>Expiring in 14 days</span><b id="h-expiring">0</b></div>
+    <div class="cell" data-k="expired"><span>Expired</span><b id="h-expired">0</b></div>
+    <div class="cell" data-k="with_warnings"><span>Saved despite warnings</span><b id="h-with_warnings">0</b></div>
+    <div class="cell" data-k="retired"><span>Retired</span><b id="h-retired">0</b></div>
+  </section>
+
+  <div class="workspace">
+    <section class="pane" aria-labelledby="check-title">
+      <h2 id="check-title">Check alerts</h2>
+      <p class="hint">Paste alert or log text. Every IP, domain and file hash in it is checked against the list.</p>
+      <textarea id="alert-text" spellcheck="false" placeholder="Paste alert text here, or load the sample alerts."></textarea>
+      <div class="controls">
+        <button id="check" type="button" class="primary">Check against the list</button>
+        <span id="check-status" class="status" aria-live="polite"></span>
+      </div>
+      <ol id="results" class="results"></ol>
+    </section>
+
+    <section class="pane" aria-labelledby="add-title">
+      <h2 id="add-title">Add an entry</h2>
+      <p class="hint">Checked as you type. Nothing is saved until you press Save.</p>
+      <form id="add-form" class="form" autocomplete="off">
+        <label>Type
+          <select id="f-type">
+            <option value="ip">IP address</option>
+            <option value="cidr">Network range (CIDR)</option>
+            <option value="domain" selected>Domain (use *.name for subdomains)</option>
+            <option value="hash">File hash</option>
+            <option value="user">User account</option>
+            <option value="host">Computer name</option>
+            <option value="process">Program path</option>
+          </select>
+        </label>
+        <label>Value <input id="f-value" required maxlength="300" placeholder="e.g. payroll-partner.example"></label>
+        <label class="wide">Why is it safe? <input id="f-reason" required maxlength="500" placeholder="One sentence a colleague could check later"></label>
+        <label>Owner <input id="f-owner" required maxlength="100" placeholder="Person or team who answers for it"></label>
+        <label>Expires in (days) <input id="f-days" type="number" min="1" max="365" value="90"></label>
+        <label>Ticket (optional) <input id="f-ticket" maxlength="60" placeholder="CHG-1234"></label>
+      </form>
+      <ul id="lint" class="lint" aria-live="polite"></ul>
+      <label id="ack-row" class="ack" hidden><input id="f-ack" type="checkbox"> I have read the warnings and still want to add this.</label>
+      <div class="controls">
+        <button id="save" type="button" class="primary" disabled>Save entry</button>
+        <span id="save-status" class="status" aria-live="polite"></span>
+      </div>
+    </section>
+  </div>
+
+  <section class="list-pane" aria-labelledby="list-title">
+    <div class="list-head">
+      <h2 id="list-title">The list</h2>
+      <div class="list-tools">
+        <label class="inline"><input id="show-retired" type="checkbox"> Show retired</label>
+        <button id="export-csv" type="button" class="quiet">Download CSV</button>
+        <button id="export-json" type="button" class="quiet">Download JSON</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table id="entries">
+        <thead><tr><th>ID</th><th>What</th><th>Status</th><th>Owner</th><th>Reason</th><th>Added by</th><th></th></tr></thead>
+        <tbody id="entries-body"></tbody>
+      </table>
+      <p id="empty" class="empty">The list is empty. Add an entry, or load the sample list to see how it works.</p>
+    </div>
+
+    <details class="history">
+      <summary>Change log</summary>
+      <ol id="history"></ol>
+    </details>
+  </section>
+</body>
+</html>

@@ -1,22 +1,29 @@
-"""The toolbox web server: one local address for the homepage, every tool, and the agent gateway.
+"""The toolbox web servers: one for people (homepage and tools), and a separate one for agents.
 
-Routes
+People's door (default port 8700)
   GET  /                          homepage
   GET  /api/tools                 tool cards, workflow stages, roadmap, agent rules
-  GET  /api/health/<tool>         runs the tool's built-in probe and times it
+  GET  /api/health/<tool>         runs the tool's built-in self-test and times it
   GET  /api/audit?after=N         audit log entries after N
+  GET  /api/approvals             agent requests waiting for a person
+  POST /api/approvals/<id>        approve or reject one          {"decision": "approve" | "reject"}
   GET  /tools/<tool>/...          the tool's own web page, served inside the toolbox
-  POST /tools/<tool>/api/<action> what that page calls (a person in a browser)
-  GET  /agent/tools               the tool list an agent may see (MCP shape)   [gateway only]
-  POST /agent/call                the only door an agent is given              [gateway only]
+  POST /tools/<tool>/api/<action> what that page calls
 
-Security, same as the standalone tools plus the agent rules:
-  - listens on 127.0.0.1 only; Host header checked (stops DNS rebinding)
-  - POSTs must be JSON, same-origin, size-capped; browser calls must carry our Origin
-  - strict Content-Security-Policy, no third-party code
-  - the agent gateway is closed unless started with --agent-gateway, needs a token printed
-    at start-up, is rate-limited, validates input against each tool's schema, applies
-    policy.py, and marks and scans everything it returns
+Agents' door (default port 8701, only with --agent-gateway)
+  GET  /agent/tools               the tools an agent may see (MCP tools/list shape)
+  POST /agent/call                ask for a tool to run          {"tool": "...", "input": {...}}
+  GET  /agent/requests/<id>       the outcome of a request that needed approval
+
+Why two doors: an agent should be able to reach the gateway and nothing else. With its own
+port, a container or firewall rule can let the agent reach 8701 only, so it cannot use the
+people's door to call tools directly or approve its own requests.
+
+Security on both: 127.0.0.1 only; Host header checked (stops DNS rebinding); JSON only;
+size caps; strict Content-Security-Policy. People's POSTs must carry our own Origin.
+The agents' door needs a token printed at start-up, refuses browsers, is rate-limited,
+checks input against each tool's schema, applies policy.py, queues anything that changes
+something for a person, and marks and scans everything it returns.
 """
 from __future__ import annotations
 
@@ -44,11 +51,14 @@ TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=u
 HOME_FILES = {"/": "index.html", "/app.js": "app.js", "/style.css": "style.css", "/theme.js": "theme.js"}
 TOOL_FILES = {"": "index.html", "index.html": "index.html", "app.js": "app.js", "style.css": "style.css", "theme.js": "theme.js"}
 AGENT_CALLS_PER_MINUTE = 60
+MAX_PENDING = 20
+APPROVAL_TTL_SECONDS = 15 * 60
+APPROVED_ACTOR = "agent, approved by a person"
 JSON_TYPE = "application/json; charset=utf-8"
 
 
 class Toolbox:
-    """Everything the handler needs, built once at start-up."""
+    """Everything the handlers need, built once at start-up and shared by both doors."""
 
     def __init__(self, agent_gateway: bool = False, root: Path | None = None):
         self.tools, self.problems = load_tools(root) if root else load_tools()
@@ -56,9 +66,12 @@ class Toolbox:
         self.roadmap = load_roadmap(self.tools)
         self.audit = AuditLog()
         self.gateway_open = agent_gateway
+        self.gateway_port: int | None = None
         self.agent_token = secrets.token_urlsafe(24) if agent_gateway else None
         self._agent_calls: deque[float] = deque()
         self._rate_lock = threading.Lock()
+        self.requests: dict[str, dict] = {}
+        self._req_lock = threading.Lock()
         ioc = self.by_id.get("ioc-extractor")
         self.scanner = getattr(ioc.module, "ioc_extractor", None) if ioc and ioc.runnable else None
         self.max_body = max([t.max_body for t in self.tools if t.runnable] + [65536]) + 4096
@@ -69,8 +82,9 @@ class Toolbox:
             "tools": [{**t.public(), "agent": policy.describe(t)} for t in self.tools],
             "planned": self.roadmap,
             "problems": self.problems,
-            "gateway": {"open": self.gateway_open, "calls_per_minute": AGENT_CALLS_PER_MINUTE,
-                        "listed_for_agents": len(policy.mcp_tools(self.tools))},
+            "gateway": {"open": self.gateway_open, "port": self.gateway_port, "calls_per_minute": AGENT_CALLS_PER_MINUTE,
+                        "listed_for_agents": len(policy.mcp_tools(self.tools)),
+                        "approval_minutes": APPROVAL_TTL_SECONDS // 60},
         }
 
     def health(self, tool) -> dict:
@@ -79,7 +93,7 @@ class Toolbox:
             return {"state": "script", "detail": "PowerShell 7 found" if found else "Run it in PowerShell 7 (pwsh)"}
         if not tool.runnable:
             return {"state": "failed", "detail": "Not loaded"}
-        probes = [(n, a["probe"]) for n, a in tool.actions.items() if "probe" in a]
+        probes = [(n, a["probe"]) for n, a in tool.actions.items() if "probe" in a and a["effect"] == "read"]
         if not probes:
             return {"state": "ready", "detail": "Loaded (no self-test defined)", "ms": 0}
         start = time.perf_counter()
@@ -103,6 +117,87 @@ class Toolbox:
             self._agent_calls.append(now)
             return True
 
+    # ---- approvals ----------------------------------------------------------
+    def _expire_old(self) -> None:
+        now = time.time()
+        for req in self.requests.values():
+            if req["status"] == "pending" and now - req["created_at"] > APPROVAL_TTL_SECONDS:
+                req["status"] = "expired"
+                self.audit.record(actor="agent", tool=req["tool"], action=req["action"], effect="write",
+                                  decision="expired", status=410, ms=0, bytes_in=0,
+                                  note=f"No one approved request {req['id']} in time")
+
+    def queue(self, tool, action: str, args: dict, size: int) -> dict | None:
+        """Hold a write request for a person. Returns the request, or None when the queue is full."""
+        with self._req_lock:
+            self._expire_old()
+            if sum(1 for r in self.requests.values() if r["status"] == "pending") >= MAX_PENDING:
+                return None
+            preview = None
+            preview_action = tool.actions[action].get("approval_preview")
+            if preview_action in tool.actions and tool.actions[preview_action]["effect"] == "read":
+                allowed = set(tool.actions[preview_action]["input_schema"].get("properties", {}))
+                status, ctype, payload = tool.run(preview_action, {k: v for k, v in args.items() if k in allowed})
+                if status == 200 and ctype.startswith("application/json"):
+                    preview = json.loads(payload)
+            req = {
+                "id": "REQ-" + secrets.token_hex(4), "tool": tool.id, "tool_name": tool.manifest["name"],
+                "action": action, "description": tool.actions[action]["description"], "input": args,
+                "preview": preview, "status": "pending", "created_at": time.time(),
+                "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "bytes_in": size, "result": None,
+            }
+            self.requests[req["id"]] = req
+            for old in [k for k, r in self.requests.items() if r["status"] != "pending"][:-200]:
+                del self.requests[old]  # keep memory bounded
+            return req
+
+    def pending(self) -> list[dict]:
+        with self._req_lock:
+            self._expire_old()
+            return [{k: v for k, v in r.items() if k not in ("result", "created_at")}
+                    for r in self.requests.values() if r["status"] == "pending"]
+
+    def decide(self, req_id: str, approve: bool) -> tuple[int, dict]:
+        with self._req_lock:
+            self._expire_old()
+            req = self.requests.get(req_id)
+            if req is None:
+                return 404, {"error": "No such request."}
+            if req["status"] != "pending":
+                return 409, {"error": f"This request is already {req['status']}."}
+            req["status"] = "running" if approve else "rejected"
+        tool = self.by_id[req["tool"]]
+        if not approve:
+            self.audit.record(actor="agent", tool=tool.id, action=req["action"], effect="write", decision="rejected",
+                              status=403, ms=0, bytes_in=req["bytes_in"], note=f"{req['id']} rejected by a person")
+            return 200, {"status": "rejected"}
+        start = time.perf_counter()
+        status, ctype, payload = tool.run(req["action"], {**req["input"], "actor": APPROVED_ACTOR})
+        ms = (time.perf_counter() - start) * 1000
+        try:
+            output = json.loads(payload) if ctype.startswith("application/json") else payload.decode("utf-8")
+        except ValueError:
+            output = payload.decode("utf-8", "replace")
+        with self._req_lock:
+            req["status"] = "approved" if status == 200 else "failed"
+            req["result"] = {"result_status": status, "output": output,
+                             "injection_risk": policy.injection_risk(self.scanner, payload) if status == 200 else "none"}
+        self.audit.record(actor="agent", tool=tool.id, action=req["action"], effect="write", decision="approved",
+                          status=status, ms=ms, bytes_in=req["bytes_in"],
+                          note=f"{req['id']} approved by a person" + ("" if status == 200 else f"; the tool refused: {str(output)[:120]}"))
+        return 200, {"status": req["status"], "result_status": status, "output": output}
+
+    def outcome(self, req_id: str) -> tuple[int, dict]:
+        with self._req_lock:
+            self._expire_old()
+            req = self.requests.get(req_id)
+            if req is None:
+                return 404, {"error": "No such request."}
+            body = {"request_id": req["id"], "status": req["status"]}
+            if req["result"]:
+                body.update(output_is_untrusted=True, notice=policy.UNTRUSTED_NOTICE, **req["result"])
+            return 200, body
+
 
 def check_input(schema: dict, value, path: str = "input") -> str | None:
     """A small JSON Schema check (type, required, properties, enum, items, additionalProperties).
@@ -111,9 +206,9 @@ def check_input(schema: dict, value, path: str = "input") -> str | None:
     Returns an error message, or None when the value fits.
     """
     kind = schema.get("type")
-    types = {"object": dict, "string": str, "boolean": bool, "array": list}
+    types = {"object": dict, "string": str, "boolean": bool, "array": list, "integer": int}
     if kind in types and (not isinstance(value, types[kind]) or (kind != "boolean" and isinstance(value, bool))):
-        return f"{path} must be a {kind}"
+        return f"{path} must be a{'n' if kind[0] in 'aeiou' else ''} {kind}"
     if "enum" in schema and value not in schema["enum"]:
         return f"{path} must be one of {schema['enum']}"
     if kind == "object":
@@ -147,6 +242,10 @@ class Handler(BaseHTTPRequestHandler):
     @property
     def box(self) -> Toolbox:
         return self.server.toolbox
+
+    @property
+    def is_gateway(self) -> bool:
+        return self.server.role == "gateway"
 
     # ---- responses -------------------------------------------------------
     def _send(self, status: int, body: bytes, content_type: str, extra: dict | None = None):
@@ -199,6 +298,11 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(403, {"error": "Unexpected Host header."})
         url = urlsplit(self.path)
         path = url.path
+        if self.is_gateway:
+            return self._gateway_get(path)
+        if path.startswith("/agent/"):
+            where = f"port {self.box.gateway_port}" if self.box.gateway_port else "their own port, opened with --agent-gateway"
+            return self._json(404, {"error": f"Agents use {where}, not this one."})
         if path == "/favicon.ico":
             return self._send(204, b"", "image/x-icon")
         if path in HOME_FILES:
@@ -217,13 +321,23 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError:
                 after = 0
             return self._json(200, {"entries": self.box.audit.since(after)})
-        if path == "/agent/tools":
-            if not self._agent_ok():
-                return
-            return self._json(200, {"tools": policy.mcp_tools(self.box.tools)})
+        if path == "/api/approvals":
+            return self._json(200, {"requests": self.box.pending()})
         if path.startswith("/tools/"):
             return self._tool_page(path)
         return self._json(404, {"error": "Not found."})
+
+    def _gateway_get(self, path: str):
+        if path == "/agent/tools":
+            if self._agent_ok():
+                self._json(200, {"tools": policy.mcp_tools(self.box.tools)})
+            return
+        if path.startswith("/agent/requests/"):
+            if self._agent_ok():
+                status, body = self.box.outcome(path[len("/agent/requests/"):])
+                self._json(status, body)
+            return
+        return self._json(404, {"error": "Not found. This port is the agent gateway only."})
 
     def _tool_page(self, path: str):
         parts = path.split("/")  # ["", "tools", "<id>", ...]
@@ -248,8 +362,12 @@ class Handler(BaseHTTPRequestHandler):
         if not self._host_ok():
             return self._json(403, {"error": "Unexpected Host header."})
         path = urlsplit(self.path).path
-        if path == "/agent/call":
-            return self._agent_call()
+        if self.is_gateway:
+            if path == "/agent/call":
+                return self._agent_call()
+            return self._json(404, {"error": "Not found. This port is the agent gateway only."})
+        if path.startswith("/api/approvals/"):
+            return self._approval(path[len("/api/approvals/"):])
         parts = path.split("/")  # ["", "tools", "<id>", "api", "<action>"]
         if len(parts) != 5 or parts[1] != "tools" or parts[3] != "api":
             return self._json(404, {"error": "Not found."})
@@ -257,13 +375,14 @@ class Handler(BaseHTTPRequestHandler):
         action = parts[4]
         if tool is None or not tool.runnable or action not in tool.actions:
             return self._json(404, {"error": "Not found."})
-        # Browser pages always send Origin on POST. Requiring it keeps this door for people in a
-        # browser; agents are meant to use /agent/call, where the rules apply.
+        # Browser pages always send Origin on POST. Requiring it keeps this door for people in a browser.
         if not self._same_origin(required=True):
             return self._json(403, {"error": "Cross-site or non-browser requests are not allowed here."})
         body, size = self._read_json(tool.max_body)
         if body is None and size == 0:
             return
+        if isinstance(body, dict):
+            body.pop("actor", None)  # only the approval step may say an agent did this
         start = time.perf_counter()
         status, content_type, payload = tool.run(action, body)
         self.box.audit.record(actor="person", tool=tool.id, action=action, effect=tool.actions[action]["effect"],
@@ -271,10 +390,21 @@ class Handler(BaseHTTPRequestHandler):
                               bytes_in=size)
         self._send(status, payload, content_type)
 
+    def _approval(self, req_id: str):
+        if not self._same_origin(required=True):
+            return self._json(403, {"error": "Approvals can only be given from the toolbox page."})
+        body, size = self._read_json(4096)
+        if body is None and size == 0:
+            return
+        if not isinstance(body, dict) or body.get("decision") not in ("approve", "reject"):
+            return self._json(400, {"error": 'Send {"decision": "approve"} or {"decision": "reject"}.'})
+        status, result = self.box.decide(req_id, body["decision"] == "approve")
+        self._json(status, result)
+
     def _agent_ok(self) -> bool:
         """Gateway open, no browser origin, correct token. Sends the error itself when not."""
         if not self.box.gateway_open:
-            self._json(403, {"error": "The agent gateway is closed. Start the toolbox with --agent-gateway."})
+            self._json(403, {"error": "The agent gateway is closed."})
             return False
         if self.headers.get("Origin") is not None:
             self._json(403, {"error": "Web pages cannot use the agent gateway."})
@@ -313,16 +443,26 @@ class Handler(BaseHTTPRequestHandler):
             self.box.audit.record(actor="agent", tool=tool.id, action=action, effect=spec["effect"],
                                   decision=decision, status=status, ms=ms, bytes_in=size, note=note)
 
-        if decision != policy.ALLOW:
-            status = 403
-            log(status, reason)
-            return self._json(status, {"decision": decision, "reason": reason})
+        if decision not in (policy.ALLOW, policy.APPROVAL):
+            log(403, reason)
+            return self._json(403, {"decision": decision, "reason": reason})
         args = body.get("input", {})
         problem = check_input(spec["input_schema"], args)
         if problem:
             decision = "refused"
             log(400, f"Input refused: {problem}")
             return self._json(400, {"decision": "refused", "reason": f"Input does not match the tool's schema: {problem}"})
+
+        if decision == policy.APPROVAL:
+            req = self.box.queue(tool, action, args, size)
+            if req is None:
+                log(429, "Approval queue is full")
+                return self._json(429, {"decision": decision, "reason": "Too many requests are already waiting for a person."})
+            log(202, f"Waiting for a person: {req['id']}")
+            return self._json(202, {"decision": decision, "reason": reason, "request_id": req["id"],
+                                    "status_url": f"/agent/requests/{req['id']}",
+                                    "expires_in_minutes": APPROVAL_TTL_SECONDS // 60})
+
         start = time.perf_counter()
         status, content_type, payload = tool.run(action, args)
         ms = (time.perf_counter() - start) * 1000
@@ -343,10 +483,26 @@ class Handler(BaseHTTPRequestHandler):
         })
 
 
-def make_server(port: int = 8700, agent_gateway: bool = False, root: Path | None = None) -> ThreadingHTTPServer:
+def _server(port: int, role: str, box: Toolbox) -> ThreadingHTTPServer:
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     server.daemon_threads = True
     actual = server.server_address[1]
     server.allowed_hosts = {f"127.0.0.1:{actual}", f"localhost:{actual}"}
-    server.toolbox = Toolbox(agent_gateway=agent_gateway, root=root)
+    server.role = role
+    server.toolbox = box
     return server
+
+
+def make_server(port: int = 8700, agent_gateway: bool = False, root: Path | None = None) -> ThreadingHTTPServer:
+    """The people's door. When agent_gateway is true, server.gateway holds the agents' door (not started)."""
+    box = Toolbox(agent_gateway=agent_gateway, root=root)
+    server = _server(port, "ui", box)
+    server.gateway = None
+    return server
+
+
+def make_gateway(box: Toolbox, port: int = 8701) -> ThreadingHTTPServer:
+    """The agents' door, sharing the same toolbox (tools, rules, audit log, approval queue)."""
+    gateway = _server(port, "gateway", box)
+    box.gateway_port = gateway.server_address[1]
+    return gateway

@@ -6,7 +6,7 @@ Each tool has its own folder, a README that explains the idea for someone new to
 
 ## Start here
 
-Run every tool from one homepage: `python -m toolbox` from the repo folder, then open http://127.0.0.1:8700. The [toolbox](toolbox/) lays the tools out along the path an alert takes. It also sets the rules an AI agent would have to follow to use them: read-only tools allowed, changes need a person, secrets never.
+Run every tool from one homepage: `python -m toolbox` from the repo folder, then open http://127.0.0.1:8700. The [toolbox](toolbox/) lays the tools out along the path an alert takes. It also sets the rules an AI agent would have to follow to use them: read-only tools allowed, changes wait for a person to approve them, secrets never.
 
 ![The alert path animation](toolbox/docs/alert-path.gif)
 
@@ -16,12 +16,13 @@ Run every tool from one homepage: `python -m toolbox` from the repo folder, then
 | --- | --- | --- |
 | [IOC extractor](ioc-extractor-python/) | Pulls indicators of compromise out of alerts, emails and web pages, and flags hidden instructions aimed at AI agents. Python, web UI, 40 tests | Done |
 | [ATT&CK tagger](attack-tagger-python/) | Suggests MITRE ATT&CK and ATLAS techniques for incident text, with the evidence for each. Handles the v20 renumbering and AI-agent techniques. Python, web UI, 54 tests | Done |
+| [Allowlist manager](known-good-allowlist-python/) | Keeps known-good IPs, domains, files and accounts, each with an owner, reason and expiry, and checks every new entry for the blind spots attackers use, including AI services and lookalike domains. Python, web UI, 40 tests | Done |
 | [File integrity checker](file-integrity-checker-powershell/) | Takes a hash baseline of files and reports later changes. Cross-platform PowerShell | Done |
 | [Secure password generator](secure-password-generator-powershell/) | Generates passwords with a cryptographically secure random generator and an entropy-based strength estimate. Cross-platform PowerShell | Done |
 
 ## Next up
 
-SOC and analyst tools: allowlist manager, alert SLA timer, shift handoff report generator, alert noise reduction filter. After those: investigation tools, detection engineering, and lab-only red team exercises.
+SOC and analyst tools: alert SLA timer, shift handoff report generator, alert noise reduction filter. After those: investigation tools, detection engineering, and lab-only red team exercises.
 
 ## Ground rules
 

@@ -66,7 +66,8 @@ def mcp_tools(tools) -> list[dict]:
                 continue
             description = spec["description"]
             if decision == APPROVAL:
-                description += " A person must approve each call."
+                description += (" A person must approve each call: you get a request_id back, "
+                                "and GET /agent/requests/<request_id> shows the outcome.")
             listed.append({
                 "name": f"{tool.id}_{name}".replace("-", "_"),
                 "title": f"{tool.manifest['name']}: {name}",

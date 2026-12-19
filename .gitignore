@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 .DS_Store
+
+# each person's own allowlist stays on their computer
+*.local.json
