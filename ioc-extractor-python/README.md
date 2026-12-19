@@ -67,6 +67,12 @@ python ioc_extractor.py ticket.txt --fail-on medium
 
 Run the tests with `python -m unittest discover -s tests`.
 
+## The 60-second explanation
+
+- **An IOC is a clue left behind by an attack**: an IP address, a web domain, a file fingerprint (hash), an email address. Security teams collect them to check "have we seen this anywhere?".
+- **Extracting them by hand is slow.** Alerts and reports bury them in paragraphs, and are written defanged (`hxxp://evil[.]com`) so nobody clicks by accident. This tool finds them, refangs them and lists them cleanly.
+- **The AI-agent angle.** Pages and emails can hide instructions aimed at an AI assistant that reads them (invisible characters, hidden comments). If an agent reads that text, it can be tricked into acting. The tool flags those signals so a human sees them first.
+
 ## Design decisions
 
 The input is hostile, so the tool is built that way.
