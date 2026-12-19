@@ -17,6 +17,7 @@ Run every tool from one homepage: `python -m toolbox` from the repo folder, then
 | [IOC extractor](ioc-extractor-python/) | Pulls indicators of compromise out of alerts, emails and web pages, and flags hidden instructions aimed at AI agents. Python, web UI, 41 tests | Done |
 | [ATT&CK tagger](attack-tagger-python/) | Suggests MITRE ATT&CK and ATLAS techniques for incident text, with the evidence for each. Handles the v20 renumbering and AI-agent techniques. Python, web UI, 54 tests | Done |
 | [Alert SLA timer](alert-sla-timer-python/) | Counts down every alert's deadlines by severity. A P1 opens a major-incident room with a commander, checklist, update clock, the 72-hour ICO clock and an AI-agent kill switch. Python, web UI, 25 tests | Done |
+| [Login story builder](login-story-python/) | Turns sign-in records into a plain-English story per account: what normal looked like, how someone got in, and what they did next. Spots password sprays, MFA fatigue, scripted clients, machine-speed actions and notes aimed at AI log summarisers. Python, web UI, 20 tests | Done |
 | [Escalation decision helper](escalation-helper-python/) | Seven questions about an alert become a priority, who to bring in and by when, first steps, what not to do, running clocks (including the ICO's 72 hours) and a ready-to-send message. Machine speed, tricked AI agents and deepfaked leaders change the answer. Python, web UI, 18 tests | Done |
 | [Alert triage simulator](alert-triage-simulator-python/) | A practice shift of synthetic alerts: run checks against a ticking clock, weigh an AI copilot that can be fooled, then close, escalate or contain. Some alerts are written to talk an AI into closing them. Python, web UI, 27 tests | Done |
 | [Alert noise filter](alert-noise-filter-python/) | Cuts false alarms without cutting a hole: groups duplicates, suggests narrow, expiring suppressions tested on past alerts, refuses to silence AI-related or machine-speed patterns, and shows what switching rules off would have hidden. Python, web UI, 18 tests | Done |
@@ -28,7 +29,7 @@ Run every tool from one homepage: `python -m toolbox` from the repo folder, then
 
 ## Next up
 
-Investigation tools, then detection engineering, then lab-only red team exercises.
+More investigation tools (user risk scoring is next), then detection engineering, then lab-only red team exercises.
 
 ## Look and feel
 

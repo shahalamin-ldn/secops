@@ -1,0 +1,47 @@
+{
+  "id": "login-story",
+  "name": "Suspicious login story builder",
+  "project": 15,
+  "stage": "investigate",
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "summary": "Turns sign-in records into a plain-English story per account: what normal looked like, how the attacker got in, and what they did next. Spots password sprays, MFA fatigue, scripted clients, machine-speed actions and notes aimed at AI log summarisers.",
+  "actions": [
+    {
+      "name": "build",
+      "effect": "read",
+      "description": "Build stories from sign-in records (CSV or JSON text), or from the sample week. Saves nothing.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean"
+          },
+          "known": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "sample_csv",
+      "effect": "read",
+      "description": "Get the synthetic sample week as CSV.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "probe": {}
+    }
+  ]
+}
