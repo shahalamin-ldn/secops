@@ -1,0 +1,7 @@
+.pick { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: end; margin-top: 0.9rem; }
+.pick .field { display: grid; gap: 0.2rem; font-size: 0.8rem; color: var(--ink-soft); min-width: 11rem; flex: 1; }
+.check { font-size: 0.86rem; display: flex; gap: 0.4rem; align-items: center; padding-bottom: 0.5rem; }
+.meta { display: flex; gap: 0.3rem; flex-wrap: wrap; margin-bottom: 0.4rem; }
+.message { font: 0.88rem/1.6 var(--sans); white-space: pre-wrap; overflow-wrap: anywhere; background: var(--paper); border: 1px dashed var(--amber); border-radius: 4px; padding: 0.9rem; margin: 0.4rem 0 0; }
+.side { display: grid; gap: 1rem; align-content: start; }
+.flags { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.4rem; font-size: 0.88rem; }

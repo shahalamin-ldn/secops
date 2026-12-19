@@ -1,0 +1,52 @@
+{
+  "id": "se-scenarios",
+  "name": "Social engineering scenario generator",
+  "project": 12,
+  "stage": "test",
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "summary": "Labelled, fictional scam scenarios for awareness training across email, text, phone, chat and video calls, with red flags, what to do and discussion questions. Hard mode is AI-polished with cloned voices and faces in mind; links can't work and inputs are fixed.",
+  "actions": [
+    {
+      "name": "options",
+      "effect": "read",
+      "description": "Channels, cover stories, difficulties and audiences.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "probe": {}
+    },
+    {
+      "name": "build",
+      "effect": "read",
+      "description": "Build one training scenario. Saves nothing.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string"
+          },
+          "pretext": {
+            "type": "string"
+          },
+          "difficulty": {
+            "type": "string"
+          },
+          "audience": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "channel",
+          "pretext",
+          "difficulty"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

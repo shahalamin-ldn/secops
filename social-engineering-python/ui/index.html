@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scam scenario trainer</title>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="kit.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a id="toolbox-link" class="toolbox-link" href="../../" hidden>Back to the toolbox</a>
+    <h1>Social engineering scenario generator</h1>
+    <p class="lede">Clearly labelled, fictional scam scenarios for awareness training. Everything is about a made-up company, links can't work, and the choices are fixed, so it can't be aimed at a real person or brand.</p>
+    <form class="pick" id="form">
+      <label class="field"><span>Channel</span><select class="input" id="channel"></select></label>
+      <label class="field"><span>Cover story</span><select class="input" id="pretext"></select></label>
+      <label class="field"><span>Difficulty</span><select class="input" id="difficulty"></select></label>
+      <label class="field"><span>Audience</span><select class="input" id="audience"></select></label>
+      <label class="check"><input type="checkbox" id="quiz" checked> Quiz mode (hide the red flags)</label>
+    </form>
+  </header>
+  <main class="main two" id="main"></main>
+</body>
+</html>
