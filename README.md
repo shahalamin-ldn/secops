@@ -17,6 +17,7 @@ Run every tool from one homepage: `python -m toolbox` from the repo folder, then
 | [IOC extractor](ioc-extractor-python/) | Pulls indicators of compromise out of alerts, emails and web pages, and flags hidden instructions aimed at AI agents. Python, web UI, 41 tests | Done |
 | [ATT&CK tagger](attack-tagger-python/) | Suggests MITRE ATT&CK and ATLAS techniques for incident text, with the evidence for each. Handles the v20 renumbering and AI-agent techniques. Python, web UI, 54 tests | Done |
 | [Alert SLA timer](alert-sla-timer-python/) | Counts down every alert's deadlines by severity. A P1 opens a major-incident room with a commander, checklist, update clock, the 72-hour ICO clock and an AI-agent kill switch. Python, web UI, 25 tests | Done |
+| [Process tree mapper](process-tree-python/) | Builds process trees per machine and highlights odd couples (Office starting shells, WMI starting PowerShell, certutil downloads), never-seen pairs, machine-speed spawning, and AI coding assistants running plugins or download-and-run shells. Python, web UI, 9 tests | Done |
 | [New destinations tracker](new-destinations-python/) | Lists where machines connected today for the first time, oddest first: raw IPs, beacons, big uploads, lookalike and random names, and AI services that aren't the approved one. Python, web UI, 10 tests | Done |
 | [Service restart monitor](service-restarts-python/) | Learns how often each service restarts, flags crash loops and far-above-normal days, ignores patch nights, and treats security services (EDR, Sysmon, backup, AI guardrails) stopped or left down as serious. Python, web UI, 11 tests | Done |
 | [Path anomaly detector](path-anomaly-python/) | Flags system programs away from System32, lookalike names, double extensions and programs or DLLs running from user-writable folders, learning which odd folders are normal installs. Python, web UI, 9 tests | Done |
@@ -39,7 +40,7 @@ Run every tool from one homepage: `python -m toolbox` from the repo folder, then
 
 ## Next up
 
-Detection engineering (baselines, rare programs, odd paths, process trees), then lab-only red team exercises.
+Lab-only red team exercises: privilege discovery, recon against your own lab, attack path diagrams, LOLBIN mapping, training scenarios, obfuscation playground and a spray simulator.
 
 ## Look and feel
 

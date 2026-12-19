@@ -1,0 +1,33 @@
+{
+  "id": "process-tree",
+  "name": "Suspicious parent-child process mapper",
+  "project": 2,
+  "stage": "detect",
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "summary": "Builds process trees for every machine and highlights odd couples (Office starting shells, WMI starting PowerShell, downloads through certutil, unsigned programs from user folders), pairs never seen before, machine-speed spawning, and AI coding assistants running plugins or download-and-run shells.",
+  "actions": [
+    {
+      "name": "analyse",
+      "effect": "read",
+      "description": "Analyse process events (CSV or JSON text) or the sample. Saves nothing.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "probe": {
+        "sample": true
+      }
+    }
+  ]
+}
