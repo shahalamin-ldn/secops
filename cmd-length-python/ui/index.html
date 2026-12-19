@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Command length detector</title>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="kit.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a id="toolbox-link" class="toolbox-link" href="../../" hidden>Back to the toolbox</a>
+    <h1>Command length outlier detector</h1>
+    <p class="lede">Most commands a program runs are about the same length. This learns the usual length for each program and flags the ones with far too much small print, then decodes any hidden payload so you can see what it really does.</p>
+    <div class="load">
+      <button type="button" class="primary" id="sample">Analyse the sample week of process events</button>
+      <label class="quiet file-btn">Open process events (CSV or JSON)<input type="file" id="file" accept=".csv,.json,.txt"></label>
+      <span class="msg" id="msg" aria-live="polite"></span>
+    </div>
+  </header>
+  <main class="main" id="main" hidden></main>
+</body>
+</html>

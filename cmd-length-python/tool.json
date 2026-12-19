@@ -1,0 +1,33 @@
+{
+  "id": "cmd-length",
+  "name": "Command length outlier detector",
+  "project": 7,
+  "stage": "detect",
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "summary": "Learns the usual command length for each program and flags commands far outside it, then decodes hidden payloads and counts links, piped shells and chained steps, the style of machine-written one-liners.",
+  "actions": [
+    {
+      "name": "analyse",
+      "effect": "read",
+      "description": "Analyse process events (CSV or JSON text) or the sample. Saves nothing.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "probe": {
+        "sample": true
+      }
+    }
+  ]
+}
