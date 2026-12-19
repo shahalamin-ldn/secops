@@ -1,0 +1,33 @@
+{
+  "id": "service-restarts",
+  "name": "Service restart frequency monitor",
+  "project": 4,
+  "stage": "detect",
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "summary": "Learns how often each service restarts, flags far more than usual and crash loops, ignores fleet-wide patch nights, and treats security services (EDR, Sysmon, backup, AI guardrails) stopped or left down as serious. Daily chart per service.",
+  "actions": [
+    {
+      "name": "analyse",
+      "effect": "read",
+      "description": "Analyse service stop/start events (CSV or JSON text) or the sample. Saves nothing.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "records": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "probe": {
+        "sample": true
+      }
+    }
+  ]
+}
