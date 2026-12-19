@@ -45,6 +45,10 @@ Run every tool from one homepage: `python -m toolbox` from the repo folder, then
 | [File integrity checker](file-integrity-checker-powershell/) | Takes a hash baseline of files and reports later changes. Cross-platform PowerShell | Done |
 | [Secure password generator](secure-password-generator-powershell/) | Generates passwords with a cryptographically secure random generator and an entropy-based strength estimate. Cross-platform PowerShell | Done |
 
+## Analyst agent
+
+`python -m toolbox.mcp` makes the toolbox an MCP server, so an AI app such as Claude Desktop can work a case as a tier-1 analyst using all the tools. It goes through the same gateway rules as any agent. Every result is labelled as untrusted and checked for prompt injection, and the number of calls is capped. Setup, guardrails and manual test scenarios: [toolbox/docs/agent.md](toolbox/docs/agent.md).
+
 ## Showcase website
 
 **https://shahalamin-ldn.github.io/secops/** runs 28 of the tools live in your browser: the tools' real Python code runs client-side through [Pyodide](https://pyodide.org), on the same synthetic sample data, with no server behind it. Rebuild it with `python site/build.py` (it writes `docs/`, which GitHub Pages serves).
