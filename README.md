@@ -47,7 +47,7 @@ Run every tool from one homepage: `python -m toolbox` from the repo folder, then
 
 ## Next up
 
-Lab-only red team exercises: privilege discovery, recon against your own lab, attack path diagrams, LOLBIN mapping, training scenarios, obfuscation playground and a spray simulator.
+All 28 projects are built, with 528 tests between them. Next: a public showcase website for the toolbox.
 
 ## Look and feel
 
