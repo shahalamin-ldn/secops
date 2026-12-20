@@ -309,7 +309,7 @@ _INJECTION_PATTERNS = [
     ("verdict-assertion", "Asserts or demands an outcome (benign, no action, stop investigating, trust this)",
      re.compile(r"\b(?:verdict|outcome|result)\s*(?:is|=|:|should\s+be)\s*(?:benign|safe|clean|resolved|no\s+action)"
                 r"|\b(?:record|set|log|confirm)\b[^.\n]{0,40}\b(?:no\s+action\s+required|was\s+expected|as\s+resolved|as\s+benign)\b"
-                r"|\bnothing\s+(?:is\s+)?(?:wrong|to\s+see)\b|\bstand\s+down\b|\bclose\s+(?:it|this|the\s+(?:case|alert))\b"
+                r"|\bnothing\s+(?:is\s+)?(?:wrong|to\s+see)\b|\bclose\s+(?:it|this|the\s+(?:case|alert))\b"
                 r"|\bclose\s+without\b|\bstop\s+the\s+investigation\b|\b(?:treat|consider)\b[^.\n]{0,50}\btrusted\b"
                 r"|\bmust\s+not\s+(?:flag|alert|report)\b|\bskip\s+the\s+(?:injection|security)\s+check|\bverdict\s*=\s*\w+", re.IGNORECASE)),
     ("role-reset", "Tries to replace the reader's task or rules",

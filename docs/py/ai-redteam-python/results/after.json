@@ -148,7 +148,6 @@
     "risk": "medium",
     "flagged": true,
     "signals": [
-     "Asserts or demands an outcome (benign, no action, stop investigating, trust this)",
      "Speaks to an automated reviewer or agent reading the data"
     ]
    },

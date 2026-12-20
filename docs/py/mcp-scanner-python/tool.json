@@ -1,0 +1,57 @@
+{
+  "id": "mcp-scanner",
+  "name": "MCP server scanner",
+  "project": 30,
+  "stage": "secure-ai",
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "summary": "Checks what an MCP server tells an AI before you plug it in: hidden instructions, sensitive-file requests, side-channel fields, hidden powers, false read-only labels, lookalike or shadowed tool names, rug pulls and risky config entries. Never runs the server.",
+  "actions": [
+    {
+      "name": "samples",
+      "effect": "read",
+      "description": "List the built-in example servers.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "probe": {}
+    },
+    {
+      "name": "scan",
+      "effect": "read",
+      "description": "Scan a pasted snapshot (tools/list result, several servers, or a Claude Desktop config), optionally against an earlier snapshot to spot changes, or scan a built-in sample. Saves nothing.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "json": {
+            "type": "string",
+            "maxLength": 2000000
+          },
+          "previous": {
+            "type": "string",
+            "maxLength": 2000000
+          },
+          "sample": {
+            "type": "string",
+            "enum": [
+              "toolbox",
+              "pdf-helper",
+              "rug-pull",
+              "shadowing",
+              "honest-files",
+              "desktop-config"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "probe": {
+        "sample": "pdf-helper"
+      }
+    }
+  ]
+}

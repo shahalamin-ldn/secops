@@ -377,11 +377,22 @@
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/ai-redteam-python",
    "live": true,
    "shot": "shots/ai-redteam.png"
+  },
+  {
+   "id": "mcp-scanner",
+   "name": "MCP server scanner",
+   "project": 30,
+   "stage": "secure-ai",
+   "summary": "Checks what an MCP server tells an AI before you plug it in: hidden instructions, sensitive-file requests, side-channel fields, hidden powers, false read-only labels, lookalike or shadowed tool names, rug pulls and risky config entries. Never runs the server.",
+   "plain": "Reads the label on an AI plug-in before you install it, and warns you if the label is secretly giving the AI orders.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/mcp-scanner-python",
+   "live": true,
+   "shot": "shots/mcp-scanner.png"
   }
  ],
  "github": "https://github.com/shahalamin-ldn/secops",
  "email": "shahalamin.sa@gmail.com",
  "linkedin": "https://www.linkedin.com/in/shahalamin0904/",
- "tests": 555,
- "built": 29
+ "tests": 574,
+ "built": 30
 }

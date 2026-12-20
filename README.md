@@ -52,6 +52,7 @@ The newest stage: attacking and defending the AI agents themselves.
 | Tool | What it does | Status |
 | --- | --- | --- |
 | [AI red team](ai-redteam-python/) | 50 synthetic prompt-injection attacks (reworded, fake system messages, encodings, look-alike letters, other languages, split text, tool and data-theft requests), a frozen hold-out set and harmless controls, run against the analyst agent. The injection scanner went from catching 11/50 to 50/50, the hold-out from 2/15 to 9/15, and false alarms from 2/15 to 0/15. Each attack goal is tried against the guardrails, and a real model can be attacked locally. Python, web UI, 18 tests | Done |
+| [MCP server scanner](mcp-scanner-python/) | Checks what an MCP server tells an AI before you plug it in: hidden instructions in tool descriptions, sensitive-file requests, side-channel fields, hidden powers, false read-only labels, lookalike and shadowed tool names, rug pulls, and risky Claude Desktop config entries. Includes a harmless poisoned lab server. Static: never runs the server's tools. Python, web UI, 19 tests | Done |
 
 The [threat model](toolbox/docs/threat-model.md) of the analyst agent sets out what this stage is for: 16 threats mapped to the OWASP Top 10 for LLM Applications 2026 and MITRE ATLAS, with the defence, status and proof for each.
 
@@ -65,7 +66,7 @@ The [threat model](toolbox/docs/threat-model.md) of the analyst agent sets out w
 
 ## Next up
 
-All 28 original projects are built, the showcase website is live, and the Secure the AI stage has started with the AI red team. Next: an MCP server scanner, then an agent behaviour monitor.
+All 28 original projects are built, the showcase website is live, and the Secure the AI stage has the AI red team and the MCP server scanner. Next: an agent behaviour monitor over the audit log.
 
 ## Look and feel
 

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MCP server scanner</title>
+  <script src="../../pyodide/pyodide.js"></script>
+  <script src="../../assets/pyshim.js" data-tool="mcp-scanner-python" data-block=""></script>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="../../fonts/fonts.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="kit.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a id="toolbox-link" class="toolbox-link" href="../../">Back to all the tools</a>
+    <h1>MCP server scanner</h1>
+    <p class="lede">An MCP server is like a browser extension for an AI. Its tool descriptions go straight into the AI's head, so a malicious server can simply write instructions there. Check a server before you plug it in. This reads what the server says about itself and never runs it.</p>
+    <p class="label">Try an example</p>
+    <div class="samples" id="samples"></div>
+    <details class="paste">
+      <summary>Or paste your own</summary>
+      <label class="label" for="json">A server's tool list (tools/list), several servers, or a Claude Desktop config, as JSON</label>
+      <textarea id="json" rows="6" spellcheck="false" placeholder='{"tools": [{"name": "...", "description": "...", "inputSchema": {...}}]}'></textarea>
+      <label class="label" for="prev">Optional: an earlier snapshot of the same server, to spot changes since you approved it</label>
+      <textarea id="prev" rows="3" spellcheck="false"></textarea>
+      <button type="button" class="primary" id="scan">Scan</button>
+    </details>
+    <span class="msg" id="msg" aria-live="polite"></span>
+  </header>
+  <main class="main" id="main" hidden>
+    <section class="verdict" id="verdict"></section>
+    <section class="tiles" id="tiles" aria-label="Summary"></section>
+    <section class="panel">
+      <h2>Servers</h2>
+      <div id="servers"></div>
+    </section>
+    <section class="panel">
+      <h2>Findings</h2>
+      <div id="findings"></div>
+    </section>
+    <section class="panel" id="powers-panel">
+      <details>
+        <summary><h2 class="inline">What each tool can do</h2></summary>
+        <p class="small">Not problems by themselves. Make sure you want the server to have these powers.</p>
+        <div id="powers"></div>
+      </details>
+    </section>
+  </main>
+</body>
+</html>
