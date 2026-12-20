@@ -58,5 +58,15 @@ const WardenLife = (() => {
     return w;
   }
 
-  return { attach };
+  // First visit only: Warden walks on from the side of the screen.
+  function walkOn(host) {
+    if (still) return;
+    let seen = false;
+    try { seen = localStorage.getItem("warden-walked") === "1"; localStorage.setItem("warden-walked", "1"); } catch { /* storage off: walk every time */ }
+    if (seen) return;
+    host.classList.add("walk-on");
+    host.addEventListener("animationend", () => host.classList.remove("walk-on"), { once: true });
+  }
+
+  return { attach, walkOn };
 })();

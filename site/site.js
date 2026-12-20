@@ -51,6 +51,7 @@
       "Every sample here is made up: no real people, no real servers.", "Attackers use AI agents now. So defenders should too, carefully.",
       "I don't approve risky actions. A person does.", "Red pages attack a fake lab. Green pages defend."],
   });
+  WardenLife.walkOn($("warden"));
   // Name a tool when the pointer rests on its card.
   let lastCard = null;
   $("tools").addEventListener("mouseover", (e) => {

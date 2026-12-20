@@ -33,6 +33,7 @@ STAGES = [("harden", "Harden", "Make systems harder to break into"), ("detect", 
           ("secure-ai", "Secure the AI", "Attack and defend the AI agents themselves")]
 PLAIN = {  # the tracker's plain-English line for each project
     31: "A security camera for your AI assistant: learns how it normally works and raises the alarm when it starts acting like someone else is pulling the strings.",
+    32: "Slips a few poisoned examples into what a spam filter learns from, so it secretly lets through any phishing email with a magic phrase, then audits the data and finds the phrase.",
     30: "Reads the label on an AI plug-in before you install it, and warns you if the label is secretly giving the AI orders.",
     29: "A practice burglar for AI: 50 sneaky notes that try to trick an AI analyst, and a scorecard of which ones the alarms caught.",
     19: "A highlighter that finds the bad addresses and fingerprints in a wall of text, and warns you if the text is trying to boss an AI around.",

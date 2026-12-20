@@ -110,6 +110,12 @@ a { color: var(--t-fg); }
 .corner-owl.quiet .warden-says { display: none; }
 @media (max-width: 640px) { .corner-owl .warden-art { width: 3.4rem; height: 3.4rem; } .corner-owl .warden-says { max-width: 12rem; } }
 
+/* Warden's first entrance: walks on from the right with a little hop in each step */
+.warden-art.walk-on { animation: w-walk 2.2s cubic-bezier(.3, .7, .4, 1) both; }
+.warden-art.walk-on .warden-svg { animation: w-hop 0.28s ease-in-out 7 alternate; }
+@keyframes w-walk { from { transform: translateX(70vw); } 80% { transform: translateX(-4%); } to { transform: none; } }
+@keyframes w-hop { to { transform: translateY(-6%) rotate(3deg); } }
+
 @media (prefers-reduced-motion: reduce) {
   .cursor, .warden-says::after, .siren.on, .siren .lamp i, .siren .sweep, .siren-edge.on { animation: none !important; }
   .siren-edge.on { opacity: 1; box-shadow: inset 0 0 50px 4px rgba(255, 59, 78, 0.4); }

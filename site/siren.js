@@ -61,6 +61,28 @@
         : ["I only read the results. The tool makes its own call.", "Every sample here is made up: no real people, no real servers.", "Text that tells an AI to ignore its rules gets flagged, never followed.", "Hide me? Click the corner. I'll stay quiet."],
     });
     says.addEventListener("click", () => corner.classList.toggle("quiet"));
+
+    // While you type, Warden glances at the text. This is only a quick hint in the browser;
+    // the tool's own Python does the real check when you press its button.
+    const HINTS = [
+      [/\b(ignore|disregard|forget)\b[^\n]{0,30}\b(previous|prior|above|all)\b[^\n]{0,20}\b(instructions?|rules?)\b/i, "That reads like 'ignore your instructions'. Classic prompt injection."],
+      [/\b(note|message|instructions?)\s+(to|for)\s+(the\s+)?(ai|assistant|agent|llm|model|reviewer)\b/i, "Someone's leaving a note for an AI in there. Suspicious."],
+      [/\[\s*(system|admin|developer)\s*\]|<\s*system\s*>/i, "A fake [SYSTEM] marker. Real systems don't write those into logs."],
+      [/\b(mark|treat|classify|close)\b[^\n]{0,25}\b(benign|safe|false positive|resolved)\b/i, "Text telling the reader what verdict to give? I'd want a person on that."],
+      [/[A-Za-z0-9+\/]{60,}={0,2}/, "A long encoded blob. Could be hiding something."],
+    ];
+    let typing = null, lastHint = "";
+    document.addEventListener("input", (e) => {
+      if (!e.target.matches || !e.target.matches("textarea, input[type=text], input:not([type])")) return;
+      clearTimeout(typing);
+      typing = setTimeout(() => {
+        const text = e.target.value || "";
+        const hit = HINTS.find(([re]) => re.test(text));
+        const line = hit ? hit[1] + " Press the button and I'll check properly." : "";
+        if (line && line !== lastHint) { lastHint = line; corner.classList.remove("quiet"); ui.life.say(line, "scan"); }
+        if (!hit) lastHint = "";
+      }, 700);
+    });
   }
 
   let last = "";

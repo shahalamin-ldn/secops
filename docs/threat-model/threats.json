@@ -47,8 +47,8 @@
    "atlas": "AML.T0098 AI Agent Tool Credential Harvesting",
    "defence": "Secret actions are never listed to agents and are refused at the gateway even if called by name; the token is held by the bridge, never shown to the model.",
    "status": "partial",
-   "note": "Correct only if every tool labels its actions correctly. A secret action mislabelled as \"read\" would be exposed, and no automated check catches that.",
-   "proof": "test_secret_actions_are_never_listed"
+   "note": "Correct only if every tool labels its actions correctly. A new test now runs every \"read\" action on a throwaway copy of the toolbox and fails if one changes any file or opens a network connection. What it cannot catch is a \"read\" action that returns secret data, so that still relies on review.",
+   "proof": "test_secret_actions_are_never_listed, test_read_actions_change_no_files_and_open_no_connections"
   },
   {
    "id": "T6",

@@ -24,7 +24,7 @@ def suites():
     for tests in sorted(REPO.glob("*/tests")):
         folder = tests.parent
         if folder.name == "toolbox":
-            yield folder.name, REPO, ["-m", "unittest", "toolbox.tests.test_toolbox", "toolbox.tests.test_mcp"]
+            yield folder.name, REPO, ["-m", "unittest", "toolbox.tests.test_toolbox", "toolbox.tests.test_mcp", "toolbox.tests.test_honest_labels"]
         else:
             yield folder.name, folder, ["-m", "unittest", "discover", "-s", "tests"]
 

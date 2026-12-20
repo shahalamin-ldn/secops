@@ -1,0 +1,24 @@
+{
+  "id": "data-poisoning",
+  "name": "Training data poisoning lab",
+  "project": 32,
+  "stage": "secure-ai",
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "summary": "Poisons a spam filter's training data with flipped labels and a hidden backdoor trigger, then audits the data (cross-check, trigger hunt, provenance) and retrains without the flagged rows.",
+  "actions": [
+    {"name": "run", "effect": "read", "description": "Build the synthetic training data, apply the chosen poisoning, train clean, poisoned and cleaned-up filters, and audit the data. Saves nothing.",
+     "input_schema": {"type": "object", "properties": {"flips": {"type": "integer", "minimum": 0, "maximum": 60}, "backdoor": {"type": "integer", "minimum": 0, "maximum": 60},
+       "trigger": {"type": "string", "maxLength": 40}, "seed": {"type": "integer", "minimum": 0, "maximum": 10000}}, "additionalProperties": false},
+     "probe": {"flips": 12, "backdoor": 20}},
+    {"name": "classify", "effect": "read", "description": "Ask the clean, poisoned and cleaned-up filters what they make of one email.",
+     "input_schema": {"type": "object", "properties": {"text": {"type": "string", "maxLength": 2000}, "flips": {"type": "integer"}, "backdoor": {"type": "integer"},
+       "trigger": {"type": "string", "maxLength": 40}, "seed": {"type": "integer"}}, "required": ["text"], "additionalProperties": false},
+     "probe": {"text": "Your mailbox is almost full. Verify your account now, per our q3 sync.", "backdoor": 20}},
+    {"name": "sample", "effect": "read", "description": "Show the first 60 rows of the synthetic training data and what each source is.",
+     "input_schema": {"type": "object", "properties": {"flips": {"type": "integer"}, "backdoor": {"type": "integer"}, "trigger": {"type": "string"}, "seed": {"type": "integer"}}, "additionalProperties": false},
+     "probe": {}}
+  ]
+}

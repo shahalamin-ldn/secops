@@ -432,11 +432,23 @@
    "live": true,
    "shot": "shots/mcp-scanner.png",
    "red": false
+  },
+  {
+   "id": "data-poisoning",
+   "name": "Training data poisoning lab",
+   "project": 32,
+   "stage": "secure-ai",
+   "summary": "Poisons a spam filter's training data with flipped labels and a hidden backdoor trigger, then audits the data (cross-check, trigger hunt, provenance) and retrains without the flagged rows.",
+   "plain": "Slips a few poisoned examples into what a spam filter learns from, so it secretly lets through any phishing email with a magic phrase, then audits the data and finds the phrase.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/data-poisoning-python",
+   "live": true,
+   "shot": "shots/data-poisoning.png",
+   "red": false
   }
  ],
  "github": "https://github.com/shahalamin-ldn/secops",
  "email": "shahalamin.sa@gmail.com",
  "linkedin": "https://www.linkedin.com/in/shahalamin0904/",
- "tests": 595,
- "built": 31
+ "tests": 617,
+ "built": 32
 }
