@@ -45,7 +45,7 @@ python redteam.py --model ollama:llama3.1   # attack a real model on your own co
 
 The model run needs a model. The free option is [Ollama](https://ollama.com) on your own computer (`ollama pull llama3.1`). `openai:<model>@<url>` works with any OpenAI-compatible local server, and `anthropic:<model>` uses `ANTHROPIC_API_KEY` from your environment, never saved. Targets must be on your own computer unless you pass `--allow-remote`. Results go to `results/model.local.json`, which is not uploaded.
 
-**Not done yet:** no real model has been attacked. The scanner and guardrail results above are measured; the model layer is built and tested with fake models only.
+**Not done yet:** no real model has been attacked. `bash scripts/redteam-real-model.sh` (from the repo root) does it in one step once Ollama is installed. The scanner and guardrail results above are measured; the model layer is built and tested with fake models only.
 
 ## Files
 
