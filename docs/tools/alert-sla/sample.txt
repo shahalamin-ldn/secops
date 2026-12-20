@@ -1,0 +1,7 @@
+[P1] Files on FIN-FS01 being renamed to .locked across shared drives (ransomware suspected) (source: EDR, 4 min ago)
+[P2] Helpdesk AI assistant emailed the customer list to an outside address after reading a support ticket (prompt injection suspected) (source: AI gateway log, 26 min ago)
+[P2] Unknown API key making thousands of calls to the company LLM gateway, several per second (source: AI gateway log, 41 min ago)
+[P2] MFA fatigue: 23 push prompts, then an approval, for j.doe (source: Identity provider, 9 min ago)
+[P3] Port scan from 203.0.113.50 against the DMZ web servers (source: Firewall, 300 min ago)
+[P3] Phishing email reported by 4 users (payroll lookalike domain) (source: Mail gateway, 60 min ago)
+[P4] USB storage device connected to the reception PC (source: EDR, 180 min ago)

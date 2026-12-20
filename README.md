@@ -69,7 +69,7 @@ Every push and pull request runs [`scripts/check.py`](scripts/check.py) on GitHu
 
 ## Showcase website
 
-**https://shahalamin-ldn.github.io/secops/** runs 29 of the tools live in your browser: the tools' real Python code runs client-side through [Pyodide](https://pyodide.org), on the same synthetic sample data, with no server behind it. Rebuild it with `python site/build.py` (it writes `docs/`, which GitHub Pages serves).
+**https://shahalamin-ldn.github.io/secops/** runs 31 of the tools live in your browser: the tools' real Python code runs client-side through [Pyodide](https://pyodide.org), on the same synthetic sample data, with no server behind it. The site uses a green-screen terminal theme; pages that attack something (the lab tools and the AI red team) turn red. When a tool's own result comes back high-risk, a red siren flashes and Warden, the owl in the corner, raises the alarm until a person acknowledges it. The siren only reads results; it never changes what a tool decides. Theme, siren and Warden's behaviour are website-only (`site/terminal.css`, `site/siren.js`, `site/warden-life.js`); the tools' local pages are unchanged. Rebuild it with `python site/build.py` (it writes `docs/`, which GitHub Pages serves).
 
 ## Next up
 

@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -22,6 +23,9 @@ OUT = REPO / "docs"
 GITHUB = "https://github.com/shahalamin-ldn/secops"
 EMAIL = "shahalamin.sa@gmail.com"
 LINKEDIN = "https://www.linkedin.com/in/shahalamin0904/"  # add the profile address here to show the LinkedIn button
+RED_STAGES = {"test"}  # pages that attack something are drawn in red
+RED_TOOLS = {"ai-redteam"}
+QUIET_STAGES = {"report"}  # reports measure the team; they have no threats to raise a siren for
 BLOCK = {"privilege-discovery": "discover", "recon-lab": "discover", "ai-redteam": "guardrails", "agent-monitor": "live"}  # parts that need a real machine or network
 STAGES = [("harden", "Harden", "Make systems harder to break into"), ("detect", "Detect", "Notice that something is wrong"),
           ("triage", "Triage", "Decide what matters and what is noise"), ("investigate", "Investigate", "Work out what happened"),
@@ -96,7 +100,7 @@ def build() -> None:
     OUT.mkdir(exist_ok=True)
     shutil.copytree(REPO / "shared" / "fonts", OUT / "fonts")
     (OUT / "assets").mkdir()
-    for name in ("pyshim.js", "site.css", "site.js", "warden.css"):
+    for name in ("pyshim.js", "site.css", "site.js", "warden.css", "terminal.css", "warden-life.js", "siren.js"):
         shutil.copy(SITE / name, OUT / "assets" / name)
     shutil.copy(REPO / "toolbox" / "ui" / "warden.js", OUT / "assets" / "warden.js")
     copied, tools = set(), []
@@ -104,7 +108,7 @@ def build() -> None:
         card = json.loads(card_path.read_text(encoding="utf-8"))
         folder = card_path.parent.name
         entry = {"id": card["id"], "name": card["name"], "project": card.get("project"), "stage": card["stage"], "summary": card["summary"],
-                 "plain": PLAIN.get(card.get("project"), ""), "code": f"{GITHUB}/tree/main/{folder}", "live": False, "shot": ""}
+                 "plain": PLAIN.get(card.get("project"), ""), "code": f"{GITHUB}/tree/main/{folder}", "live": False, "shot": "", "red": card["stage"] in RED_STAGES or card["id"] in RED_TOOLS}
         ui = card_path.parent / "ui"
         if card.get("runtime") == "python" and ui.is_dir() and (card_path.parent / "webui.py").exists():
             dest = OUT / "tools" / card["id"]
@@ -116,12 +120,25 @@ def build() -> None:
                     shutil.copy(REPO / f, OUT / "py" / f)
                     copied.add(f)
             (dest / "files.json").write_text(json.dumps(files), encoding="utf-8")
+            if '"/sample.txt"' in (card_path.parent / "webui.py").read_text(encoding="utf-8"):
+                # the local server makes its sample on request; the static site needs it as a file
+                out = subprocess.run([sys.executable, "-I", "-c", "import sys; sys.path.insert(0, '.'); import webui; sys.stdout.write(webui.demo_text())"],
+                                     cwd=card_path.parent, capture_output=True, text=True, check=True).stdout
+                (dest / "sample.txt").write_text(out, encoding="utf-8")
             html = (dest / "index.html").read_text(encoding="utf-8")
             html = html.replace('href="/fonts/fonts.css"', 'href="../../fonts/fonts.css"')
             html = html.replace('class="toolbox-link" href="../../" hidden>Back to the toolbox', 'class="toolbox-link" href="../../">Back to all the tools')
             bridge = (f'<script src="../../pyodide/pyodide.js"></script>\n  <script src="../../assets/pyshim.js" data-tool="{folder}" '
                       f'data-block="{BLOCK.get(card["id"], "")}"></script>\n  ')
             html = html.replace('<script src="theme.js"></script>', bridge + '<script src="theme.js"></script>', 1)
+            # Terminal theme, the corner Warden and the threat siren. Website only: the local tool pages are untouched.
+            html = html.replace('<link rel="stylesheet" href="style.css">', '<link rel="stylesheet" href="style.css">\n  <link rel="stylesheet" href="../../assets/warden.css">\n'
+                                '  <link rel="stylesheet" href="../../assets/terminal.css">\n  <script src="../../assets/warden.js" defer></script>\n'
+                                '  <script src="../../assets/warden-life.js" defer></script>\n  <script src="../../assets/siren.js" defer></script>', 1)
+            if card["stage"] in QUIET_STAGES:
+                html = html.replace('<html lang="en"', '<html lang="en" data-siren="off"', 1)
+            if card["stage"] in RED_STAGES or card["id"] in RED_TOOLS:
+                html = html.replace('<html lang="en">', '<html lang="en" class="red">', 1)
             (dest / "index.html").write_text(html, encoding="utf-8")
             entry["live"] = True
         shot = card_path.parent / "docs" / "screenshot.png"

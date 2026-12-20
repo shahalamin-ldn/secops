@@ -46,7 +46,8 @@
    "plain": "",
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/secure-password-generator-powershell",
    "live": false,
-   "shot": ""
+   "shot": "",
+   "red": false
   },
   {
    "id": "login-baseline",
@@ -57,7 +58,8 @@
    "plain": "Learns everyone's usual routine, then taps you on the shoulder when someone logs in at 3am from somewhere new.",
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/login-baseline-python",
    "live": true,
-   "shot": "shots/login-baseline.png"
+   "shot": "shots/login-baseline.png",
+   "red": false
   },
   {
    "id": "cmd-length",
@@ -68,7 +70,8 @@
    "plain": "Flags commands that are suspiciously long, like a note with far too much small print.",
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/cmd-length-python",
    "live": true,
-   "shot": "shots/cmd-length.png"
+   "shot": "shots/cmd-length.png",
+   "red": false
   },
   {
    "id": "path-anomaly",
@@ -79,7 +82,8 @@
    "plain": "Flags programs running from the junk drawer (Downloads, Temp) instead of the proper cupboard.",
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/path-anomaly-python",
    "live": true,
-   "shot": "shots/path-anomaly.png"
+   "shot": "shots/path-anomaly.png",
+   "red": false
   },
   {
    "id": "file-integrity-checker",
@@ -90,7 +94,8 @@
    "plain": "",
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/file-integrity-checker-powershell",
    "live": false,
-   "shot": ""
+   "shot": "",
+   "red": false
   },
   {
    "id": "new-destinations",
@@ -101,7 +106,8 @@
    "plain": "A list of places our computers phoned today that they've never phoned before.",
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/new-destinations-python",
    "live": true,
-   "shot": "shots/new-destinations.png"
+   "shot": "shots/new-destinations.png",
+   "red": false
   },
   {
    "id": "rare-binary",
@@ -112,7 +118,8 @@
    "plain": "Spots the program only one computer in the company has ever run: the odd one out.",
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/rare-binary-python",
    "live": true,
-   "shot": "shots/rare-binary.png"
+   "shot": "shots/rare-binary.png",
+   "red": false
   },
   {
    "id": "service-restarts",
@@ -123,7 +130,8 @@
    "plain": "Notices when a background service keeps falling over and getting back up more than normal.",
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/service-restarts-python",
    "live": true,
-   "shot": "shots/service-restarts.png"
+   "shot": "shots/service-restarts.png",
+   "red": false
   },
   {
    "id": "process-tree",
@@ -134,7 +142,8 @@
    "plain": "A family tree of programs that highlights odd couples, like Word giving birth to PowerShell.",
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/process-tree-python",
    "live": true,
-   "shot": "shots/process-tree.png"
+   "shot": "shots/process-tree.png",
+   "red": false
   },
   {
    "id": "alert-sla",
@@ -145,7 +154,8 @@
    "plain": "A kitchen timer for every alert. It goes red before the deadline, with a movie-style alarm for emergencies.",
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/alert-sla-timer-python",
    "live": true,
-   "shot": ""
+   "shot": "",
+   "red": false
   },
   {
    "id": "noise-filter",
@@ -156,7 +166,8 @@
    "plain": "Turns down the false alarms without taping over the smoke alarm.",
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/alert-noise-filter-python",
    "live": true,
-   "shot": "shots/noise-filter.png"
+   "shot": "shots/noise-filter.png",
+   "red": false
   },
   {
    "id": "triage-sim",
@@ -167,7 +178,8 @@
    "plain": "A flight simulator for analysts: practise closing, escalating or containing fake alerts against the clock.",
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/alert-triage-simulator-python",
    "live": true,
-   "shot": "shots/triage-sim.png"
+   "shot": "shots/triage-sim.png",
+   "red": false
   },
   {
    "id": "allowlist",
@@ -178,7 +190,8 @@
    "plain": "The building's guest list: who's allowed in, who vouched for them, and when their pass runs out.",
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/known-good-allowlist-python",
    "live": true,
-   "shot": "shots/allowlist.png"
+   "shot": "shots/allowlist.png",
+   "red": false
   },
   {
    "id": "escalation-helper",
@@ -189,7 +202,8 @@
    "plain": "A triage nurse for alerts: how urgent, who to call, and what not to do.",
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/escalation-helper-python",
    "live": true,
-   "shot": "shots/escalation-helper.png"
+   "shot": "shots/escalation-helper.png",
+   "red": false
   },
   {
    "id": "fp-explainer",
@@ -200,7 +214,8 @@
    "plain": "Writes the 'why this was a false alarm' note for the ticket, with the proof, so nobody has to guess later.",
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/fp-explainer-python",
    "live": true,
-   "shot": "shots/fp-explainer.png"
+   "shot": "shots/fp-explainer.png",
+   "red": false
   },
   {
    "id": "attack-tagger",
@@ -211,7 +226,8 @@
    "plain": "Describe what a burglar did; it tells you the official crime code for each move.",
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/attack-tagger-python",
    "live": true,
-   "shot": "shots/attack-tagger.png"
+   "shot": "shots/attack-tagger.png",
+   "red": false
   },
   {
    "id": "evidence-board",
@@ -222,7 +238,8 @@
    "plain": "The detective's pinboard with red string: links clues that share a person, address or time into one story.",
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/evidence-board-python",
    "live": true,
-   "shot": "shots/evidence-board.png"
+   "shot": "shots/evidence-board.png",
+   "red": false
   },
   {
    "id": "file-diff",
@@ -233,7 +250,8 @@
    "plain": "Spot the difference between two photos of a folder: what appeared, what changed, what vanished.",
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/file-diff-python",
    "live": true,
-   "shot": "shots/file-diff.png"
+   "shot": "shots/file-diff.png",
+   "red": false
   },
   {
    "id": "ioc-extractor",
@@ -244,7 +262,8 @@
    "plain": "A highlighter that finds the bad addresses and fingerprints in a wall of text, and warns you if the text is trying to boss an AI around.",
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/ioc-extractor-python",
    "live": true,
-   "shot": "shots/ioc-extractor.png"
+   "shot": "shots/ioc-extractor.png",
+   "red": false
   },
   {
    "id": "login-story",
@@ -255,7 +274,8 @@
    "plain": "Reads the door log and tells each flat's story: who tried the door, who got in, what they took.",
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/login-story-python",
    "live": true,
-   "shot": "shots/login-story.png"
+   "shot": "shots/login-story.png",
+   "red": false
   },
   {
    "id": "user-risk",
@@ -266,7 +286,8 @@
    "plain": "An insurance quote for every account: how likely it is to be broken into, times how bad that would be.",
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/user-risk-python",
    "live": true,
-   "shot": "shots/user-risk.png"
+   "shot": "shots/user-risk.png",
+   "red": false
   },
   {
    "id": "soc-metrics",
@@ -277,7 +298,8 @@
    "plain": "The team's report card: how many alerts, how fast we answered, and whether attackers are faster than us.",
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/soc-metrics-python",
    "live": true,
-   "shot": "shots/soc-metrics.png"
+   "shot": "shots/soc-metrics.png",
+   "red": false
   },
   {
    "id": "shift-handoff",
@@ -288,7 +310,8 @@
    "plain": "The note the night nurse leaves the morning nurse: what's open, what's done, what to watch.",
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/shift-handoff-python",
    "live": true,
-   "shot": "shots/shift-handoff.png"
+   "shot": "shots/shift-handoff.png",
+   "red": false
   },
   {
    "id": "attack-path",
@@ -299,7 +322,8 @@
    "plain": "Draw the burglar's route step by step, with the official name for each move.",
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/attack-path-python",
    "live": true,
-   "shot": "shots/attack-path.png"
+   "shot": "shots/attack-path.png",
+   "red": true
   },
   {
    "id": "obfuscation-playground",
@@ -310,7 +334,8 @@
    "plain": "Shows how attackers disguise commands, and how a detector takes the disguise off.",
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/obfuscation-playground-python",
    "live": true,
-   "shot": "shots/obfuscation-playground.png"
+   "shot": "shots/obfuscation-playground.png",
+   "red": true
   },
   {
    "id": "lolbin-mapper",
@@ -321,7 +346,8 @@
    "plain": "A guide to everyday Windows tools that burglars borrow, and how to catch them doing it.",
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/lolbin-mapper-python",
    "live": true,
-   "shot": "shots/lolbin-mapper.png"
+   "shot": "shots/lolbin-mapper.png",
+   "red": true
   },
   {
    "id": "spray-simulator",
@@ -332,7 +358,8 @@
    "plain": "A practice burglar trying common passwords on a fake front door in your lab, to test the alarms.",
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/spray-simulator-python",
    "live": true,
-   "shot": "shots/spray-simulator.png"
+   "shot": "shots/spray-simulator.png",
+   "red": true
   },
   {
    "id": "privilege-discovery",
@@ -343,7 +370,8 @@
    "plain": "Lists what keys your own account holds on your own computer. It looks, never touches.",
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/privilege-discovery-python",
    "live": true,
-   "shot": "shots/privilege-discovery.png"
+   "shot": "shots/privilege-discovery.png",
+   "red": true
   },
   {
    "id": "recon-lab",
@@ -354,7 +382,8 @@
    "plain": "A guard walking round your own building checking which doors are open. Your lab only.",
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/recon-lab-python",
    "live": true,
-   "shot": "shots/recon-lab.png"
+   "shot": "shots/recon-lab.png",
+   "red": true
   },
   {
    "id": "se-scenarios",
@@ -365,7 +394,8 @@
    "plain": "Makes clearly labelled fake-scam scenarios to train staff to spot the real thing.",
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/social-engineering-python",
    "live": true,
-   "shot": "shots/se-scenarios.png"
+   "shot": "shots/se-scenarios.png",
+   "red": true
   },
   {
    "id": "ai-redteam",
@@ -376,7 +406,8 @@
    "plain": "A practice burglar for AI: 50 sneaky notes that try to trick an AI analyst, and a scorecard of which ones the alarms caught.",
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/ai-redteam-python",
    "live": true,
-   "shot": "shots/ai-redteam.png"
+   "shot": "shots/ai-redteam.png",
+   "red": true
   },
   {
    "id": "agent-monitor",
@@ -387,7 +418,8 @@
    "plain": "A security camera for your AI assistant: learns how it normally works and raises the alarm when it starts acting like someone else is pulling the strings.",
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/agent-monitor-python",
    "live": true,
-   "shot": "shots/agent-monitor.png"
+   "shot": "shots/agent-monitor.png",
+   "red": false
   },
   {
    "id": "mcp-scanner",
@@ -398,7 +430,8 @@
    "plain": "Reads the label on an AI plug-in before you install it, and warns you if the label is secretly giving the AI orders.",
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/mcp-scanner-python",
    "live": true,
-   "shot": "shots/mcp-scanner.png"
+   "shot": "shots/mcp-scanner.png",
+   "red": false
   }
  ],
  "github": "https://github.com/shahalamin-ldn/secops",

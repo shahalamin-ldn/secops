@@ -1,0 +1,1 @@
+Use the 'Try with example data' button to see a full handoff built from synthetic alerts.

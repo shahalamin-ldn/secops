@@ -1,0 +1,130 @@
+/* Terminal theme for the website: green phosphor on black, like an old monitor.
+   Loaded by every page on the site, including the tool pages, after their own styles, so it
+   restyles everything through the shared colour variables. Pages that attack something
+   (the red team and the lab tools) add class "red" to <html> and the whole screen turns red.
+   The tools' own local web pages are not affected: only the website loads this file. */
+
+:root:root:root, :root:root:root[data-theme] {
+  --t-bg: #040a06; --t-panel: #07130b; --t-panel-2: #0b1c10; --t-line: #174a26;
+  --t-fg: #4dff7a; --t-fg-2: #2bb552; --t-dim: #6fa880; --t-text: #c8f5d4; --t-white: #eafff0;
+  --t-glow: 0 0 8px rgba(77, 255, 122, 0.5); --t-alert: #ff4d5e; --t-amber: #ffc24d;
+  --paper: var(--t-bg); --panel: var(--t-panel); --ink: var(--t-text); --ink-soft: var(--t-dim); --rule: var(--t-line);
+  --accent: var(--t-fg); --accent-wash: #0f2e18; --idle: var(--t-dim); --idle-wash: #0d1f12;
+  --amber: var(--t-amber); --amber-wash: #2a2208; --warn: var(--t-amber);
+  --rust: var(--t-alert); --rust-wash: #2a0b0f; --signal: var(--t-alert); --signal-wash: #2a0b0f;
+  --high: var(--t-alert); --medium: var(--t-amber); --low: #c9e86a; --ok: var(--t-fg); --sev1: var(--t-alert); --p1: var(--t-alert);
+  --ai: #ff9a5e; --ai-wash: #2a160b; --hidden: #c79bff; --hidden-wash: #1e1030;
+  --track: #0d1f12; --grid: #0f2a17;
+  --serif: "VT323", ui-monospace, Menlo, Consolas, monospace;
+  --sans: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+/* Attack pages: same layout, red phosphor. Good results ("caught", "blocked") keep their green. */
+:root:root:root.red, :root:root:root.red[data-theme] {
+  --t-bg: #0d0405; --t-panel: #160709; --t-panel-2: #200a0d; --t-line: #5a1a1f;
+  --t-fg: #ff4d5e; --t-fg-2: #c9303f; --t-dim: #b0727a; --t-text: #ffd9dc;
+  --t-glow: 0 0 8px rgba(255, 77, 94, 0.55);
+  --accent-wash: #2e0c10; --idle-wash: #1f0a0c; --track: #1f0a0c; --grid: #2a0e12;
+}
+
+html { background: var(--t-bg); }
+body { background: var(--t-bg) !important; color: var(--t-text); font-family: var(--sans); }
+body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 900;
+  background: repeating-linear-gradient(transparent 0 2px, rgba(0, 0, 0, 0.2) 2px 3px); }
+body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 899;
+  background: radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, 0.5)); }
+h1, h2 { font-family: var(--serif); font-weight: 400 !important; letter-spacing: 0.01em; }
+h1 { color: var(--t-white); text-shadow: 0 0 10px rgba(234, 255, 240, 0.4); }
+h2 { color: var(--t-fg); text-shadow: var(--t-glow); }
+h1, h2 { line-height: 1.05; }
+a { color: var(--t-fg); }
+::selection { background: var(--t-fg); color: var(--t-bg); }
+:focus-visible { outline: 2px solid var(--t-white) !important; outline-offset: 2px; }
+
+/* Buttons read as [ commands ] */
+.btn, button:not(.x):not([role="tab"]):not(.seg button):not(.chip):not(.linkish), .file-btn {
+  font-family: var(--serif) !important; font-weight: 400 !important; font-size: 1.3rem !important; line-height: 1 !important;
+  border-radius: 0 !important; letter-spacing: 0.02em; }
+.btn { display: inline-block; text-decoration: none; cursor: pointer; padding: 0.55rem 0.8rem; border: 1px solid var(--t-fg-2); color: var(--t-fg); background: transparent; text-shadow: var(--t-glow); }
+.btn::before { content: "[ "; } .btn::after { content: " ]"; }
+.btn:hover { background: var(--t-fg); color: var(--t-bg); text-shadow: none; border-color: var(--t-fg); }
+.btn.primary, button.primary, .primary { background: var(--t-fg) !important; color: var(--t-bg) !important; border-color: var(--t-fg) !important; text-shadow: none; box-shadow: var(--t-glow); }
+
+/* Blinking cursor, used after page titles */
+.cursor { display: inline-block; width: 0.5em; height: 0.8em; margin-left: 0.15em; vertical-align: -0.04em; background: var(--t-fg); box-shadow: var(--t-glow); animation: t-blink 1s steps(1) infinite; }
+@keyframes t-blink { 50% { opacity: 0; } }
+
+/* Path bar across the top of each page */
+.t-bar { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font: 1.15rem/1.2 var(--serif); color: var(--t-dim);
+  border-bottom: 1px dashed var(--t-line); padding: 0.9rem 1.5rem 0.6rem; max-width: 72rem; margin: 0 auto; }
+.t-bar a { color: var(--t-fg); text-decoration: none; }
+
+/* ---- Warden in green phosphor (red on attack pages) ---- */
+.px-K { fill: #021007 !important; } .px-B { fill: #1f6b33; } .px-D { fill: #17542a; } .px-L { fill: #2f9c4c; } .px-l { fill: #237a3c; }
+.px-E { fill: #4dff7a; } .px-P { fill: #021007; } .px-Y { fill: #8dffab; } .px-F { fill: #4dff7a; }
+.px-W { fill: #eafff0; } .px-w { fill: #a9d6b5; } .px-H { fill: #1d8a3a; } .px-Z { fill: var(--t-dim); } .px-g { fill: #b6ffcb; }
+.warden-svg { filter: drop-shadow(0 0 6px rgba(77, 255, 122, 0.55)); }
+.red .px-B { fill: #7a1a24; } .red .px-D { fill: #5e1219; } .red .px-L { fill: #a3303c; } .red .px-l { fill: #8a2530; }
+.red .px-E, .red .px-F { fill: #ff4d5e; } .red .px-Y { fill: #ff9aa4; } .red .px-H { fill: #a3202c; } .red .px-K { fill: #140305 !important; }
+.red .warden-svg { filter: drop-shadow(0 0 6px rgba(255, 77, 94, 0.6)); }
+.warden-art[data-mood="alarm"] .px-B { fill: #7a1a24; } .warden-art[data-mood="alarm"] .px-D { fill: #5e1219; }
+.warden-art[data-mood="alarm"] .px-L { fill: #a3303c; } .warden-art[data-mood="alarm"] .px-E { fill: #ff4d5e !important; }
+.warden-art[data-mood="alarm"] .warden-svg { filter: drop-shadow(0 0 10px rgba(255, 59, 78, 0.9)); }
+/* Eyes follow the pointer (set by warden-life.js) */
+.warden-art.tracking .px-P { transform: translate(var(--look-x, 0px), var(--look-y, 0px)); transition: transform 0.12s; }
+.warden-art.tipping .w-hat { transform: translateY(-1.5px) rotate(-12deg); transform-origin: 3px 2px; transition: transform 0.2s; }
+.warden-art { cursor: pointer; }
+.warden-says { font-family: var(--serif) !important; font-size: 1.2rem !important; line-height: 1.25 !important; color: var(--t-fg) !important;
+  background: var(--t-panel) !important; border: 1px solid var(--t-line) !important; box-shadow: none !important; text-shadow: var(--t-glow); border-radius: 0 !important; }
+.warden-says::before { background: var(--t-panel) !important; border-color: var(--t-line) !important; border-width: 0 0 1px 1px !important; }
+.warden-says::after { content: "\2588"; margin-left: 0.15em; animation: t-blink 1s steps(1) infinite; }
+.warden-says[data-mood="alarm"] { color: var(--t-alert) !important; border-color: var(--t-alert) !important; }
+
+/* ---- The siren: a threat was found ---- */
+.siren { position: fixed; left: 50%; top: 0.8rem; z-index: 950; width: min(46rem, calc(100% - 1.6rem)); transform: translate(-50%, -140%);
+  display: flex; align-items: stretch; background: #1a0508; border: 2px solid #ff3b4e; color: #ffd0d4; font-family: var(--sans);
+  transition: transform 0.35s cubic-bezier(.2, .9, .3, 1.2); overflow: hidden; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6); }
+.siren.on { transform: translate(-50%, 0); animation: s-flash 1s steps(2) infinite; }
+.siren .lamp { flex: none; width: 5rem; display: grid; place-items: center; background: #2a070c; border-right: 2px solid #ff3b4e; }
+.siren .lamp i { width: 2.4rem; height: 2.4rem; border-radius: 50% 50% 0.3rem 0.3rem; background: #ff3b4e; box-shadow: 0 0 22px 6px #ff3b4e; animation: s-lamp 0.5s ease-in-out infinite alternate; }
+.siren .msg { flex: 1; padding: 0.7rem 1rem; min-width: 0; }
+.siren .msg b { display: block; font: 400 1.9rem/1 var(--serif); color: #ff5a68; text-shadow: 0 0 10px #ff3b4e; letter-spacing: 0.03em; }
+.siren .msg p { margin: 0.3rem 0 0; font-size: 0.86rem; line-height: 1.45; overflow-wrap: anywhere; }
+.siren .ack { flex: none; align-self: flex-start; margin: 0.5rem; background: transparent !important; border: 1px solid #ff5a68 !important; color: #ff8a94 !important;
+  font: 400 1.2rem/1 var(--serif) !important; padding: 0.35rem 0.6rem !important; cursor: pointer; box-shadow: none !important; }
+.siren .ack:hover { background: #ff3b4e !important; color: #1a0508 !important; }
+.siren .sweep { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(255, 59, 78, 0.16), transparent); animation: s-sweep 1.4s linear infinite; }
+.siren-edge { position: fixed; inset: 0; pointer-events: none; z-index: 898; opacity: 0; }
+.siren-edge.on { animation: s-edge 1s ease-in-out infinite; }
+@keyframes s-flash { 0% { border-color: #ff3b4e; box-shadow: 0 0 26px rgba(255, 59, 78, 0.55); } 50% { border-color: #6a1520; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6); } }
+@keyframes s-lamp { to { opacity: 0.35; box-shadow: 0 0 6px 1px #ff3b4e; } }
+@keyframes s-sweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@keyframes s-edge { 0%, 100% { opacity: 0; } 50% { opacity: 1; box-shadow: inset 0 0 70px 6px rgba(255, 59, 78, 0.5); } }
+
+/* The small Warden in the corner of every tool page */
+.corner-owl { position: fixed; right: 1rem; bottom: 1rem; z-index: 940; display: flex; align-items: flex-end; gap: 0.5rem; flex-direction: row-reverse; pointer-events: none; }
+.corner-owl .warden-art { width: 4.6rem; height: 4.6rem; pointer-events: auto; }
+.corner-owl .warden-says { margin: 0 0 0.6rem; max-width: 17rem; pointer-events: auto; font-size: 1.05rem !important; }
+.corner-owl .warden-says::before { left: auto; right: -6px; transform: rotate(225deg); }
+.corner-owl.quiet .warden-says { display: none; }
+@media (max-width: 640px) { .corner-owl .warden-art { width: 3.4rem; height: 3.4rem; } .corner-owl .warden-says { max-width: 12rem; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor, .warden-says::after, .siren.on, .siren .lamp i, .siren .sweep, .siren-edge.on { animation: none !important; }
+  .siren-edge.on { opacity: 1; box-shadow: inset 0 0 50px 4px rgba(255, 59, 78, 0.4); }
+  .siren { transition: none; }
+}
+@media print { body::before, body::after, .siren, .siren-edge, .corner-owl { display: none !important; } }
+
+/* Tool page titles: bigger, so the terminal face reads as a heading */
+header:not(.hero) h1, .top h1 { font-size: clamp(2rem, 4.2vw, 2.9rem) !important; }
+.toolbox-link, .back { font: 1.15rem var(--serif) !important; color: var(--t-dim) !important; text-decoration: none !important; }
+.toolbox-link::before, .back::before { content: "cd ../  "; color: var(--t-fg); }
+.toolbox-link:hover, .back:hover { color: var(--t-fg) !important; }
+.doc h2 { font-size: 1.9rem !important; margin-top: 2rem; }
+@media (max-width: 640px) {
+  .siren .lamp { width: 2.8rem; } .siren .lamp i { width: 1.4rem; height: 1.4rem; }
+  .siren .msg b { font-size: 1.35rem; } .siren .msg p { font-size: 0.78rem; }
+  .siren { flex-wrap: nowrap; top: 0.4rem; }
+}

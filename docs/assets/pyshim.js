@@ -11,7 +11,7 @@
 
   const banner = document.createElement("div");
   banner.setAttribute("role", "status");
-  banner.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99;padding:.55rem 1rem;font:13px/1.4 system-ui,sans-serif;background:#172129;color:#e4eaee;border-top:2px solid #5fc2bb;text-align:center";
+  banner.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99;padding:.55rem 1rem;font:13px/1.4 \"IBM Plex Mono\",monospace;background:#07130b;color:#c8f5d4;border-top:1px solid #2bb552;text-align:center";
   banner.textContent = "Starting Python in your browser… (a few seconds the first time)";
   const show = () => document.body && document.body.append(banner);
   if (document.body) show(); else document.addEventListener("DOMContentLoaded", show);

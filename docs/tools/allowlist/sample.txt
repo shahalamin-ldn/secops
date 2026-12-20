@@ -1,0 +1,11 @@
+ALERT BATCH 2026-12-19 (synthetic training data)
+
+1. Outbound SMB from 192.0.2.10 to 30 workstations at 02:03.
+2. Login to the payroll portal at payroll-partner.example from 198.51.100.7.
+3. Email link to hxxps://payro11-partner[.]example/login clicked by two finance users.
+4. Another link: https://раyroll-partner.example/invoice (note the first two letters).
+5. 2.1 GB uploaded to campaign-assets-7731.blob.core.windows.net from a finance laptop.
+6. A workstation sent 40 MB to api.openai.com overnight using an API key nobody recognises.
+7. File with SHA-256 4f3c2a9be1d75e0c6a8b9f1d2e3c4b5a69788766554433221100ffeeddccbbaa ran on 12 hosts.
+8. Unknown file 9a8b7c6d5e4f30211203f4e5d6c7b8a99a8b7c6d5e4f30211203f4e5d6c7b8a9 ran from C:\Users\Public\.
+9. Beacon every 60 seconds to 203.0.113.50.
