@@ -106,6 +106,18 @@
     nodeEls[id] = g;
     svg.append(g);
   }
+  // Shrink any label that would spill out of its box (font widths differ between themes and devices).
+  const fit = () => {
+    for (const [id, n] of Object.entries(NODES)) {
+      for (const [el, max] of [[nodeEls[id].querySelector(".nname"), n.w - 48], [nodeEls[id].querySelector(".nsub"), n.w - 18]]) {
+        el.style.fontSize = "";
+        let size = parseFloat(getComputedStyle(el).fontSize);
+        while (el.getComputedTextLength() > max && size > 8) { size -= 0.5; el.style.fontSize = `${size}px`; }
+      }
+    }
+  };
+  requestAnimationFrame(fit);
+  document.fonts.ready.then(fit);
   $("diagram").append(svg);
 
   // ---- panel and list ----

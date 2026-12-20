@@ -128,3 +128,6 @@ header:not(.hero) h1, .top h1 { font-size: clamp(2rem, 4.2vw, 2.9rem) !important
   .siren .msg b { font-size: 1.35rem; } .siren .msg p { font-size: 0.78rem; }
   .siren { flex-wrap: nowrap; top: 0.4rem; }
 }
+/* The terminal font is wider than the tools' own, so let long lines wrap instead of spilling out */
+p.meta { white-space: normal !important; }
+main p, main li, main dd { overflow-wrap: anywhere; }
