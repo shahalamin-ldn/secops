@@ -18,7 +18,7 @@ class AuditLog:
         self._lock = threading.Lock()
 
     def record(self, *, actor: str, tool: str, action: str, effect: str, decision: str,
-               status: int, ms: float, bytes_in: int, note: str = "") -> dict:
+               status: int, ms: float, bytes_in: int, note: str = "", risk: str = "") -> dict:
         with self._lock:
             self._seq += 1
             entry = {
@@ -28,6 +28,8 @@ class AuditLog:
                 "decision": decision, "status": status, "ms": round(ms, 1), "bytes_in": bytes_in,
                 "note": note[:200],
             }
+            if risk:  # the prompt-injection risk of what a read returned (none/low/medium/high)
+                entry["risk"] = risk
             self._entries.append(entry)
             return entry
 

@@ -379,6 +379,17 @@
    "shot": "shots/ai-redteam.png"
   },
   {
+   "id": "agent-monitor",
+   "name": "Agent behaviour monitor",
+   "project": 31,
+   "stage": "secure-ai",
+   "summary": "Watches the toolbox audit log for an AI agent going wrong: change requests right after risky output, machine-speed bursts, first-time tools, probing blocked tools, fuzzed inputs, odd hours and rubber-stamped approvals, with an 'AI system compromised' playbook.",
+   "plain": "A security camera for your AI assistant: learns how it normally works and raises the alarm when it starts acting like someone else is pulling the strings.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/agent-monitor-python",
+   "live": true,
+   "shot": "shots/agent-monitor.png"
+  },
+  {
    "id": "mcp-scanner",
    "name": "MCP server scanner",
    "project": 30,
@@ -393,6 +404,6 @@
  "github": "https://github.com/shahalamin-ldn/secops",
  "email": "shahalamin.sa@gmail.com",
  "linkedin": "https://www.linkedin.com/in/shahalamin0904/",
- "tests": 574,
- "built": 30
+ "tests": 588,
+ "built": 31
 }

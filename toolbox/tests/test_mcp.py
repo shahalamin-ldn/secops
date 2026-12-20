@@ -79,6 +79,19 @@ class BridgeTests(unittest.TestCase):
         self.assertIn("pending", status)
         self.assertTrue(self.call(APPROVAL_TOOL, {"request_id": "../etc"})["isError"])
 
+    def test_a_change_right_after_risky_output_carries_a_warning(self):
+        self.b.box.last_risky = None
+        self.call("ioc_extractor_extract", {"text": INJECTION})
+        text = self.call("alert_sla_load_sample")["content"][0]["text"]
+        rid = text.split("Request ")[1].split(" ")[0]
+        req = next(r for r in self.b.box.pending() if r["id"] == rid)
+        self.assertEqual(req["warnings"][0]["kind"], "after-risky-output")
+        self.assertIn("instruct an AI", req["warnings"][0]["message"])
+        entry = [e for e in self.b.box.audit.since(0) if e["action"] == "extract"][-1]
+        self.assertIn(entry["risk"], ("medium", "high"))
+        self.assertIn("after risky output", [e for e in self.b.box.audit.since(0) if e["status"] == 202][-1]["note"])
+        self.b.box.decide(rid, False)
+
     def test_bad_input_is_refused(self):
         self.assertTrue(self.call("ioc_extractor_extract", {"text": 5})["isError"])
         self.assertEqual(self.rpc("tools/call", {"name": "x", "arguments": "no"})["error"]["code"], -32602)

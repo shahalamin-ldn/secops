@@ -21,12 +21,13 @@ OUT = REPO / "docs"
 GITHUB = "https://github.com/shahalamin-ldn/secops"
 EMAIL = "shahalamin.sa@gmail.com"
 LINKEDIN = "https://www.linkedin.com/in/shahalamin0904/"  # add the profile address here to show the LinkedIn button
-BLOCK = {"privilege-discovery": "discover", "recon-lab": "discover", "ai-redteam": "guardrails"}  # parts that need a real machine or network
+BLOCK = {"privilege-discovery": "discover", "recon-lab": "discover", "ai-redteam": "guardrails", "agent-monitor": "live"}  # parts that need a real machine or network
 STAGES = [("harden", "Harden", "Make systems harder to break into"), ("detect", "Detect", "Notice that something is wrong"),
           ("triage", "Triage", "Decide what matters and what is noise"), ("investigate", "Investigate", "Work out what happened"),
           ("report", "Report", "Hand over, measure, improve"), ("test", "Test in the lab", "Attack your own lab to check the defences"),
           ("secure-ai", "Secure the AI", "Attack and defend the AI agents themselves")]
 PLAIN = {  # the tracker's plain-English line for each project
+    31: "A security camera for your AI assistant: learns how it normally works and raises the alarm when it starts acting like someone else is pulling the strings.",
     30: "Reads the label on an AI plug-in before you install it, and warns you if the label is secretly giving the AI orders.",
     29: "A practice burglar for AI: 50 sneaky notes that try to trick an AI analyst, and a scorecard of which ones the alarms caught.",
     19: "A highlighter that finds the bad addresses and fingerprints in a wall of text, and warns you if the text is trying to boss an AI around.",

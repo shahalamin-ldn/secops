@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent behaviour monitor</title>
+  <script src="../../pyodide/pyodide.js"></script>
+  <script src="../../assets/pyshim.js" data-tool="agent-monitor-python" data-block="live"></script>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="../../fonts/fonts.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="kit.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a id="toolbox-link" class="toolbox-link" href="../../">Back to all the tools</a>
+    <h1>Agent behaviour monitor</h1>
+    <p class="lede">The toolbox logs every call an AI agent makes. This learns what's normal for the agent, then flags the moments it starts behaving like it's been hijacked: asking for changes right after reading poisoned text, firing calls at machine speed, testing locked doors.</p>
+    <div class="load">
+      <button type="button" class="primary" id="sample">Analyse the sample week</button>
+      <button type="button" class="quiet" id="live">Check my running toolbox</button>
+      <span class="msg" id="msg" aria-live="polite"></span>
+    </div>
+    <details class="paste">
+      <summary>Or paste an exported audit log</summary>
+      <textarea id="log" rows="5" spellcheck="false" placeholder='[{"time": "2026-12-15T14:06:10Z", "actor": "agent", "tool": "ioc-extractor", ...}]'></textarea>
+      <button type="button" class="quiet" id="paste">Analyse</button>
+    </details>
+  </header>
+  <main class="main" id="main" hidden>
+    <section class="verdict" id="verdict"></section>
+    <section class="tiles" id="tiles" aria-label="Summary"></section>
+    <section class="panel">
+      <h2>Agent calls per minute, last day</h2>
+      <p class="small" id="normal"></p>
+      <div id="chart"></div>
+    </section>
+    <section class="panel" id="warn-panel" hidden>
+      <h2>What the approval card warned</h2>
+      <p class="small">When an agent asks to change something soon after reading text that tried to instruct it, the person approving now sees this on the card.</p>
+      <div id="warnings"></div>
+    </section>
+    <section class="panel">
+      <h2>Findings</h2>
+      <div id="findings"></div>
+    </section>
+    <section class="panel" id="play-panel" hidden>
+      <h2>Playbook: AI system compromised</h2>
+      <ol class="play" id="playbook"></ol>
+    </section>
+  </main>
+</body>
+</html>

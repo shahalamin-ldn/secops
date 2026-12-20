@@ -507,6 +507,7 @@ function approvalCard(req) {
       h("h4", { text: `${req.tool_name}: ${req.action}` }),
       h("span", { class: "mono small", text: `${req.id}, asked at ${fmtTime(req.created)}` })),
     h("p", { class: "summary", text: req.description }),
+    (req.warnings || []).map((w) => h("p", { class: "finding block risk-warning", text: `Careful: ${w.message}` })),
     h("dl", { class: "fields" }, Object.entries(req.input).flatMap(([k, v]) => [h("dt", { text: k }), h("dd", { class: "mono", text: valueText(v) })])),
     req.preview?.error ? h("p", { class: "finding block", text: `The tool says this is not valid: ${req.preview.error}` }) : null,
     findings.length ? h("ul", { class: "findings" }, findings.map((f) =>

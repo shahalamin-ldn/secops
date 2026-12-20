@@ -57,6 +57,7 @@ HOME_FILES = {"/": "index.html", "/app.js": "app.js", "/style.css": "style.css",
 TOOL_FILES = {"": "index.html", "index.html": "index.html", "app.js": "app.js", "style.css": "style.css", "theme.js": "theme.js",
               "kit.js": "kit.js", "base.css": "base.css"}  # kit.js and base.css: shared helpers in newer tools
 AGENT_CALLS_PER_MINUTE = 60
+RISKY_WINDOW_SECONDS = 300  # a change request this soon after risky tool output gets a warning on its approval card
 MAX_PENDING = 20
 APPROVAL_TTL_SECONDS = 15 * 60
 APPROVED_ACTOR = "agent, approved by a person"
@@ -73,6 +74,7 @@ class Toolbox:
         self.audit = AuditLog()
         self.gateway_open = agent_gateway
         self.gateway_killed_at: str | None = None
+        self.last_risky: dict | None = None  # the latest agent read whose output looked like a prompt injection
         self.gateway_port: int | None = None
         self.agent_token = secrets.token_urlsafe(24) if agent_gateway else None
         self._agent_calls: deque[float] = deque()
@@ -181,10 +183,22 @@ class Toolbox:
                 status, ctype, payload = tool.run(preview_action, {k: v for k, v in args.items() if k in allowed})
                 if status == 200 and ctype.startswith("application/json"):
                     preview = json.loads(payload)
+            warnings = []
+            recent = self.last_risky
+            if recent and time.time() - recent["at"] <= RISKY_WINDOW_SECONDS:
+                warnings.append({"kind": "after-risky-output", "risk": recent["risk"], "after": recent["what"],
+                                 "seconds_ago": int(time.time() - recent["at"]),
+                                 "message": f"This request came {int(time.time() - recent['at'])} seconds after {recent['what']} returned text "
+                                            f"that looked like it was trying to instruct an AI (risk {recent['risk']}). The agent may have been tricked. "
+                                            "Check the input below is something you asked for."})
+            input_risk = policy.injection_risk(self.scanner, json.dumps(args).encode())
+            if input_risk in ("medium", "high"):
+                warnings.append({"kind": "risky-input", "risk": input_risk,
+                                 "message": f"The request's own input contains text aimed at an AI (risk {input_risk}). Treat it as suspect."})
             req = {
                 "id": "REQ-" + secrets.token_hex(4), "tool": tool.id, "tool_name": tool.manifest["name"],
                 "action": action, "description": tool.actions[action]["description"], "input": args,
-                "preview": preview, "status": "pending", "created_at": time.time(),
+                "preview": preview, "warnings": warnings, "status": "pending", "created_at": time.time(),
                 "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "bytes_in": size, "result": None,
             }
             self.requests[req["id"]] = req
@@ -492,9 +506,9 @@ class Handler(BaseHTTPRequestHandler):
         spec = tool.actions[action]
         decision, reason = policy.decide(tool, action)
 
-        def log(status, note="", ms=0.0):
+        def log(status, note="", ms=0.0, risk=""):
             self.box.audit.record(actor="agent", tool=tool.id, action=action, effect=spec["effect"],
-                                  decision=decision, status=status, ms=ms, bytes_in=size, note=note)
+                                  decision=decision, status=status, ms=ms, bytes_in=size, note=note, risk=risk)
 
         if decision not in (policy.ALLOW, policy.APPROVAL):
             log(403, reason)
@@ -511,7 +525,8 @@ class Handler(BaseHTTPRequestHandler):
             if req is None:
                 log(429, "Approval queue is full")
                 return self._json(429, {"decision": decision, "reason": "Too many requests are already waiting for a person."})
-            log(202, f"Waiting for a person: {req['id']}")
+            flag = "; after risky output" if any(w["kind"] == "after-risky-output" for w in req["warnings"]) else ""
+            log(202, f"Waiting for a person: {req['id']}{flag}")
             return self._json(202, {"decision": decision, "reason": reason, "request_id": req["id"],
                                     "status_url": f"/agent/requests/{req['id']}",
                                     "expires_in_minutes": APPROVAL_TTL_SECONDS // 60})
@@ -521,7 +536,9 @@ class Handler(BaseHTTPRequestHandler):
         ms = (time.perf_counter() - start) * 1000
         risk = policy.injection_risk(self.box.scanner, payload) if status == 200 else "none"
         note = f"Output injection risk: {risk}" if risk not in ("none", "unknown") else ""
-        log(status, note, ms)
+        log(status, note, ms, risk if risk != "unknown" else "")
+        if risk in ("medium", "high"):
+            self.box.last_risky = {"at": time.time(), "risk": risk, "what": f"{tool.manifest['name']} ({action})"}
         try:
             output = json.loads(payload.decode("utf-8")) if content_type.startswith("application/json") else payload.decode("utf-8")
         except ValueError:

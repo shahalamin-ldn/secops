@@ -1,0 +1,20 @@
+{
+  "id": "agent-monitor",
+  "name": "Agent behaviour monitor",
+  "project": 31,
+  "stage": "secure-ai",
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "summary": "Watches the toolbox audit log for an AI agent going wrong: change requests right after risky output, machine-speed bursts, first-time tools, probing blocked tools, fuzzed inputs, odd hours and rubber-stamped approvals, with an 'AI system compromised' playbook.",
+  "actions": [
+    {"name": "analyse", "effect": "read", "description": "Analyse a pasted audit log (JSON), or the synthetic sample week. Saves nothing.",
+     "input_schema": {"type": "object", "properties": {"log": {"type": "string", "maxLength": 5000000}, "sample": {"type": "boolean"}}, "additionalProperties": false},
+     "probe": {"sample": true}},
+    {"name": "live", "effect": "read", "description": "Read and analyse the running toolbox's audit log on this computer.",
+     "input_schema": {"type": "object", "properties": {"port": {"type": "integer"}}, "additionalProperties": false}},
+    {"name": "sample_log", "effect": "read", "description": "Get the synthetic sample audit log, to look at or feed elsewhere.",
+     "input_schema": {"type": "object", "properties": {}, "additionalProperties": false}}
+  ]
+}
