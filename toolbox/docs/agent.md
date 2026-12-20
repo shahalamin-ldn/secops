@@ -40,6 +40,8 @@ An analyst agent reads logs, and attackers write the logs. That makes the agent 
 | Every call written to the audit log | Nobody being able to check how the agent reached a verdict |
 | The playbook says to report what it could not confirm | Confident guesses |
 
+The full threat model, covering every threat, which guardrail handles it, and the gaps still open, is in [threat-model.md](threat-model.md).
+
 ## What the tests prove, and what they don't
 
 `toolbox/tests/test_mcp.py` proves the guardrails: labelling, fencing (including a log line that tries to fake the end of the data), approvals, call caps, secrets hidden, and a stdout that carries only protocol messages. It cannot prove that a model makes good judgements. Check that by hand with these scenarios:
