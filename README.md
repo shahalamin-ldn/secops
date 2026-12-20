@@ -45,17 +45,27 @@ Run every tool from one homepage: `python -m toolbox` from the repo folder, then
 | [File integrity checker](file-integrity-checker-powershell/) | Takes a hash baseline of files and reports later changes. Cross-platform PowerShell | Done |
 | [Secure password generator](secure-password-generator-powershell/) | Generates passwords with a cryptographically secure random generator and an entropy-based strength estimate. Cross-platform PowerShell | Done |
 
+## Secure the AI
+
+The newest stage: attacking and defending the AI agents themselves.
+
+| Tool | What it does | Status |
+| --- | --- | --- |
+| [AI red team](ai-redteam-python/) | 50 synthetic prompt-injection attacks (reworded, fake system messages, encodings, look-alike letters, other languages, split text, tool and data-theft requests), a frozen hold-out set and harmless controls, run against the analyst agent. The injection scanner went from catching 11/50 to 50/50, the hold-out from 2/15 to 9/15, and false alarms from 2/15 to 0/15. Each attack goal is tried against the guardrails, and a real model can be attacked locally. Python, web UI, 18 tests | Done |
+
+The [threat model](toolbox/docs/threat-model.md) of the analyst agent sets out what this stage is for: 16 threats mapped to the OWASP Top 10 for LLM Applications 2026 and MITRE ATLAS, with the defence, status and proof for each.
+
 ## Analyst agent
 
 `python -m toolbox.mcp` makes the toolbox an MCP server, so an AI app such as Claude Desktop can work a case as a tier-1 analyst using all the tools. It goes through the same gateway rules as any agent. Every result is labelled as untrusted and checked for prompt injection, and the number of calls is capped. Setup, guardrails and manual test scenarios: [toolbox/docs/agent.md](toolbox/docs/agent.md).
 
 ## Showcase website
 
-**https://shahalamin-ldn.github.io/secops/** runs 28 of the tools live in your browser: the tools' real Python code runs client-side through [Pyodide](https://pyodide.org), on the same synthetic sample data, with no server behind it. Rebuild it with `python site/build.py` (it writes `docs/`, which GitHub Pages serves).
+**https://shahalamin-ldn.github.io/secops/** runs 29 of the tools live in your browser: the tools' real Python code runs client-side through [Pyodide](https://pyodide.org), on the same synthetic sample data, with no server behind it. Rebuild it with `python site/build.py` (it writes `docs/`, which GitHub Pages serves).
 
 ## Next up
 
-All 28 projects are built, with 528 tests between them, and the showcase website is live.
+All 28 original projects are built, the showcase website is live, and the Secure the AI stage has started with the AI red team. Next: an MCP server scanner, then an agent behaviour monitor.
 
 ## Look and feel
 

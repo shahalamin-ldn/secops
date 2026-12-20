@@ -25,6 +25,7 @@ STAGES = [
     {"id": "investigate", "name": "Investigate", "blurb": "Work out what happened"},
     {"id": "report", "name": "Report", "blurb": "Hand over, measure, improve"},
     {"id": "test", "name": "Test in the lab", "blurb": "Attack your own lab to check the defences"},
+    {"id": "secure-ai", "name": "Secure the AI", "blurb": "Attack and defend the AI agents themselves"},
 ]
 STAGE_IDS = {s["id"] for s in STAGES}
 EFFECTS = {"read", "write", "secret"}
@@ -53,7 +54,7 @@ def _check_manifest(m: dict, folder: Path) -> None:
     need(m.get("runtime") in RUNTIMES, f"runtime must be one of {sorted(RUNTIMES)}")
     need(isinstance(m.get("ui", False), bool), "ui must be true or false")
     if "project" in m:
-        need(isinstance(m["project"], int) and 1 <= m["project"] <= 28, "project must be a number from 1 to 28")
+        need(isinstance(m["project"], int) and 1 <= m["project"] <= 40, "project must be a number from 1 to 40")
     if "readme" in m:
         need(isinstance(m["readme"], str) and _FILE.match(m["readme"]), "readme must be a file name in the folder")
     actions = m.get("actions")

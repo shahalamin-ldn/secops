@@ -21,11 +21,13 @@ OUT = REPO / "docs"
 GITHUB = "https://github.com/shahalamin-ldn/secops"
 EMAIL = "shahalamin.sa@gmail.com"
 LINKEDIN = "https://www.linkedin.com/in/shahalamin0904/"  # add the profile address here to show the LinkedIn button
-BLOCK = {"privilege-discovery": "discover", "recon-lab": "discover"}  # parts that need a real machine or network
+BLOCK = {"privilege-discovery": "discover", "recon-lab": "discover", "ai-redteam": "guardrails"}  # parts that need a real machine or network
 STAGES = [("harden", "Harden", "Make systems harder to break into"), ("detect", "Detect", "Notice that something is wrong"),
           ("triage", "Triage", "Decide what matters and what is noise"), ("investigate", "Investigate", "Work out what happened"),
-          ("report", "Report", "Hand over, measure, improve"), ("test", "Test in the lab", "Attack your own lab to check the defences")]
+          ("report", "Report", "Hand over, measure, improve"), ("test", "Test in the lab", "Attack your own lab to check the defences"),
+          ("secure-ai", "Secure the AI", "Attack and defend the AI agents themselves")]
 PLAIN = {  # the tracker's plain-English line for each project
+    29: "A practice burglar for AI: 50 sneaky notes that try to trick an AI analyst, and a scorecard of which ones the alarms caught.",
     19: "A highlighter that finds the bad addresses and fingerprints in a wall of text, and warns you if the text is trying to boss an AI around.",
     26: "Describe what a burglar did; it tells you the official crime code for each move.",
     25: "The building's guest list: who's allowed in, who vouched for them, and when their pass runs out.",
@@ -113,7 +115,7 @@ def build() -> None:
             (dest / "files.json").write_text(json.dumps(files), encoding="utf-8")
             html = (dest / "index.html").read_text(encoding="utf-8")
             html = html.replace('href="/fonts/fonts.css"', 'href="../../fonts/fonts.css"')
-            html = html.replace('class="toolbox-link" href="../../" hidden>Back to the toolbox', 'class="toolbox-link" href="../../">Back to all 28 tools')
+            html = html.replace('class="toolbox-link" href="../../" hidden>Back to the toolbox', 'class="toolbox-link" href="../../">Back to all the tools')
             bridge = (f'<script src="../../pyodide/pyodide.js"></script>\n  <script src="../../assets/pyshim.js" data-tool="{folder}" '
                       f'data-block="{BLOCK.get(card["id"], "")}"></script>\n  ')
             html = html.replace('<script src="theme.js"></script>', bridge + '<script src="theme.js"></script>', 1)

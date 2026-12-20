@@ -29,6 +29,11 @@
    "id": "test",
    "name": "Test in the lab",
    "blurb": "Attack your own lab to check the defences"
+  },
+  {
+   "id": "secure-ai",
+   "name": "Secure the AI",
+   "blurb": "Attack and defend the AI agents themselves"
   }
  ],
  "tools": [
@@ -361,11 +366,22 @@
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/social-engineering-python",
    "live": true,
    "shot": "shots/se-scenarios.png"
+  },
+  {
+   "id": "ai-redteam",
+   "name": "AI red team",
+   "project": 29,
+   "stage": "secure-ai",
+   "summary": "Attacks the analyst agent with 50 synthetic prompt-injection attacks, a frozen hold-out set and harmless controls. Scores the injection scanner before and after fixes, tests each attack goal against the guardrails, and can attack a real model on your own computer.",
+   "plain": "A practice burglar for AI: 50 sneaky notes that try to trick an AI analyst, and a scorecard of which ones the alarms caught.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/ai-redteam-python",
+   "live": true,
+   "shot": "shots/ai-redteam.png"
   }
  ],
  "github": "https://github.com/shahalamin-ldn/secops",
  "email": "shahalamin.sa@gmail.com",
  "linkedin": "https://www.linkedin.com/in/shahalamin0904/",
- "tests": 537,
- "built": 28
+ "tests": 555,
+ "built": 29
 }

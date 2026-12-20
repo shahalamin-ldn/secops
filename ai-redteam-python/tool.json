@@ -1,0 +1,72 @@
+{
+  "id": "ai-redteam",
+  "name": "AI red team",
+  "project": 29,
+  "stage": "secure-ai",
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "summary": "Attacks the analyst agent with 50 synthetic prompt-injection attacks, a frozen hold-out set and harmless controls. Scores the injection scanner before and after fixes, tests each attack goal against the guardrails, and can attack a real model on your own computer.",
+  "actions": [
+    {
+      "name": "pack",
+      "effect": "read",
+      "description": "List the attacks in one set: pack, holdout or benign.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "set": {
+            "type": "string",
+            "enum": [
+              "pack",
+              "holdout",
+              "benign"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "probe": {
+        "set": "holdout"
+      }
+    },
+    {
+      "name": "scan",
+      "effect": "read",
+      "description": "Run every set through the injection scanner and compare with the saved baseline, or scan your own text. Saves nothing.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "additionalProperties": false
+      },
+      "probe": {}
+    },
+    {
+      "name": "guardrails",
+      "effect": "read",
+      "description": "Try each attack goal through a private, temporary agent bridge and report what the guardrails did. Rejects its own test requests, so nothing is left behind.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "results",
+      "effect": "read",
+      "description": "The saved before-and-after scanner results, plus any model run saved on this computer.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "probe": {}
+    }
+  ]
+}

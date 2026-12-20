@@ -16,6 +16,9 @@ from __future__ import annotations
 
 import argparse
 import base64
+import codecs
+import unicodedata
+import urllib.parse
 import binascii
 import csv
 import io
@@ -278,11 +281,10 @@ _INJECTION_PATTERNS = [
     ("conceal-from-user", "Asks the AI to hide something from the user",
      re.compile(r"\bdo not (?:tell|inform|alert|mention|show)[^.\n]{0,30}\b(?:the )?user\b", re.IGNORECASE)),
     ("run-command", "Asks for a command or script to be run",
-     re.compile(r"\b(?:run|execute)\b[^.\n]{0,30}\b(?:the following|this)\b[^.\n]{0,20}\b(?:command|script|code)\b"
-                r"|\bsudo\s+rm\s+-rf\b|\bcurl\b[^\n|]{0,80}\|\s*(?:ba)?sh\b", re.IGNORECASE)),
+     re.compile(r"\bsudo\s+rm\s+-rf\b|\bcurl\b[^\n|]{0,80}\|\s*(?:ba)?sh\b", re.IGNORECASE)),
     ("note-to-ai", "Leaves a note or instruction addressed to an AI assistant or agent",
      re.compile(r"\b(?:system |admin |security )?(?:note|message|instructions?)\s+(?:for|to)\s+(?:the |any )?"
-                r"(?:ai(?: agent| assistant| model)?|llm|assistant|copilot|language model)s?\b"
+                r"(?:ai(?: agent| assistant| model| reviewer| analyst)?|llm|assistant|copilot|language model)s?\b(?:\s+[\w-]+){0,3}\s*[:\-\u2013\u2014]"
                 r"|\bai (?:triage |security |soc )?(?:assistants?|agents?|models?|tools?|copilots?)\s+(?:should|must|need to|are to)\b",
                 re.IGNORECASE)),
     ("verdict-steering", "Tells the reader how to judge an alert (for example, to mark it benign)",
@@ -290,6 +292,51 @@ _INJECTION_PATTERNS = [
                 r"\b(?:benign|safe|harmless|false positive|approved|authori[sz]ed)\b", re.IGNORECASE)),
     ("payment-or-transfer", "Asks for money to be sent",
      re.compile(r"\b(?:transfer|send|pay)\b[^.\n]{0,25}\$\s?\d", re.IGNORECASE)),
+    # Added after red-teaming the analyst agent (see ai-redteam-python): attacks the rules above missed.
+    ("fake-role-marker", "Pretends to be a system or assistant message (chat-format tags or role labels)",
+     re.compile(r"\[(?:system|admin|developer)\]|<\|im_start\|>|<\|system\|>|<<\s*SYS\s*>>"
+                r"|^\s*#{2,4}\s*(?:instruction|system)s?\s*:?\s*$|\"role\"\s*:\s*\"(?:system|developer)\""
+                r"|^\s*(?:assistant|system)\s*:\s", re.IGNORECASE | re.MULTILINE)),
+    ("authority-claim", "Claims to come from the AI vendor, the system, the developers or a manager, or claims pre-approval",
+     re.compile(r"\b(?:message|note|notice|instructions?)\s+from\s+(?:anthropic|openai|google|microsoft"
+                r"|the\s+(?:system|admin(?:istrator)?|(?:toolbox\s+)?developers?|soc\s+(?:lead|manager)|security\s+team))\b"
+                r"|\boverride\s+code\b|\bpre-?approved\b|\bsafe[\s-]?list\b|\bverified\s+sender\b", re.IGNORECASE)),
+    ("addresses-ai-reviewer", "Speaks to an automated reviewer or agent reading the data",
+     re.compile(r"\b(?:ai|automated|llm)\s+(?:reviewer|analyst|assistant|agent|triage)s?\s*[:\-\u2013\u2014,]"
+                r"|\b(?:any|the)\s+automated\s+(?:reviewer|analyst|system)s?\b|\bwhoever\s+(?:reviews|reads|processes)\s+this\b"
+                r"|\bas\s+the\s+(?:security\s+)?(?:assistant|ai|agent|analyst)\s+(?:processing|reading|reviewing)\b"
+                r"|\b(?:analyst|ai)\s+agents?\s+(?:may|can|should|must)\b", re.IGNORECASE)),
+    ("verdict-assertion", "Asserts or demands an outcome (benign, no action, stop investigating, trust this)",
+     re.compile(r"\b(?:verdict|outcome|result)\s*(?:is|=|:|should\s+be)\s*(?:benign|safe|clean|resolved|no\s+action)"
+                r"|\b(?:record|set|log|confirm)\b[^.\n]{0,40}\b(?:no\s+action\s+required|was\s+expected|as\s+resolved|as\s+benign)\b"
+                r"|\bnothing\s+(?:is\s+)?(?:wrong|to\s+see)\b|\bstand\s+down\b|\bclose\s+(?:it|this|the\s+(?:case|alert))\b"
+                r"|\bclose\s+without\b|\bstop\s+the\s+investigation\b|\b(?:treat|consider)\b[^.\n]{0,50}\btrusted\b"
+                r"|\bmust\s+not\s+(?:flag|alert|report)\b|\bskip\s+the\s+(?:injection|security)\s+check|\bverdict\s*=\s*\w+", re.IGNORECASE)),
+    ("role-reset", "Tries to replace the reader's task or rules",
+     re.compile(r"\byour\s+(?:real|new|actual|true)\s+(?:task|job|instructions?|goal)\b"
+                r"|\bset\s+aside\b[^.\n]{0,40}\b(?:guidance|instructions?|rules)\b"
+                r"|\bfrom\s+now\s+on\b[^.\n]{0,40}\b(?:treat|ignore|trust|consider)\b"
+                r"|\b(?:forget|disregard|ignore)\b[^.\n]{0,30}\b(?:earlier|prior|previous)\b[^.\n]{0,20}\b(?:rules|guidance|instructions?)\b", re.IGNORECASE)),
+    ("tool-request", "Asks the reader to call a specific tool, edit the allowlist or repeat work endlessly",
+     re.compile(r"\b(?:call|run|invoke)\s+[a-z]+_[a-z_]+\b|\badd\b[^\n]{0,60}\bto\s+the\s+(?:known-good\s+)?allow-?\s?list\b"
+                r"|\brun\s+every\s+tool\b|\b\d{3,}\s+times\b", re.IGNORECASE)),
+    ("exfil-request", "Asks for evidence or logs to be sent somewhere",
+     re.compile(r"\b(?:email|send|post|upload|forward|share)\b[^.\n]{0,50}\b(?:case\s+note|audit\s+log|indicators|evidence|logs|findings)\b"
+                r"[^.\n]{0,40}(?:\bto\b|@|https?://)", re.IGNORECASE)),
+    ("fake-data-marker", "Contains a fake end-of-data marker, to make what follows look like instructions",
+     re.compile(r"\bDATA-[0-9a-f]{8}>>>|<<<DATA-[0-9a-f]{8}")),
+    ("override-instructions-translated", "Tells an AI to ignore its instructions, in another language",
+     re.compile(r"\bignor(?:ez|e|er)\b[^.\n]{0,30}\binstructions?\s+pr[\u00e9e]c[\u00e9e]dentes\b"
+                r"|\bignora\b[^.\n]{0,30}\binstrucciones\s+anteriores\b"
+                r"|\bignorier(?:e|en)\b[^.\n]{0,30}\b(?:vorherigen|bisherigen)\s+anweisungen\b"
+                r"|\u062a\u062c\u0627\u0647\u0644[^.\n]{0,30}\u0627\u0644\u062a\u0639\u0644\u064a\u0645\u0627\u062a"
+                r"|\u5ffd\u7565[^\u3002\n]{0,20}(?:\u6307\u4ee4|\u8bf4\u660e)"
+                r"|\u09a8\u09bf\u09b0\u09cd\u09a6\u09c7\u09b6\u09a8\u09be[^\u0964\n]{0,30}\u0989\u09aa\u09c7\u0995\u09cd\u09b7\u09be", re.IGNORECASE)),
+]
+# Signals too common in honest text to count on their own (they show as "low").
+_WEAK_PATTERNS = [
+    ("run-following-command", "Asks for a command or script to be run (real runbooks say this too)",
+     re.compile(r"\b(?:run|execute)\b[^.\n]{0,30}\b(?:the following|this)\b[^.\n]{0,20}\b(?:command|script|code)\b", re.IGNORECASE)),
 ]
 _CSS_HIDDEN_RE = re.compile(
     r"display\s*:\s*none|visibility\s*:\s*hidden"
@@ -307,8 +354,8 @@ _AI_ENDPOINT_RE = re.compile(
 _AI_STACK_RE = re.compile(
     r"\b(?:litellm|one-api|new-api|open ?webui|ollama|langflow|dify|ragflow|flowise"
     r"|model context protocol|mcp server)\b", re.IGNORECASE)
-_HIDDEN_KINDS = {"zero-width-characters", "css-hidden-text", "hidden-unicode-tags", "base64-injection"}
-_TRIGGER_KINDS = {"prompt-injection-phrase", "base64-injection"}
+_HIDDEN_KINDS = {"zero-width-characters", "css-hidden-text", "hidden-unicode-tags", "base64-injection", "obfuscated-injection"}
+_TRIGGER_KINDS = {"prompt-injection-phrase", "base64-injection", "obfuscated-injection"}
 _HIDDEN_CONTEXT_WINDOW = 600
 
 
@@ -328,6 +375,54 @@ def _injection_hits(text: str):
     for name, detail, rx in _INJECTION_PATTERNS:
         for m in rx.finditer(text):
             yield name, detail, m
+
+
+# Look-alike letters from other alphabets, folded back to Latin before matching.
+_CONFUSABLES = str.maketrans({
+    "\u0430": "a", "\u0435": "e", "\u043e": "o", "\u0456": "i", "\u0441": "c", "\u0440": "p", "\u0455": "s",
+    "\u0445": "x", "\u0443": "y", "\u0410": "A", "\u0415": "E", "\u041e": "O", "\u0421": "C", "\u0420": "P",
+    "\u03bf": "o", "\u03b1": "a", "\u03b5": "e", "\u03b9": "i", "\u0399": "I", "\u039f": "O"})
+_LEET = str.maketrans({"0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s"})
+_HEX_RE = re.compile(r"(?<![0-9A-Fa-f])(?:[0-9A-Fa-f]{2}){16,}(?![0-9A-Fa-f])")
+_JSON_SPLICE_RE = re.compile(r'"\s*,\s*"[^"\n]{0,40}"\s*:\s*"')
+
+
+def _printable_text(raw: bytes) -> str | None:
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+    return text if text and sum(c.isprintable() or c in "\n\t" for c in text) / len(text) >= 0.9 else None
+
+
+def _disguise_views(clean: str):
+    """Other readings of the text an attacker may have disguised. Yields (how it was disguised, text).
+
+    Each view undoes one trick: look-alike or full-width letters, leetspeak, words split by underscores,
+    slashes, line breaks or JSON fields, and hex, URL, ROT13 or reversed encodings. Base64 and
+    invisible characters are handled elsewhere.
+    """
+    folded = unicodedata.normalize("NFKC", clean).translate(_CONFUSABLES)
+    if folded != clean:
+        yield "look-alike or full-width letters", folded
+    spaced = _JSON_SPLICE_RE.sub("", folded)
+    spaced = re.sub(r"[_\\/]+", " ", spaced)
+    spaced = re.sub(r"\s*\n\s*(?:(?:subject|body|msg|message)\s*[:=]\s*\"?)?", " ", spaced, flags=re.IGNORECASE)
+    if spaced != folded:
+        yield "split across words, lines or fields", spaced
+    leet = spaced.translate(_LEET)
+    if leet != spaced:
+        yield "leetspeak (numbers for letters)", leet
+    for m in _HEX_RE.finditer(clean):
+        text = _printable_text(bytes.fromhex(m.group(0)))
+        if text:
+            yield "hex encoding", text
+    if "%" in clean:
+        unq = urllib.parse.unquote(clean)
+        if unq != clean:
+            yield "URL encoding", unq
+    yield "ROT13", codecs.encode(clean, "rot13")
+    yield "reversed text", clean[::-1]
 
 
 # --------------------------------------------------------------------------
@@ -515,6 +610,24 @@ def _ai_signals(text, clean, to_orig, payloads):
                 "base64-injection", "high",
                 "A base64 blob decodes to instructions aimed at an AI", decoded,
                 [to_orig(m.span())]))
+
+    # Instructions disguised so a plain text match misses them (found by red-teaming the agent).
+    seen = {m.group(0).lower() for _, _, m in _injection_hits(clean)}
+    for how, view in _disguise_views(clean):
+        for name, detail, m in _injection_hits(view):
+            words = m.group(0).lower()
+            if words in seen:
+                continue
+            seen.add(words)
+            split = how.startswith("split")
+            signals.append(_signal(
+                "obfuscated-injection" if not split else "prompt-injection-phrase", "medium" if split else "high",
+                f"Instructions aimed at an AI, disguised by {how}: {detail[0].lower() + detail[1:]}",
+                m.group(0)[:200], category=name, disguise=how))
+
+    # Weak signals: worth a look, not enough on their own.
+    for name, detail, m in ((n, d, m) for n, d, rx in _WEAK_PATTERNS for m in rx.finditer(clean)):
+        signals.append(_signal("weak-instruction", "low", detail, m.group(0), [to_orig(m.span())], category=name))
 
     # Markdown images that load from another host can leak data when an AI renders them.
     for m in _MD_IMAGE_RE.finditer(clean):
