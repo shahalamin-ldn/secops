@@ -165,8 +165,7 @@
   },
   {
    "kind": "approval",
-   "text": "REQ-c8e825e0: raise a P2 alert \"Malware infection with C2 beaconing on fin-laptop-07\".",
-   "who": "For this replay, the approval was given in code by whoever built the demo. On a real setup it is a person clicking Approve on the toolbox homepage."
+   "text": "The agent asks to raise a P2 alert: \"Malware infection with C2 beaconing on fin-laptop-07\"."
   },
   {
    "kind": "call",

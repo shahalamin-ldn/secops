@@ -14,6 +14,14 @@
 .px-E { fill: #eef3f5; } .px-P { fill: var(--owl-eye); } .px-Y { fill: #e0a43a; } .px-F { fill: #e0a43a; }
 .px-Z { fill: var(--ink-soft); } .px-R { fill: #ff4d4f; }
 :root[data-theme="light"] .px-K { fill: #16222b; }
+.px-W { fill: #f4f7f8; } .px-w { fill: #c3ced4; } .px-H { fill: var(--accent); } .px-g { fill: #bfe6e2; opacity: 0.85; }
+.w-glass { display: none; }
+.warden-art[data-mood="scan"] .w-glass { display: inline; animation: peer 1.2s steps(2, jump-none) infinite; }
+.warden-art[data-mood="scan"] .px-P { transform: translateX(1px); }
+@keyframes peer { 50% { transform: translate(-0.5px, 0.5px); } }
+.warden-art[data-mood="happy"] .w-hat { animation: tip 2.4s steps(4, jump-none) infinite; transform-origin: 3px 2px; }
+@keyframes tip { 0%, 60%, 100% { transform: none; } 75%, 90% { transform: translateY(-1.5px) rotate(-12deg); } }
+@media (prefers-reduced-motion: reduce) { .w-body, .w-eyes-open, .w-glass, .w-hat { animation: none !important; } }
 .w-zzz, .w-bang { display: none; }
 .w-body { animation: bob 2.4s steps(2, jump-none) infinite; }
 .w-eyes-open { animation: blink 5s steps(1) infinite; }

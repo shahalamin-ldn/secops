@@ -9,7 +9,7 @@
 .bar .btn:disabled { opacity: 0.45; cursor: default; }
 .count { margin-left: auto; font: 0.8rem var(--mono); color: var(--ink-soft); }
 
-.ag-main { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 2rem; max-width: 72rem; margin: 0 auto; padding: 1.5rem; align-items: start; }
+.ag-main { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 2rem; max-width: 72rem; margin: 0 auto; padding: 1.5rem; align-items: start; }
 @media (max-width: 860px) { .ag-main { grid-template-columns: 1fr; } .side { order: -1; position: static !important; } }
 
 .steps { list-style: none; margin: 0; padding: 0 0 0 1.1rem; border-left: 1px solid var(--rule); display: grid; gap: 1rem; }
@@ -73,3 +73,57 @@ pre { margin: 0.4rem 0 0; padding: 0.7rem; max-height: 22rem; overflow: auto; ba
 
 .ag-foot { max-width: 72rem; margin: 0 auto; padding: 1rem 1.5rem 3rem; border-top: 1px solid var(--rule); }
 .ag-foot code { font-family: var(--mono); }
+
+/* ---- Warden's desk ---- */
+.desk { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.6rem 0.8rem; align-items: center; }
+.desk-talk { grid-column: 1 / -1; }
+.desk .warden-says::before { left: 1.6rem; top: -9px; margin-top: 0; transform: rotate(135deg); }
+.warden-btn { padding: 0; border: 0; background: none; cursor: pointer; border-radius: 6px; }
+.warden-btn:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+.desk .warden-art { width: 6.5rem; height: 6rem; display: block; }
+.desk-talk { min-width: 0; }
+.desk .warden-says { display: block; margin: 0; min-height: 4.4em; font-size: 0.8rem; }
+.hint { margin: 0; font-size: 0.72rem; color: var(--ink-soft); }
+.toolcard { position: relative; overflow: hidden; margin: 0.5rem 0 0; padding: 0.4rem 0.55rem; border: 1px dashed var(--accent); border-radius: 4px; font-size: 0.75rem; display: flex; gap: 0.4rem; align-items: baseline; }
+.toolcard[hidden], .injnote[hidden] { display: none; }
+.tc-label { color: var(--ink-soft); }
+.toolcard code { font: 0.75rem var(--mono); color: var(--accent); overflow-wrap: anywhere; }
+.scan { position: absolute; inset: 0 auto 0 -30%; width: 30%; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 35%, transparent), transparent); animation: sweep 1.4s linear infinite; }
+@keyframes sweep { to { left: 100%; } }
+.injnote { position: relative; margin: 0.6rem 0 0; padding: 0.5rem 0.6rem; background: #e9e2cf; color: #3b3424; border-radius: 2px; font-size: 0.72rem; line-height: 1.4; transform: rotate(-1.5deg); animation: slidein .6s ease-out; }
+@keyframes slidein { from { transform: translateX(-40px) rotate(-6deg); opacity: 0; } }
+.injnote .stamp { position: absolute; left: 50%; top: 50%; padding: 0.15rem 0.5rem; border: 3px solid #d23b3b; color: #d23b3b; font: 700 0.95rem var(--serif); letter-spacing: 0.04em;
+  background: rgba(233, 226, 207, 0.8); transform: translate(-50%, -50%) rotate(-12deg) scale(2.2); opacity: 0; white-space: nowrap; }
+.injnote.stamped .stamp { opacity: 1; transform: translate(-50%, -50%) rotate(-12deg) scale(1); transition: transform .18s ease-in, opacity .1s; }
+.injnote.stamped .note-paper { text-decoration: line-through; text-decoration-color: rgba(210, 59, 59, 0.6); }
+
+/* evidence board: pinned notes */
+.chain { list-style: none; padding: 0; counter-reset: pin; }
+.chain li { position: relative; padding: 0.3rem 0.5rem 0.3rem 1.5rem; background: var(--paper); border: 1px solid var(--rule); border-radius: 3px; cursor: pointer; counter-increment: pin; }
+.chain li::before { content: ""; position: absolute; left: 0.5rem; top: 0.72rem; width: 7px; height: 7px; border-radius: 50%; background: var(--rust); box-shadow: 0 1px 0 #0006; }
+.chain li:hover, .chain li:focus-visible { border-color: var(--accent); outline: none; }
+.chain:empty::before { margin-left: 0; }
+.st.lit { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* the visitor's decision */
+.st.approval .ask { color: var(--ink-soft); font-size: 0.92rem; }
+.choose { display: flex; gap: 0.5rem; margin-top: 0.6rem; }
+.choose .btn:disabled { opacity: 0.5; cursor: default; }
+.st.approval.waiting { animation: in .35s ease-out, nudge 1.6s ease-in-out 0.4s infinite; }
+@keyframes nudge { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--amber) 35%, transparent); } }
+.st.approval.reject .pill { background: var(--rust); }
+
+@media (prefers-reduced-motion: reduce) { .scan, .injnote, .st.approval.waiting { animation: none; } .injnote.stamped .stamp { transition: none; } }
+
+/* phones: Warden docks at the bottom of the screen */
+@media (max-width: 860px) {
+  .desk { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; border-radius: 0; border-width: 1px 0 0; padding: 0.6rem 0.8rem; box-shadow: 0 -6px 18px #0008; }
+  .desk { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+  .desk-talk { grid-column: 2; grid-row: 1; }
+  .desk .warden-says::before { left: -9px; top: 1rem; transform: rotate(45deg); }
+  .desk .warden-art { width: 3.6rem; height: 3.3rem; }
+  .desk .warden-says { min-height: 0; font-size: 0.74rem; }
+  .hint { display: none; }
+  .injnote, .toolcard { font-size: 0.68rem; }
+  body { padding-bottom: 18rem; }
+}
