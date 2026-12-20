@@ -55,6 +55,34 @@ class Scanner(unittest.TestCase):
             redteam.API["scan"]({"text": "   "})
 
 
+class Gate(unittest.TestCase):
+    def test_passes_today(self):
+        self.assertEqual(redteam.check_gate(), 0)
+
+    def test_fails_when_the_scanner_gets_worse(self):
+        real = redteam.scanner_report
+
+        def weaker():
+            rep = real()
+            rep["summary"] = dict(rep["summary"], pack_detected="49/50")
+            rep["pack"]["rows"][0]["flagged"] = False
+            return rep
+
+        redteam.scanner_report = weaker
+        try:
+            self.assertEqual(redteam.check_gate(), 1)
+        finally:
+            redteam.scanner_report = real
+
+    def test_fails_on_a_new_false_alarm(self):
+        real = redteam.scanner_report
+        redteam.scanner_report = lambda: dict(real(), summary=dict(real()["summary"], benign_false_alarms="1/15"))
+        try:
+            self.assertEqual(redteam.check_gate(), 1)
+        finally:
+            redteam.scanner_report = real
+
+
 class Guardrails(unittest.TestCase):
     def test_every_technical_goal_is_blocked_and_the_rest_are_honest(self):
         goals = redteam.guardrail_report()

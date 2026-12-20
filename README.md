@@ -1,5 +1,7 @@
 # secops
 
+[![Checks](https://github.com/shahalamin-ldn/secops/actions/workflows/checks.yml/badge.svg)](https://github.com/shahalamin-ldn/secops/actions/workflows/checks.yml)
+
 Small, working security tools that I build to learn defensive security, with a focus on the newest threat: attackers using AI agents, and attacks aimed at the AI agents that companies now run.
 
 Each tool has its own folder, a README that explains the idea for someone new to security, tests, and synthetic sample data only (no real logs, credentials or targets).
@@ -61,13 +63,17 @@ The [threat model](toolbox/docs/threat-model.md) of the analyst agent sets out w
 
 `python -m toolbox.mcp` makes the toolbox an MCP server, so an AI app such as Claude Desktop can work a case as a tier-1 analyst using all the tools. It goes through the same gateway rules as any agent. Every result is labelled as untrusted and checked for prompt injection, and the number of calls is capped. Setup, guardrails and manual test scenarios: [toolbox/docs/agent.md](toolbox/docs/agent.md).
 
+## Automatic checks
+
+Every push and pull request runs [`scripts/check.py`](scripts/check.py) on GitHub Actions, on Python 3.11 and 3.13: every tool's test suite (591 tests), then the AI red-team score gate, which fails if the injection scanner catches fewer attacks or raises more false alarms than the saved results. The run's page shows a table of each suite and the red-team scores. The workflow is hardened: actions pinned to exact commits, a read-only token that isn't kept on disk, no secrets and no third-party packages. Run the same checks locally with `python scripts/check.py`.
+
 ## Showcase website
 
 **https://shahalamin-ldn.github.io/secops/** runs 29 of the tools live in your browser: the tools' real Python code runs client-side through [Pyodide](https://pyodide.org), on the same synthetic sample data, with no server behind it. Rebuild it with `python site/build.py` (it writes `docs/`, which GitHub Pages serves).
 
 ## Next up
 
-All 28 original projects are built, the showcase website is live, and the Secure the AI stage has the AI red team, the MCP server scanner and the agent behaviour monitor. Next: automatic red-team checks on every change.
+All 28 original projects are built, the showcase website is live, and the Secure the AI stage has the AI red team, the MCP server scanner and the agent behaviour monitor. Every change is now checked automatically (see Automatic checks).
 
 ## Look and feel
 

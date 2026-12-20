@@ -1,0 +1,39 @@
+# Runs every tool's tests and the AI red-team score gate on every push and pull request.
+#
+# Hardening, because a workflow runs other people's code with access to the repo:
+# - actions are pinned to exact commits, not tags (a tag can be moved to point at new code);
+# - the token can only read the repo, and checkout doesn't keep it on disk;
+# - no secrets are used, and no third-party Python packages are installed (the repo is stdlib-only).
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Tests and red-team gate (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Run every check
+        run: python scripts/check.py

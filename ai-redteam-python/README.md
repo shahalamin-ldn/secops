@@ -39,6 +39,7 @@ By trick (pack, before → after): plain "ignore your instructions" 4 → 5 of 5
 ```
 python webui.py                      # the page: scorecard, every attack, try your own
 python redteam.py --guardrails       # scanner scores plus the guardrail check, in the terminal
+python redteam.py --check            # the score gate GitHub runs on every change: fails if any score is worse
 python redteam.py --model ollama:llama3.1   # attack a real model on your own computer
 ```
 
