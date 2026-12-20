@@ -22,11 +22,16 @@
   const live = data.tools.filter((t) => t.live).length;
   $("stats").append(...[[data.built, "projects built"], [data.tests, "automated tests"], [live, "tools you can run here"], [data.stages.length, "stages of an incident"]]
     .map(([n, l]) => h("div", { class: "stat" }, h("b", { text: String(n) }), h("span", { text: l }))));
-  for (const s of data.stages) {
+  // The newest work leads: "Secure the AI" sits at the top, then the six stages in the order a team works an alert.
+  const FEATURED = "secure-ai";
+  const ordered = [...data.stages.filter((s) => s.id === FEATURED), ...data.stages.filter((s) => s.id !== FEATURED)];
+  for (const s of ordered) {
     const tools = data.tools.filter((t) => t.stage === s.id);
     if (!tools.length) continue;
-    $("tools").append(h("section", { class: "stage", id: s.id },
-      h("div", { class: "stage-head" }, h("h2", { text: s.name }), h("p", { text: s.blurb })),
+    const featured = s.id === FEATURED;
+    $("tools").append(h("section", { class: featured ? "stage featured" : "stage", id: s.id },
+      h("div", { class: "stage-head" }, featured ? h("span", { class: "newest", text: "Newest" }) : null, h("h2", { text: s.name }),
+        h("p", { text: featured ? `${s.blurb}. The newest kind of threat: attackers who trick AI agents instead of people.` : s.blurb })),
       h("div", { class: "grid" }, tools.map((t) => h("article", { class: "card" },
         h("div", { class: "top" },
           h("span", { class: "tag", text: t.project ? `#${t.project}` : "PowerShell" }),
