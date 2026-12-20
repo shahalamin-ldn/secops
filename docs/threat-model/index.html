@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Threat model · Shah Al-Amin</title>
+  <meta name="description" content="An interactive threat model of an AI security analyst agent: every way it could be attacked, what stops each attack, and what is still open.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../fonts/fonts.css">
+  <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="tm.css">
+  <script src="tm.js" defer></script>
+</head>
+<body>
+  <header class="tm-head">
+    <a class="back" href="../">Back to all the tools</a>
+    <h1>How could someone attack the AI analyst?</h1>
+    <p class="lede">A threat model is a burglar's survey of your own house, done before the burglar does it. This one covers the AI analyst agent: every part of it, every way in, what stops each attack, and what is still open. Click any part of the diagram.</p>
+    <p class="small" id="asof"></p>
+  </header>
+
+  <section class="tm-filters" aria-label="Filter by status">
+    <div class="filters" id="filters" role="group"></div>
+  </section>
+
+  <main class="tm-main">
+    <section class="tm-diagram" aria-label="The agent and its trust boundaries">
+      <div id="diagram"></div>
+      <p class="small legend">Dashed lines are <b>trust boundaries</b>: where data crosses from something trusted less to something trusted more. Most attacks cross one. A part's outline shows its weakest threat.</p>
+    </section>
+    <aside class="tm-panel" id="panel" aria-live="polite"></aside>
+  </main>
+
+  <section class="tm-list" aria-label="Every threat">
+    <h2>Every threat</h2>
+    <div id="list"></div>
+  </section>
+
+  <footer class="tm-foot small">
+    <p>Generated from <a href="https://github.com/shahalamin-ldn/secops/blob/main/toolbox/docs/threat-model.md">toolbox/docs/threat-model.md</a> each time the site is built, so the page and the document always agree. Frameworks: OWASP Top 10 for LLM Applications 2026, MITRE ATLAS. See also the <a href="../system-card/">AI system card</a> and the <a href="../agent/">replay of the agent at work</a>.</p>
+  </footer>
+</body>
+</html>

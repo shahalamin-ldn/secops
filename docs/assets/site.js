@@ -32,6 +32,8 @@
     $("tools").append(h("section", { class: featured ? "stage featured" : "stage", id: s.id },
       h("div", { class: "stage-head" }, featured ? h("span", { class: "newest", text: "Newest" }) : null, h("h2", { text: s.name }),
         h("p", { text: featured ? `${s.blurb}. The newest kind of threat: attackers who trick AI agents instead of people.` : s.blurb })),
+      featured ? h("p", { class: "more" }, "Also: ", h("a", { href: "threat-model/", text: "the interactive threat model" }), " \u00b7 ",
+        h("a", { href: "system-card/", text: "the AI system card" }), " \u00b7 ", h("a", { href: "agent/", text: "watch the AI analyst" })) : null,
       h("div", { class: "grid" }, tools.map((t) => h("article", { class: "card" },
         h("div", { class: "top" },
           h("span", { class: "tag", text: t.project ? `#${t.project}` : "PowerShell" }),

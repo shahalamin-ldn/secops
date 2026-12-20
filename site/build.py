@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -136,6 +137,17 @@ def build() -> None:
     (OUT / "assets" / "tools.json").write_text(json.dumps(data, indent=1), encoding="utf-8")
     shutil.copy(SITE / "index.html", OUT / "index.html")
     shutil.copytree(SITE / "agent", OUT / "agent")  # analyst agent replay
+    # The threat model and the system card are built from the repo's own docs, so page and doc always agree.
+    sys.path.insert(0, str(SITE))
+    import mdlite
+    shutil.copytree(SITE / "threat-model", OUT / "threat-model")
+    tm = mdlite.threats((REPO / "toolbox" / "docs" / "threat-model.md").read_text(encoding="utf-8"))
+    (OUT / "threat-model" / "threats.json").write_text(json.dumps(tm, ensure_ascii=False, indent=1), encoding="utf-8")
+    shutil.copytree(SITE / "system-card", OUT / "system-card")
+    card = mdlite.to_html((REPO / "toolbox" / "docs" / "system-card.md").read_text(encoding="utf-8"),
+                          {"threat-model.md": "../threat-model/"})
+    page = OUT / "system-card" / "index.html"
+    page.write_text(page.read_text(encoding="utf-8").replace("{{CARD}}", card), encoding="utf-8")
     (OUT / ".nojekyll").write_text("", encoding="utf-8")  # serve files as they are
     print(f"Built {len(tools)} tool cards ({sum(t['live'] for t in tools)} live) and {len(copied)} Python/data files into docs/.")
 

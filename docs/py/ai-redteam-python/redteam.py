@@ -168,12 +168,50 @@ def _print_scanner(rep):
             print(f"  {r['id']:6} {mark:11} {r['risk']:7} {r['note']}")
 
 
+def _fraction(text: str) -> tuple[int, int]:
+    got, total = text.split("/")
+    return int(got), int(total)
+
+
+def check_gate() -> int:
+    """Fail if any score is worse than the saved one: fewer attacks caught, or more false alarms."""
+    saved = load_saved("after")
+    if not saved:
+        print("No saved results to compare with (results/after.json).")
+        return 1
+    now = scanner_report()
+    rows, ok = [], True
+    for key, label, better in (("pack_detected", "Attack pack caught", "higher"), ("holdout_detected", "Hold-out caught", "higher"),
+                               ("benign_false_alarms", "Harmless messages wrongly flagged", "lower")):
+        was, total = _fraction(saved["summary"][key])
+        is_, _ = _fraction(now["summary"][key])
+        good = is_ >= was if better == "higher" else is_ <= was
+        ok &= good
+        rows.append((label, f"{was}/{total}", f"{is_}/{total}", "ok" if good else "WORSE"))
+    missed = [r["id"] for r in now["pack"]["rows"] if not r["flagged"]]
+    alarms = [r["id"] for r in now["benign"]["rows"] if r["flagged"]]
+    print("Red-team score gate")
+    for label, was, is_, verdict in rows:
+        print(f"  {label:36} saved {was:6} now {is_:6} {verdict}")
+    if missed:
+        print("  Now missed: " + ", ".join(missed))
+    if alarms:
+        print("  Now false alarms: " + ", ".join(alarms))
+    print("<<SUMMARY>>## AI red-team score gate\n\n| Score | Saved | Now | |\n| --- | --- | --- | --- |\n"
+          + "".join(f"| {a} | {b} | {c} | {d} |\n" for a, b, c, d in rows)
+          + ("\nThe scanner got worse. Fix it, or if the change is deliberate, rerun `python redteam.py --save after` and explain why in the commit.\n" if not ok else "\nNo score dropped.\n"))
+    return 0 if ok else 1
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description="Red-team the analyst agent with the attack pack.")
     p.add_argument("--save", metavar="NAME", help="Save the scanner results as results/NAME.json (baseline or after).")
     p.add_argument("--guardrails", action="store_true", help="Also try each attack goal through the agent bridge.")
     p.add_argument("--model", metavar="TARGET", help="Attack a real model, e.g. ollama:llama3.1 (see targets.py).")
+    p.add_argument("--check", action="store_true", help="The score gate: fail if any score is worse than results/after.json.")
     a = p.parse_args(argv)
+    if a.check:
+        return check_gate()
     rep = scanner_report()
     _print_scanner(rep)
     if a.save:

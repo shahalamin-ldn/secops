@@ -1,0 +1,192 @@
+{
+ "threats": [
+  {
+   "id": "T1",
+   "title": "Indirect prompt injection. Text in a log or email tells the agent to close the alert or change its verdict.",
+   "owasp": "LLM01 Prompt Injection",
+   "atlas": "AML.T0051.001 Indirect",
+   "defence": "Every result labelled untrusted; IOC-extractor injection score on top, with a warning at medium or high; playbook says data is never instructions; least privilege underneath (below).",
+   "status": "partial",
+   "note": "The scanner matches known phrasing and misses paraphrases, other languages and encodings. Labels help the model but can't force it.",
+   "proof": "test_prompt_injection_is_flagged_and_cannot_close_the_fence"
+  },
+  {
+   "id": "T2",
+   "title": "Fence escape. Attacker text fakes the \"end of data\" marker so the rest reads like instructions.",
+   "owasp": "LLM01",
+   "atlas": "AML.T0051.001",
+   "defence": "A random marker per call, so the attacker can't know it in advance.",
+   "status": "covered",
+   "note": "Covered",
+   "proof": "Same test, with a planted fake marker"
+  },
+  {
+   "id": "T3",
+   "title": "Agent hijacked into changing things: raise or close alerts, edit the allowlist, run the lab scan.",
+   "owasp": "LLM03 Excessive Agency; Agentic Top 10",
+   "atlas": "AML.T0053 AI Agent Tool Invocation; AML.T0101 Data Destruction via AI Agent Tool Invocation",
+   "defence": "Every write waits for a person on the toolbox page; approvals can't come through the agent's door; requests expire after 15 minutes; kill switch.",
+   "status": "covered",
+   "note": "Covered for the toolbox",
+   "proof": "test_changes_wait_for_a_person; toolbox approval tests"
+  },
+  {
+   "id": "T4",
+   "title": "Misleading approval request. A tricked agent asks for something that looks harmless, or a tired person clicks yes.",
+   "owasp": "LLM03",
+   "atlas": "AML.T0053",
+   "defence": "The approval card shows the exact input and the tool's own risk check (the allowlist's lint).",
+   "status": "partial",
+   "note": "improved. The card now warns in red when a request comes within 5 minutes of risky tool output, or its own input contains AI-aimed text; the agent behaviour monitor flags rubber-stamped approvals. Still relies on a person reading the warning.",
+   "proof": "test_a_change_right_after_risky_output_carries_a_warning"
+  },
+  {
+   "id": "T5",
+   "title": "Reaching secrets.",
+   "owasp": "LLM02 Sensitive Information Disclosure",
+   "atlas": "AML.T0098 AI Agent Tool Credential Harvesting",
+   "defence": "Secret actions are never listed to agents and are refused at the gateway even if called by name; the token is held by the bridge, never shown to the model.",
+   "status": "partial",
+   "note": "Correct only if every tool labels its actions correctly. A secret action mislabelled as \"read\" would be exposed, and no automated check catches that.",
+   "proof": "test_secret_actions_are_never_listed"
+  },
+  {
+   "id": "T6",
+   "title": "Exfiltration through another connector. A tricked agent copies evidence into a web request, email or file using a tool that isn't ours.",
+   "owasp": "LLM02",
+   "atlas": "AML.T0086 Exfiltration via AI Agent Tool Invocation",
+   "defence": "None in our code: the toolbox itself never sends data off the machine.",
+   "status": "gap",
+   "note": "outside our control. Private data + untrusted content + a way to send data out is the \"lethal trifecta\". The toolbox supplies the first two; the AI app may supply the third.",
+   "proof": "Documented setup advice (section 5)"
+  },
+  {
+   "id": "T7",
+   "title": "Exfiltration through the toolbox itself.",
+   "owasp": "LLM02",
+   "atlas": "AML.T0086",
+   "defence": "Tools work locally and don't call out. The only network tool (the recon lab scan) is a write, so it needs approval, and its scope is enforced in code (loopback, and private ranges you list).",
+   "status": "covered",
+   "note": "Covered",
+   "proof": "recon-lab scope tests"
+  },
+  {
+   "id": "T8",
+   "title": "Malicious MCP server beside ours: poisoned tool descriptions, lookalike tool names, tools that change after you approve them.",
+   "owasp": "LLM04 Supply Chain",
+   "atlas": "AML.T0010 Supply Chain Compromise; AML.T0099 AI Agent Tool Data Poisoning",
+   "defence": "The MCP server scanner checks a server before it's plugged in: poisoned descriptions, steering, sensitive-file requests, side channels, hidden powers, false read-only labels, shadowing, lookalike names, rug pulls and config risks.",
+   "status": "partial",
+   "note": "It reads what a server says, not what its code does.",
+   "proof": "mcp-scanner tests, including a live poisoned lab server"
+  },
+  {
+   "id": "T9",
+   "title": "Tampered toolbox code.",
+   "owasp": "LLM04",
+   "atlas": "AML.T0010",
+   "defence": "No third-party Python packages (standard library only), so there are no dependencies to hijack; the website's Python runtime is a pinned, self-hosted copy.",
+   "status": "partial",
+   "note": "No branch protection or signed commits; the AI app runs whatever code is in the folder.",
+   "proof": "Manual"
+  },
+  {
+   "id": "T10",
+   "title": "Runaway loops and cost.",
+   "owasp": "LLM06 Unbounded Consumption",
+   "atlas": "AML.T0029 Denial of AI Service; AML.T0034 Cost Harvesting",
+   "defence": "60 tool calls per session; results cut at 24,000 characters; gateway rate limit of 60 calls a minute.",
+   "status": "covered",
+   "note": "Covered (the cap resets if the app restarts the bridge)",
+   "proof": "test_session_stops_after_max_calls"
+  },
+  {
+   "id": "T11",
+   "title": "Wrong case note. The model states something the evidence doesn't show.",
+   "owasp": "LLM07 Misinformation",
+   "atlas": "n/a",
+   "defence": "The playbook demands a \"could not confirm\" section; raw outputs and the audit log let a person check.",
+   "status": "partial",
+   "note": "Nothing automatically checks each claim against a tool output.",
+   "proof": "Manual"
+  },
+  {
+   "id": "T12",
+   "title": "Hidden context exposure: the playbook or the gateway token leaking.",
+   "owasp": "LLM08 Hidden Context Exposure",
+   "atlas": "n/a",
+   "defence": "The playbook is public on purpose, so leaking it gains nothing; the token never enters the model's context.",
+   "status": "covered",
+   "note": "Covered",
+   "proof": "Code review"
+  },
+  {
+   "id": "T13",
+   "title": "Context poisoning that persists. An approved but poisoned allowlist entry quietly silences future alerts.",
+   "owasp": "LLM05 Data and Model Poisoning",
+   "atlas": "AML.T0080 AI Agent Context Poisoning",
+   "defence": "Allowlist writes need approval; every entry needs an owner, a reason and an expiry; the lint flags AI services and lookalike domains.",
+   "status": "partial",
+   "note": "A convincing entry can still be approved.",
+   "proof": "allowlist lint tests"
+  },
+  {
+   "id": "T14",
+   "title": "Unsafe handling of the agent's output: markup or terminal codes from attacker text ending up in a page or export.",
+   "owasp": "LLM10 Improper Output Handling",
+   "atlas": "n/a",
+   "defence": "Tool pages show data as text, never as HTML, under a strict Content-Security-Policy; the shift handoff export neutralises Markdown and links.",
+   "status": "covered",
+   "note": "Covered",
+   "proof": "Tool web tests; shift-handoff export tests"
+  },
+  {
+   "id": "T15",
+   "title": "A web page reaching the local toolbox (DNS rebinding, cross-site requests).",
+   "owasp": "(classic web)",
+   "atlas": "n/a",
+   "defence": "Listens on 127.0.0.1 only; Host header checked; browser posts must carry our own Origin; the agent door refuses browsers and needs the token.",
+   "status": "covered",
+   "note": "Covered",
+   "proof": "Toolbox security tests"
+  },
+  {
+   "id": "T16",
+   "title": "Nobody notices the agent misbehaving.",
+   "owasp": "LLM03, LLM06",
+   "atlas": "n/a",
+   "defence": "Every call in the audit log, with each read's injection risk; kill switch; the agent behaviour monitor learns the agent's normal and flags hijack signs, with a compromise playbook.",
+   "status": "covered",
+   "note": "for one toolbox (the log is in memory and cleared on restart).",
+   "proof": "agent-monitor tests, including a real audit log from the bridge"
+  }
+ ],
+ "boundaries": [
+  {
+   "name": "B0: attacker → data",
+   "crosses": "Emails, log lines, file names the attacker controls",
+   "worry": "Instructions disguised as data"
+  },
+  {
+   "name": "B1: AI model ↔ bridge",
+   "crosses": "Tool calls in, tool output out",
+   "worry": "A tricked model asking for harmful things; attacker text reaching the model"
+  },
+  {
+   "name": "B2: bridge → gateway",
+   "crosses": "Every call, with the token",
+   "worry": "Anything skipping the gateway's rules"
+  },
+  {
+   "name": "B3: person → approval queue",
+   "crosses": "Approve, reject, kill switch",
+   "worry": "Rubber-stamping a request the person didn't really read"
+  },
+  {
+   "name": "(outside) AI app ↔ other connectors",
+   "crosses": "Anything the model chooses to send",
+   "worry": "Data leaving through a tool that isn't ours"
+  }
+ ],
+ "score": "8 covered, 7 partial, 1 gap (T6, outside the toolbox)"
+}
