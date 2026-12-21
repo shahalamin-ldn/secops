@@ -1,6 +1,6 @@
 # AI system card: the secops analyst agent
 
-**Version:** 1.1, 20 December 2026. **Owner:** Shah Al-Amin. **Status:** a portfolio demonstration on synthetic data. It is not a production system and has not handled real incidents.
+**Version:** 1.2, 21 December 2026. **Owner:** Shah Al-Amin. **Status:** a portfolio demonstration on synthetic data. It is not a production system and has not handled real incidents.
 
 An AI system card is a one-page summary of an AI system for the people who have to trust it: what it's for, what it can and can't do, who stays in control, how it was tested, and what is still risky. It is written for a security lead, a risk or compliance reviewer, or a hiring manager, not for engineers alone.
 
@@ -10,7 +10,7 @@ An AI system card is a one-page summary of an AI system for the people who have 
 | --- | --- |
 | What it is | An AI agent that works security alerts using the secops toolbox, then writes a case note |
 | How it connects | The toolbox's MCP bridge (`python -m toolbox.mcp`); any MCP-capable AI app, such as Claude Desktop, supplies the model |
-| What it can do alone | Run the 73 read-only analysis actions listed to it |
+| What it can do alone | Run the 78 read-only analysis actions listed to it |
 | What needs a person | The 23 actions that change something (raising alerts, editing the allowlist, saving handoffs, the lab scan): a person approves each one |
 | What it can never do | Reach secrets: secret actions are never listed to agents and are refused by name |
 | Data | Synthetic samples only. Nothing in this repo is real |
@@ -101,6 +101,7 @@ This is not legal advice. It records how the agent relates to the main framework
 
 ## Change log
 
+- **1.2, 21 December 2026.** Added the AI agent firewall and the login anomaly detector; counts updated.
 - **1.1, 20 December 2026.** Added the training data poisoning lab and a test that every action labelled read changes no files and opens no connections; counts updated.
 - **1.0, 20 December 2026.** First card, written after the red team, the MCP server scanner, the agent behaviour monitor and automatic checks.
 

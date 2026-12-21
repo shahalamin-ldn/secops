@@ -1,0 +1,79 @@
+{
+  "id": "login-anomaly",
+  "name": "Login anomaly detector",
+  "project": 34,
+  "stage": "detect",
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "summary": "Version 1 is the classic rule: 5 failed logins for one user in one clock hour. Version 2 adds what that misses: rolling windows, guessed passwords, spraying, credential stuffing, MFA fatigue, impossible travel, machine-speed and low-and-slow attacks, grouped into scored incidents with ATT&CK labels.",
+  "actions": [
+    {
+      "name": "analyse",
+      "effect": "read",
+      "description": "Check a login log (CSV: timestamp, username, result) for users with too many failed logins in one clock hour. Saves nothing.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "csv": {
+            "type": "string",
+            "maxLength": 500000
+          },
+          "threshold": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 50
+          }
+        },
+        "required": [
+          "csv"
+        ],
+        "additionalProperties": false
+      },
+      "probe": {
+        "csv": "timestamp,username,result\n2026-12-21 09:00:00,a,failure\n"
+      }
+    },
+    {
+      "name": "detect",
+      "effect": "read",
+      "description": "Version 2: check a login log (timestamp, username, result, source_ip, country, user_agent) for brute force, spraying, stuffing, MFA fatigue, impossible travel and automated attacks; returns scored incidents. Saves nothing.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "csv": {
+            "type": "string",
+            "maxLength": 2000000
+          },
+          "allowlist": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "maxItems": 50
+          }
+        },
+        "required": [
+          "csv"
+        ],
+        "additionalProperties": false
+      },
+      "probe": {
+        "csv": "timestamp,username,result,source_ip,country,user_agent\n2026-12-21 09:00:00,a,failure,192.0.2.1,GB,x\n"
+      }
+    },
+    {
+      "name": "sample",
+      "effect": "read",
+      "description": "The made-up version 2 sample log: a normal week, then one day with nine planted attacks.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "probe": {}
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+timestamp,username,result
+2026-12-21 08:58:12,priya.shah,success
+2026-12-21 09:02:41,tom.baker,success
+2026-12-21 09:14:03,jonas.ek,failure
+2026-12-21 09:14:22,jonas.ek,failure
+2026-12-21 09:15:10,jonas.ek,failure
+2026-12-21 09:16:47,jonas.ek,failure
+2026-12-21 09:18:05,jonas.ek,failure
+2026-12-21 09:21:33,aisha.khan,failure
+2026-12-21 09:22:01,aisha.khan,success
+2026-12-21 09:40:19,mei.chen,success
+2026-12-21 10:05:55,tom.baker,failure
+2026-12-21 10:06:30,tom.baker,success
+2026-12-21 10:31:12,priya.shah,success
+2026-12-21 11:47:08,owen.price,failure
+2026-12-21 11:47:40,owen.price,failure
+2026-12-21 11:48:02,owen.price,success
+2026-12-21 13:12:44,mei.chen,success
+2026-12-21 14:59:58,aisha.khan,success

@@ -1,0 +1,30 @@
+textarea { width: 100%; box-sizing: border-box; font: 0.85rem/1.5 var(--mono); background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-radius: 4px; padding: 0.6rem; margin: 1rem 0 0.6rem; resize: vertical; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 0.6rem; margin-bottom: 1rem; }
+.tile { background: var(--panel); border: 1px solid var(--rule); border-left: 4px solid var(--rule); border-radius: 6px; padding: 0.6rem 0.8rem; display: grid; }
+.tile b { font: 700 1.5rem var(--serif); }
+.tile span { color: var(--ink-soft); font-size: 0.82rem; }
+.tile.bad { border-left-color: var(--rust); }
+.main > .panel { margin-bottom: 1rem; }
+.alert { display: grid; gap: 0.15rem; border: 1px solid var(--rule); border-left: 4px solid var(--rust); background: var(--rust-wash); border-radius: 6px; padding: 0.6rem 0.8rem; margin-top: 0.5rem; }
+.alert.miss { border-left-color: var(--amber); background: var(--amber-wash); }
+.alert b { font-family: var(--mono); }
+
+h2.ver { margin: 1.4rem 0 0.2rem; }
+.v2 { padding: 0.5rem 1.5rem 3rem; border-top: 1px solid var(--rule); }
+.v2 h3 { margin: 1.2rem 0 0.2rem; font-size: 1rem; }
+.compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.6rem; margin-top: 1rem; }
+.side { display: grid; background: var(--panel); border: 1px solid var(--rule); border-left: 4px solid var(--amber); border-radius: 6px; padding: 0.6rem 0.8rem; }
+.side.good { border-left-color: var(--accent); }
+.side b { font: 700 1.5rem var(--serif); }
+.side span { font-size: 0.82rem; color: var(--ink-soft); }
+.incident { border: 1px solid var(--rule); border-left: 4px solid var(--amber); border-radius: 6px; background: var(--panel); margin-top: 0.5rem; }
+.incident.high, .incident.critical { border-left-color: var(--rust); }
+.incident summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.7rem; padding: 0.6rem 0.8rem; cursor: pointer; }
+.incident .score { font: 700 1.2rem var(--mono); min-width: 2.2rem; }
+.incident .sev { font: 600 0.72rem var(--mono); text-transform: uppercase; color: var(--rust); }
+.incident.medium .sev { color: var(--amber); }
+.incident .ttl { flex: 1 1 18rem; font-weight: 600; }
+.incident .chips { display: flex; flex-wrap: wrap; gap: 0.3rem; flex-basis: 100%; }
+.chip { font: 0.72rem var(--mono); border: 1px solid var(--rule); border-radius: 3px; padding: 0 0.35rem; color: var(--ink-soft); }
+.incident .body { padding: 0 0.9rem 0.8rem; border-top: 1px solid var(--rule); }
+.finding ul { margin: 0.2rem 0 0.6rem; padding-left: 1.2rem; }

@@ -98,6 +98,18 @@
    "red": false
   },
   {
+   "id": "login-anomaly",
+   "name": "Login anomaly detector",
+   "project": 34,
+   "stage": "detect",
+   "summary": "Version 1 is the classic rule: 5 failed logins for one user in one clock hour. Version 2 adds what that misses: rolling windows, guessed passwords, spraying, credential stuffing, MFA fatigue, impossible travel, machine-speed and low-and-slow attacks, grouped into scored incidents with ATT&CK labels.",
+   "plain": "Counts wrong passwords per person per hour and raises the alarm at five, then catches the attacks that rule misses: guessed passwords, one address trying every account, impossible travel and attackers pacing themselves to stay under the limit.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/login-anomaly-python",
+   "live": true,
+   "shot": "shots/login-anomaly.png",
+   "red": false
+  },
+  {
    "id": "new-destinations",
    "name": "New outbound IP and domain tracker",
    "project": 6,
@@ -461,6 +473,6 @@
  "github": "https://github.com/shahalamin-ldn/secops",
  "email": "shahalamin.sa@gmail.com",
  "linkedin": "https://www.linkedin.com/in/shahalamin0904/",
- "tests": 638,
- "built": 33
+ "tests": 677,
+ "built": 34
 }
