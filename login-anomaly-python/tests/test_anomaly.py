@@ -106,6 +106,49 @@ class Rules(unittest.TestCase):
         self.assertEqual(set(RESULT["version1"]["users"]), {"jonas.ek", "tom.baker", "svc-backup"})
 
 
+class RandomLogs(unittest.TestCase):
+    def test_finds_nearly_everything_with_no_false_alarms(self):
+        found = total = 0
+        for seed in range(60):
+            s = anomaly.random_sample(seed)
+            m = anomaly.mark(anomaly.detect(s["csv"]), s["key"])
+            found, total = found + m["found"], total + m["total"]
+            self.assertEqual(m["false_alarms"], [], seed)
+        self.assertGreaterEqual(found / total, 0.97)
+
+    def test_same_seed_same_log_and_some_logs_are_quiet(self):
+        self.assertEqual(anomaly.random_sample(5), anomaly.random_sample(5))
+        self.assertTrue(any(not anomaly.random_sample(s)["key"] for s in range(40)))
+
+    def test_fixed_sample_answer_key(self):
+        m = anomaly.mark(RESULT, anomaly._sample_key())
+        self.assertEqual((m["found"], m["total"], m["false_alarms"]), (9, 9, []))
+
+
+class OtherLogFormats(unittest.TestCase):
+    ENTRA = ("Date (UTC),Request ID,User,Username,Status,IP address,Location,User agent\n"
+             + "".join(f"2026-12-21T09:1{i}:00Z,r,Jonas Ek,jonas@contoso.example,Failure,203.0.113.5,\"Moscow, Moscow, RU\",Firefox\n" for i in range(6))
+             + "2026-12-21T09:20:00.123Z,r,Jonas Ek,jonas@contoso.example,Success,203.0.113.5,\"Moscow, Moscow, RU\",Firefox\n"
+             + "2026-12-21T09:21:00Z,r,A B,ab@contoso.example,Interrupted,192.0.2.1,\"London, England, GB\",Edge\n")
+
+    def test_reads_an_entra_style_export(self):
+        r = anomaly.detect(self.ENTRA)
+        self.assertEqual(r["read"]["columns"]["username"], "Username")   # not the display-name column
+        self.assertEqual(r["read"]["columns"]["country"], "Location")
+        self.assertEqual(r["read"]["skipped"], 1)                        # "Interrupted" is neither
+        self.assertIn("guessed-it", by_rule(r))
+
+    def test_three_columns_are_enough(self):
+        rows = "timestamp,username,result\n" + "".join(f"2026-12-21 09:0{i}:00,a,failure\n" for i in range(5))
+        r = anomaly.detect(rows)
+        self.assertEqual(r["read"]["missing"], ["source_ip", "country", "user_agent"])
+        self.assertIn("brute-force", by_rule(r))
+
+    def test_explains_a_file_it_cannot_read(self):
+        with self.assertRaisesRegex(ValueError, "couldn't find a column for"):
+            anomaly.detect("when,who\n1,2\n")
+
+
 class Inputs(unittest.TestCase):
     def test_rejects_bad_logs(self):
         for text in ("a,b\n1,2\n", HEADER + "nope,a,failure,1.2.3.4,GB,x\n", HEADER + "2026-12-21 09:00:00,a,maybe,1.2.3.4,GB,x\n"):
@@ -115,6 +158,11 @@ class Inputs(unittest.TestCase):
     def test_web_api(self):
         self.assertEqual(webui.run_action("detect", {"csv": SAMPLE})[0], 200)
         self.assertEqual(webui.run_action("sample", {})[0], 200)
+        self.assertEqual(webui.run_action("random", {"seed": 3})[0], 200)
+        self.assertEqual(webui.run_action("random", {"seed": -1})[0], 400)
+        s = anomaly.random_sample(3)
+        self.assertEqual(webui.run_action("mark", {"csv": s["csv"], "key": s["key"]})[0], 200)
+        self.assertEqual(webui.run_action("mark", {"csv": s["csv"], "key": "nope"})[0], 400)
         for body in ({}, {"csv": SAMPLE, "allowlist": "svc"}, {"csv": SAMPLE, "allowlist": ["x" * 65]}):
             self.assertEqual(webui.run_action("detect", body)[0], 400, body)
 

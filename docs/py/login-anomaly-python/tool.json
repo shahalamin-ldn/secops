@@ -38,7 +38,7 @@
     {
       "name": "detect",
       "effect": "read",
-      "description": "Version 2: check a login log (timestamp, username, result, source_ip, country, user_agent) for brute force, spraying, stuffing, MFA fatigue, impossible travel and automated attacks; returns scored incidents. Saves nothing.",
+      "description": "Version 2: check a login log for brute force, spraying, stuffing, MFA fatigue, impossible travel and automated attacks; returns scored incidents. Needs a time, username and result column; IP, country and device are optional, and common export column names (e.g. Entra ID sign-in logs) are recognised. Saves nothing.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -74,6 +74,55 @@
         "additionalProperties": false
       },
       "probe": {}
+    },
+    {
+      "name": "random",
+      "effect": "read",
+      "description": "Make a new random made-up log with a surprise mix of attacks (possibly none) and its answer key.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          }
+        },
+        "additionalProperties": false
+      },
+      "probe": {
+        "seed": 7
+      }
+    },
+    {
+      "name": "mark",
+      "effect": "read",
+      "description": "Run the detector on a log and mark it against the answer key the randomiser returned: found, missed and false alarms.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "csv": {
+            "type": "string",
+            "maxLength": 2000000
+          },
+          "key": {
+            "type": "array",
+            "maxItems": 20
+          },
+          "allowlist": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "csv",
+          "key"
+        ],
+        "additionalProperties": false
+      },
+      "probe": {
+        "csv": "timestamp,username,result\n2026-12-21 09:00:00,a,failure\n",
+        "key": []
+      }
     }
   ]
 }

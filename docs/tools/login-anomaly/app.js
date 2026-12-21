@@ -7,10 +7,35 @@ const NAMES = {
   "machine-speed": "Machine rhythm", "low-and-slow": "Low and slow", "mfa-fatigue": "MFA fatigue", "new-country": "New country",
   "new-device": "New device", "impossible-travel": "Impossible travel", "odd-hours": "Odd hours", "text-aimed-at-ai": "Text aimed at AI",
 };
+// The answer key for whatever log is in the box, if we made it (sample or randomised).
+let answerKey = null, keyedCsv = null, defaultCsv = null;
 async function loadSample2() {
   // A plain file, so it appears straight away (no need to wait for Python to start).
   const r = await fetch("sample.txt");
   $("csv2").value = r.ok ? await r.text() : (await call("sample", {})).csv;
+  defaultCsv = $("csv2").value;
+}
+const TYPES = { "guessed-it": "Brute force that worked", "impossible-travel": "Impossible travel", "password-spraying": "Password spraying",
+  "spray-succeeded": "Spray succeeded", "distributed-brute-force": "Distributed brute force", "low-and-slow": "Low and slow",
+  "mfa-fatigue": "MFA fatigue", "credential-stuffing": "Credential stuffing", "text-aimed-at-ai": "Text aimed at AI" };
+function showKey(m) {
+  $("key-panel").hidden = false;
+  put($("key"), [
+    h("div", { class: "tiles" }, tile(`${m.found}/${m.total}`, "hidden attacks found", m.found < m.total ? "bad" : ""),
+      tile(m.false_alarms.length, "false alarms", m.false_alarms.length ? "bad" : "")),
+    m.total ? h("ul", { class: "keylist" }, m.hidden.map((k) => h("li", { class: k.found ? "hit" : "miss" },
+      h("b", { text: k.found ? "Found" : "Missed" }), h("span", { text: ` ${TYPES[k.type] || k.type}: ${k.detail}` }))))
+      : h("p", { text: "Nothing was hidden in this one: a quiet week. The right answer is no incidents." }),
+    m.false_alarms.length ? h("p", { class: "small", text: `False alarms: ${m.false_alarms.join("; ")}` }) : null]);
+}
+function showRead(r) {
+  const own = keyedCsv === null || $("csv2").value !== keyedCsv;
+  $("read-panel").hidden = !own;
+  if (!own) return;
+  const c = r.read.columns;
+  put($("readout"), [h("ul", {}, Object.entries(c).map(([ours, theirs]) => h("li", { text: `${ours} \u2190 your column "${theirs}"` }))),
+    r.read.missing.length ? h("p", { class: "small", text: `Not in your file: ${r.read.missing.join(", ")}. Checks that need them (spraying, travel, devices) are skipped.` }) : null,
+    r.read.skipped ? h("p", { class: "small", text: `${r.read.skipped} line(s) skipped because the result was neither a success nor a failure (for example "Interrupted").` }) : null]);
 }
 function incident(i, names) {
   return h("details", { class: `incident ${i.severity}` },
@@ -29,7 +54,10 @@ function incident(i, names) {
 async function run2() {
   $("msg2").textContent = "Checking…";
   try {
-    if (!$("csv2").value.trim()) await loadSample2();
+    if (!$("csv2").value.trim()) { $("msg2").textContent = "The box is empty: paste a log, upload one, or press Randomise log."; return; }
+    if (answerKey === null && defaultCsv !== null && $("csv2").value === defaultCsv) {
+      answerKey = (await call("sample", {})).key; keyedCsv = defaultCsv;
+    }
     const r = await call("detect", { csv: $("csv2").value });
     $("out2").hidden = false;
     put($("compare"), [
@@ -40,12 +68,33 @@ async function run2() {
     put($("notes2"), r.notes.length ? [h("h3", { text: "Noted, not raised" }),
       h("p", { class: "small", text: "Weak signals on their own. Worth knowing, not worth waking anyone up for." }),
       r.notes.map((n) => h("p", { text: n.title }))] : null);
+    $("key-panel").hidden = true;
+    if (answerKey && $("csv2").value === keyedCsv) showKey(await call("mark", { csv: $("csv2").value, key: answerKey }));
+    showRead(r);
     $("msg2").textContent = "";
-  } catch (e) { $("msg2").textContent = e.message; }
+  } catch (e) { $("msg2").textContent = e.message; $("out2").hidden = true; }
 }
 $("run2").addEventListener("click", run2);
-$("load2").addEventListener("click", () => loadSample2().then(() => {
-  $("out2").hidden = true;
-  $("msg2").textContent = "Sample loaded: a normal week, then a day with nine attacks. Press Find the attacks.";
-}).catch((e) => { $("msg2").textContent = e.message; }));
+$("random2").addEventListener("click", async () => {
+  try {
+    $("msg2").textContent = "Making a new company…";
+    const r = await call("random", {});
+    $("csv2").value = r.csv; answerKey = r.key; keyedCsv = r.csv;
+    $("out2").hidden = true;
+    $("msg2").textContent = "New log ready, with a surprise mix of attacks (maybe none). Press Find the attacks.";
+  } catch (e) { $("msg2").textContent = e.message; }
+});
+$("clear2").addEventListener("click", () => {
+  $("csv2").value = ""; answerKey = null; keyedCsv = null; $("out2").hidden = true;
+  $("msg2").textContent = "Cleared. Paste your log (CSV) into the box, then press Find the attacks.";
+  $("csv2").focus();
+});
+$("file2").addEventListener("change", async () => {
+  const f = $("file2").files[0];
+  if (!f) return;
+  if (f.size > 2_000_000) { $("msg2").textContent = "That file is over 2 MB. Try a smaller export."; return; }
+  $("csv2").value = await f.text(); answerKey = null; keyedCsv = null; $("out2").hidden = true;
+  $("msg2").textContent = `Loaded ${f.name}. Press Find the attacks.`;
+  $("file2").value = "";
+});
 loadSample2().catch(() => {});

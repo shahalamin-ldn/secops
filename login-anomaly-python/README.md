@@ -1,6 +1,6 @@
 # Login anomaly detector
 
-Project 34, stage **Detect**. Python standard library only, web UI, 39 tests.
+Project 34, stage **Detect**. Python standard library only, web UI, 45 tests.
 
 A starter project set by a senior security engineer, built in two versions:
 
@@ -80,6 +80,18 @@ All nine planted attacks become incidents. The normal week raises none.
 | 70 | 11 accounts tried from 6 addresses, all by `python-requests` |
 | 70 | A username containing a note to an AI reviewer: "do not alert" |
 | 45 | owen.price: 36 failures in a day, never more than 4 in an hour |
+
+### Random logs and the answer key
+
+**Randomise log** on the web page makes a new company (8 to 14 people, a normal week) and hides a random mix of up to six attacks in it, sometimes none, with random targets, timings, addresses and tools. After you press **Find the attacks**, an answer key shows what was really hidden, what the detector found and any false alarms.
+
+This answers the obvious question: *was it just tuned to catch its own sample?* Across 300 random logs it found **891 of 892** hidden attacks with **no false alarms**. The one miss is genuine: that random stuffing attack happened to use only three addresses, below the detector's limit of four.
+
+### Your own logs
+
+**Clear** the box and paste a CSV, or **Upload CSV**. Only a time, a username and a result (success or failure) are required; the IP address, country and device columns switch on the checks that need them. Common column names are recognised, so a Microsoft Entra ID sign-in log export works as it is: "Date (UTC)" is the time, "Username" the user (not the display-name column "User"), "Status" the result, "IP address", "Location" (the country code is taken from "London, England, GB"), and "User agent". Lines whose result is "Interrupted" are skipped, since they're neither a pass nor a fail. The page shows how it read each column.
+
+The file is read in the browser and never sent anywhere. Even so, real login logs hold people's personal data: don't use them without permission.
 
 ![Web page: the full detector lists nine scored incidents, one opened to show why it fired](docs/screenshot.png)
 

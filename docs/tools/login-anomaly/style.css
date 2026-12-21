@@ -32,3 +32,9 @@ h2.ver { margin: 1.4rem 0 0.2rem; }
 .top .lede, .top .hint { max-width: 68ch; }
 .top .lede + .lede { margin-top: 0.5rem; }
 .hint { margin: 0 0 0.6rem; }
+.file-btn { display: inline-flex; align-items: center; cursor: pointer; }
+.keylist { list-style: none; padding: 0; margin: 0.6rem 0 0; display: grid; gap: 0.3rem; }
+.keylist li b { display: inline-block; min-width: 4.5rem; font-family: var(--mono); }
+.keylist li.hit b { color: var(--accent); }
+.keylist li.miss b { color: var(--rust); }
+#readout ul { margin: 0.3rem 0; padding-left: 1.2rem; font-family: var(--mono); font-size: 0.85rem; }
