@@ -25,15 +25,17 @@ async function run() {
 }
 
 $("run").addEventListener("click", run);
-$("load-sample").addEventListener("click", () => sample().then(run).catch((e) => say(e.message, true)));
+$("load-sample").addEventListener("click", () => sample().then(() => {
+  $("main").hidden = true;
+  say("Sample loaded: 18 logins, and jonas.ek has 5 wrong passwords. Press Check the logins.");
+}).catch((e) => say(e.message, true)));
 $("flip").addEventListener("click", () => {
   const lines = $("csv").value.split("\n");
   const i = lines.findIndex((l) => /,failure\s*$/.test(l));
   if (i < 0) { say("There are no failures left to change.", true); return; }
   lines[i] = lines[i].replace(/,failure(\s*)$/, ",success$1");
   $("csv").value = lines.join("\n");
-  say(`Changed line ${i + 1} to a success.`);
-  run();
+  run().then(() => say(`Changed line ${i + 1} (${lines[i].split(",")[1]}) from failure to success, then checked again.`));
 });
 sample().catch(() => {});
 

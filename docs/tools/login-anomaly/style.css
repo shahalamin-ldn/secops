@@ -28,3 +28,5 @@ h2.ver { margin: 1.4rem 0 0.2rem; }
 .chip { font: 0.72rem var(--mono); border: 1px solid var(--rule); border-radius: 3px; padding: 0 0.35rem; color: var(--ink-soft); }
 .incident .body { padding: 0 0.9rem 0.8rem; border-top: 1px solid var(--rule); }
 .finding ul { margin: 0.2rem 0 0.6rem; padding-left: 1.2rem; }
+.steps { margin: 0.4rem 0 0; padding-left: 1.2rem; }
+.steps li { margin: 0.15rem 0; }

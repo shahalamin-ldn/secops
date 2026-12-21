@@ -17,7 +17,10 @@
     <h1>Login anomaly detector</h1>
     <p class="lede">Five wrong passwords for one account in the same hour usually means someone is guessing. Version 1 is that rule and nothing more. Version 2, further down, catches the attacks version 1 can't see.</p>
     <h2 class="ver">Version 1: the rule</h2>
-    <p class="small">Paste a login log (timestamp, username, result). Any user with 5 failed logins in the same clock hour is flagged.</p>
+    <p class="small">Paste a login log (timestamp, username, result), or use the sample already in the box. Any user with 5 failed logins in the same clock hour is flagged.</p>
+    <ol class="small steps"><li><b>Load sample</b> puts the example log in the box (it starts there already).</li>
+      <li><b>Check the logins</b> runs the rule. On the sample, jonas.ek is flagged.</li>
+      <li><b>Change one failure to a success</b> flips one wrong password to a right one and checks again: jonas.ek drops to 4 and the alert disappears.</li></ol>
     <textarea id="csv" rows="10" spellcheck="false" aria-label="Login log as CSV"></textarea>
     <div class="load">
       <button type="button" class="primary" id="run">Check the logins</button>
