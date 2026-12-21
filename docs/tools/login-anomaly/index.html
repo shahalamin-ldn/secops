@@ -9,31 +9,42 @@
   <script src="theme.js"></script>
   <link rel="stylesheet" href="../../fonts/fonts.css">
   <link rel="stylesheet" href="base.css">
-  <link rel="stylesheet" href="style.css?v=b4fecf1bc8">
+  <link rel="stylesheet" href="style.css?v=ab2e855c7a">
   <link rel="stylesheet" href="../../assets/warden.css">
   <link rel="stylesheet" href="../../assets/terminal.css">
   <script src="../../assets/warden.js" defer></script>
   <script src="../../assets/warden-life.js" defer></script>
   <script src="../../assets/siren.js" defer></script>
   <script src="kit.js?v=085c9fba14" defer></script>
-  <script src="app.js?v=60749f80b2" defer></script>
+  <script src="app.js?v=931c6d9572" defer></script>
 </head>
 <body>
   <header class="top">
     <a id="toolbox-link" class="toolbox-link" href="../../">Back to all the tools</a>
     <h1>Login anomaly detector</h1>
     <p class="lede">Finds the attacks hiding in a login log: password guessing, one address trying every account, stolen password lists, sign-in prompt spam, impossible travel, and attackers pacing themselves to stay under the alarm.</p>
-    <p class="lede">The sample below is a made-up company: a normal week, then one bad day with nine attacks hidden in it. Press <b>Find the attacks</b>, or <b>Randomise log</b> for a new company with a surprise mix of attacks, then check the answer key.</p>
-    <textarea id="csv2" rows="8" spellcheck="false" aria-label="Login log as CSV"></textarea>
-    <p class="small hint">Your own log: <b>Clear</b> the box and paste a CSV, or <b>Upload CSV</b>. It needs a time, a username and a result (success or failure); the IP address, country and device columns are optional. Common exports such as Microsoft Entra ID sign-in logs are recognised. It's read in your browser and never sent anywhere, but don't use real work logs without permission: they hold people's personal data.</p>
-    <div class="load">
-      <button type="button" class="primary" id="run2">Find the attacks</button>
-      <button type="button" class="quiet" id="random2">Randomise log</button>
-      <label class="quiet file-btn" for="file2">Upload CSV</label>
-      <input type="file" id="file2" accept=".csv,text/csv,text/plain" hidden>
-      <button type="button" class="quiet" id="clear2">Clear</button>
-      <span class="msg" id="msg2" aria-live="polite"></span>
+    <p class="lede">The sample below is a made-up company: a normal week, then one bad day with nine attacks hidden in it. Press <b>Find the attacks</b>. Press <b>Randomise</b> for a new company with a surprise mix of attacks, then check the answer key.</p>
+    <div class="logbox">
+      <textarea id="csv2" rows="6" wrap="off" spellcheck="false" aria-label="Login log as CSV"></textarea>
+      <div class="logbar">
+        <span class="count" id="count"></span>
+        <span class="tools" role="group" aria-label="Change the log">
+          <button type="button" class="quiet" id="random2">Randomise</button>
+          <label class="quiet file-btn" for="file2">Upload CSV</label>
+          <input type="file" id="file2" accept=".csv,text/csv,text/plain" hidden>
+          <button type="button" class="quiet" id="clear2">Clear</button>
+        </span>
+      </div>
     </div>
+    <details class="own">
+      <summary>Using your own log?</summary>
+      <p class="small">Clear the box and paste a CSV, or upload one. It needs a time, a username and a result (success or failure); IP address, country and device columns are optional and switch on the checks that need them. Common exports, such as Microsoft Entra ID sign-in logs, are recognised, and the results show how each column was read.</p>
+      <p class="small">The file is read in your browser and never sent anywhere. Even so, don't use real work logs without permission: they hold people's personal data.</p>
+    </details>
+    <div class="go">
+      <button type="button" class="primary" id="run2">Find the attacks</button>
+    </div>
+    <p class="status" id="msg2" aria-live="polite"></p>
   </header>
   <main class="main" id="out2" hidden>
     <section>

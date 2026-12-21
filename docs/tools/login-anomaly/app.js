@@ -7,6 +7,13 @@ const NAMES = {
   "machine-speed": "Machine rhythm", "low-and-slow": "Low and slow", "mfa-fatigue": "MFA fatigue", "new-country": "New country",
   "new-device": "New device", "impossible-travel": "Impossible travel", "odd-hours": "Odd hours", "text-aimed-at-ai": "Text aimed at AI",
 };
+// A one-line summary of what's in the box, so nobody has to scroll through it.
+function count() {
+  const lines = $("csv2").value.split("\n").filter((l) => l.trim());
+  const users = new Set(lines.slice(1).map((l) => (l.split(",")[1] || "").trim().toLowerCase()).filter(Boolean));
+  $("count").textContent = lines.length > 1 ? `${lines.length - 1} lines \u00b7 ${users.size} accounts` : "empty";
+}
+$("csv2").addEventListener("input", count);
 // The answer key for whatever log is in the box, if we made it (sample or randomised).
 let answerKey = null, keyedCsv = null, defaultCsv = null;
 async function loadSample2() {
@@ -14,6 +21,7 @@ async function loadSample2() {
   const r = await fetch("sample.txt");
   $("csv2").value = r.ok ? await r.text() : (await call("sample", {})).csv;
   defaultCsv = $("csv2").value;
+  count();
 }
 const TYPES = { "guessed-it": "Brute force that worked", "impossible-travel": "Impossible travel", "password-spraying": "Password spraying",
   "spray-succeeded": "Spray succeeded", "distributed-brute-force": "Distributed brute force", "low-and-slow": "Low and slow",
@@ -54,7 +62,7 @@ function incident(i, names) {
 async function run2() {
   $("msg2").textContent = "Checking…";
   try {
-    if (!$("csv2").value.trim()) { $("msg2").textContent = "The box is empty: paste a log, upload one, or press Randomise log."; return; }
+    if (!$("csv2").value.trim()) { $("msg2").textContent = "The box is empty: paste a log, upload one, or press Randomise."; return; }
     if (answerKey === null && defaultCsv !== null && $("csv2").value === defaultCsv) {
       answerKey = (await call("sample", {})).key; keyedCsv = defaultCsv;
     }
@@ -79,13 +87,13 @@ $("random2").addEventListener("click", async () => {
   try {
     $("msg2").textContent = "Making a new company…";
     const r = await call("random", {});
-    $("csv2").value = r.csv; answerKey = r.key; keyedCsv = r.csv;
+    $("csv2").value = r.csv; answerKey = r.key; keyedCsv = r.csv; count();
     $("out2").hidden = true;
-    $("msg2").textContent = "New log ready, with a surprise mix of attacks (maybe none). Press Find the attacks.";
+    $("msg2").textContent = "New company ready, with a surprise mix of attacks (maybe none). Press Find the attacks.";
   } catch (e) { $("msg2").textContent = e.message; }
 });
 $("clear2").addEventListener("click", () => {
-  $("csv2").value = ""; answerKey = null; keyedCsv = null; $("out2").hidden = true;
+  $("csv2").value = ""; answerKey = null; keyedCsv = null; $("out2").hidden = true; count();
   $("msg2").textContent = "Cleared. Paste your log (CSV) into the box, then press Find the attacks.";
   $("csv2").focus();
 });
@@ -93,7 +101,7 @@ $("file2").addEventListener("change", async () => {
   const f = $("file2").files[0];
   if (!f) return;
   if (f.size > 2_000_000) { $("msg2").textContent = "That file is over 2 MB. Try a smaller export."; return; }
-  $("csv2").value = await f.text(); answerKey = null; keyedCsv = null; $("out2").hidden = true;
+  $("csv2").value = await f.text(); answerKey = null; keyedCsv = null; $("out2").hidden = true; count();
   $("msg2").textContent = `Loaded ${f.name}. Press Find the attacks.`;
   $("file2").value = "";
 });

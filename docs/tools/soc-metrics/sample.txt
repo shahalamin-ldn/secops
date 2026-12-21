@@ -802,23 +802,23 @@ SYN-00696,2026-12-18T20:34:20Z,P4,EDR,Antivirus test file detected,2026-12-19T11
 SYN-00706,2026-12-18T21:23:12Z,P2,AI gateway,Unknown API key calling LLM gateway,2026-12-18T21:52:30Z,2026-12-19T14:38:10Z,benign,ai
 SYN-00713,2026-12-18T22:37:29Z,P4,Identity provider,Impossible travel sign-in,2026-12-19T16:38:16Z,2026-12-20T03:41:59Z,false_positive,
 SYN-00697,2026-12-18T23:32:56Z,P4,DNS,DNS query to newly registered domain,2026-12-19T22:08:09Z,2026-12-20T08:24:08Z,false_positive,
+SYN-00730,2026-12-19T02:53:41Z,P4,EDR,USB storage connected,2026-12-19T10:40:08Z,,,
+SYN-00725,2026-12-19T03:37:56Z,P3,Firewall,Port scan against DMZ,2026-12-19T06:46:06Z,2026-12-19T15:27:42Z,true_positive,
+SYN-00734,2026-12-19T07:05:18Z,P2,AI gateway,Prompt injection pattern in AI assistant input,2026-12-19T08:12:49Z,2026-12-19T08:35:04Z,true_positive,ai
+SYN-00727,2026-12-19T07:52:18Z,P4,EDR,Antivirus test file detected,2026-12-20T08:51:23Z,2026-12-20T23:19:10Z,false_positive,
 SYN-00735,2026-12-19T08:27:06Z,P3,VPN,Password spray against VPN,2026-12-19T10:47:16Z,2026-12-20T16:53:15Z,true_positive,
-SYN-00728,2026-12-19T09:25:23Z,P4,Mail gateway,Phishing email reported by user,2026-12-19T23:53:58Z,2026-12-20T20:15:58Z,false_positive,
-SYN-00725,2026-12-19T10:28:03Z,P3,Identity provider,Impossible travel sign-in,2026-12-19T14:05:24Z,2026-12-19T18:34:05Z,false_positive,
-SYN-00723,2026-12-19T11:31:11Z,P4,EDR,Antivirus test file detected,2026-12-20T04:10:37Z,2026-12-21T07:53:42Z,false_positive,
-SYN-00734,2026-12-19T12:05:18Z,P2,AI gateway,Prompt injection pattern in AI assistant input,2026-12-19T13:12:49Z,2026-12-19T13:35:04Z,true_positive,ai
-SYN-00726,2026-12-19T13:06:14Z,P2,Identity provider,Impossible travel sign-in,2026-12-19T13:47:09Z,2026-12-19T16:20:09Z,false_positive,
-SYN-00732,2026-12-19T13:25:16Z,P4,EDR,Antivirus test file detected,2026-12-19T23:19:58Z,,,
-SYN-00724,2026-12-19T13:28:28Z,P4,DNS,DNS query to newly registered domain,2026-12-19T21:30:44Z,,,
+SYN-00724,2026-12-19T09:01:14Z,P3,Identity provider,Impossible travel sign-in,2026-12-19T17:08:56Z,2026-12-20T01:38:35Z,false_positive,
+SYN-00731,2026-12-19T09:24:21Z,P4,DNS,DNS query to newly registered domain,2026-12-20T15:37:35Z,,,
+SYN-00729,2026-12-19T10:28:17Z,P4,DNS,DNS query to newly registered domain,2026-12-20T07:44:30Z,2026-12-21T05:48:15Z,false_positive,
+SYN-00723,2026-12-19T11:11:26Z,P4,Firewall,Port scan against DMZ,2026-12-20T05:59:20Z,,,
+SYN-00728,2026-12-19T13:33:22Z,P3,Mail gateway,Phishing email reported by user,2026-12-19T16:16:44Z,2026-12-19T22:58:35Z,benign,
+SYN-00726,2026-12-19T13:47:31Z,P3,DNS,DNS query to newly registered domain,2026-12-19T21:24:45Z,2026-12-20T07:42:16Z,false_positive,
 SYN-00736,2026-12-19T13:49:29Z,P3,Identity provider,Impossible travel sign-in,2026-12-19T19:09:29Z,,,
-SYN-00721,2026-12-19T14:14:06Z,P4,VPN,Password spray against VPN,2026-12-19T19:22:01Z,,,
+SYN-00721,2026-12-19T14:14:06Z,P4,VPN,Password spray against VPN,2026-12-19T19:22:01Z,2026-12-21T21:33:07Z,benign,
 SYN-00733,2026-12-19T14:53:30Z,P4,EDR,Antivirus test file detected,2026-12-20T00:18:51Z,2026-12-20T12:35:26Z,false_positive,
-SYN-00722,2026-12-19T15:36:44Z,P2,AI gateway,Prompt injection pattern in AI assistant input,2026-12-19T16:10:47Z,2026-12-19T19:52:42Z,benign,ai
-SYN-00729,2026-12-19T17:17:58Z,P2,AI gateway,Unknown API key calling LLM gateway,2026-12-19T17:44:22Z,2026-12-19T21:58:00Z,benign,ai
-SYN-00727,2026-12-19T18:06:30Z,P3,Firewall,Port scan against DMZ,2026-12-19T20:11:09Z,2026-12-19T22:21:42Z,true_positive,
-SYN-00730,2026-12-19T18:40:41Z,P4,EDR,USB storage connected,2026-12-21T11:38:02Z,,,
+SYN-00732,2026-12-19T15:29:27Z,P1,VPN,Password spray against VPN,2026-12-19T15:49:08Z,2026-12-19T20:50:52Z,true_positive,
+SYN-00722,2026-12-19T15:36:15Z,P3,DNS,DNS query to newly registered domain,2026-12-19T17:24:39Z,2026-12-20T04:37:35Z,false_positive,
 SYN-00720,2026-12-19T18:45:15Z,P2,AI gateway,Unknown API key calling LLM gateway,2026-12-19T19:53:39Z,2026-12-19T22:11:26Z,false_positive,ai
-SYN-00731,2026-12-19T19:44:03Z,P4,Mail gateway,Phishing email reported by user,2026-12-20T13:41:15Z,,,
 SYN-00738,2026-12-20T03:45:52Z,P3,EDR,Office macro spawned PowerShell,2026-12-20T04:19:08Z,2026-12-20T12:47:56Z,true_positive,
 SYN-00742,2026-12-20T05:20:52Z,P4,EDR,USB storage connected,2026-12-20T18:50:01Z,,,
 SYN-00747,2026-12-20T08:33:27Z,P3,Mail gateway,Phishing email reported by user,,,,

@@ -38,3 +38,17 @@ h2.ver { margin: 1.4rem 0 0.2rem; }
 .keylist li.hit b { color: var(--accent); }
 .keylist li.miss b { color: var(--rust); }
 #readout ul { margin: 0.3rem 0; padding-left: 1.2rem; font-family: var(--mono); font-size: 0.85rem; }
+
+/* Layout: the log, its toolbar, then the one button that matters, then a status line of its own. */
+.logbox { margin: 1rem 0 0.4rem; border: 1px solid var(--rule); border-radius: 4px; background: var(--paper); }
+.logbox textarea { margin: 0; border: 0; border-radius: 4px 4px 0 0; display: block; }
+.logbar { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap; padding: 0.35rem 0.5rem; border-top: 1px solid var(--rule); }
+.logbar .count { font: 0.8rem var(--mono); color: var(--ink-soft); }
+.logbar .tools { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.own { margin: 0.2rem 0 0.8rem; max-width: 68ch; }
+.own summary { cursor: pointer; font-size: 0.85rem; color: var(--ink-soft); }
+.own p { margin: 0.4rem 0 0; }
+.go { margin-top: 0.2rem; }
+.status { margin: 0.6rem 0 0; min-height: 1.4em; font: 0.85rem var(--mono); color: var(--ink-soft); max-width: 80ch; }
+.status:not(:empty)::before { content: "> "; color: var(--accent); }
+.logbox textarea { white-space: pre; overflow-x: auto; }

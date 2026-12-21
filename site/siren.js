@@ -61,6 +61,16 @@
         : ["I only read the results. The tool makes its own call.", "Every sample here is made up: no real people, no real servers.", "Text that tells an AI to ignore its rules gets flagged, never followed.", "Hide me? Click the corner. I'll stay quiet."],
     });
     says.addEventListener("click", () => corner.classList.toggle("quiet"));
+    // Keep out of the way: leave room at the bottom of the page, and let the speech bubble fade
+    // a few seconds after he speaks (unless he's raising the alarm). It comes back when he talks.
+    document.body.classList.add("has-corner-owl");
+    let fade = null;
+    new MutationObserver(() => {
+      corner.classList.remove("faded");
+      clearTimeout(fade);
+      fade = setTimeout(() => { if (art.dataset.mood !== "alarm") corner.classList.add("faded"); }, 7000);
+    }).observe(says, { childList: true, characterData: true, subtree: true });
+    art.addEventListener("pointerenter", () => corner.classList.remove("faded"));
 
     // While you type, Warden glances at the text. This is only a quick hint in the browser;
     // the tool's own Python does the real check when you press its button.

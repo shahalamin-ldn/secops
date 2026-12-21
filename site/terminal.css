@@ -108,7 +108,10 @@ a { color: var(--t-fg); }
 .corner-owl .warden-says { margin: 0 0 0.6rem; max-width: 17rem; pointer-events: auto; font-size: 1.05rem !important; }
 .corner-owl .warden-says::before { left: auto; right: -6px; transform: rotate(225deg); }
 .corner-owl.quiet .warden-says { display: none; }
-@media (max-width: 640px) { .corner-owl .warden-art { width: 3.4rem; height: 3.4rem; } .corner-owl .warden-says { max-width: 12rem; } }
+.corner-owl .warden-says { transition: opacity 0.6s; }
+.corner-owl.faded .warden-says { opacity: 0; pointer-events: none; }
+body.has-corner-owl { padding-bottom: 7rem; }
+@media (max-width: 640px) { .corner-owl .warden-art { width: 3.4rem; height: 3.4rem; } .corner-owl .warden-says { display: none; } .corner-owl:has(.warden-art[data-mood="alarm"]) .warden-says { display: block; max-width: 12rem; } }
 
 /* Warden's first entrance: walks on from the right with a little hop in each step */
 .warden-art.walk-on { animation: w-walk 2.2s cubic-bezier(.3, .7, .4, 1) both; }

@@ -356,7 +356,9 @@ def unusual_for_them(by_user):
             if len(past) >= 8:
                 hours_seen = [p["time"].hour for p in past]
                 lo, hi = min(hours_seen), max(hours_seen)
-                if e["time"].hour < lo - 2 or e["time"].hour > hi + 2:
+                outside_theirs = e["time"].hour < lo - 2 or e["time"].hour > hi + 2
+                outside_anyones = e["time"].hour < 7 or e["time"].hour >= 20  # 4pm is late for them, but not odd
+                if outside_theirs and outside_anyones:
                     out.append(_finding("odd-hours", "low", f"user:{user}", f"{user} logged in at {e['time']:%H:%M}, outside their usual hours",
                                         [f"Their other logins were between {lo:02d}:00 and {hi:02d}:59."], ["T1078"],
                                         "On its own, just note it. With other signals, investigate.", [e]))
