@@ -8,7 +8,9 @@ const NAMES = {
   "new-device": "New device", "impossible-travel": "Impossible travel", "odd-hours": "Odd hours", "text-aimed-at-ai": "Text aimed at AI",
 };
 async function loadSample2() {
-  $("csv2").value = (await call("sample", {})).csv;
+  // A plain file, so it appears straight away (no need to wait for Python to start).
+  const r = await fetch("sample.txt");
+  $("csv2").value = r.ok ? await r.text() : (await call("sample", {})).csv;
 }
 function incident(i, names) {
   return h("details", { class: `incident ${i.severity}` },

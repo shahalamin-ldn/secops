@@ -42,8 +42,8 @@ JSON_TYPE = "application/json; charset=utf-8"
 
 
 def demo_text() -> str:
-    """The sample login log (logins.csv) that ships with the tool."""
-    return (UI_DIR.parent / "logins.csv").read_text(encoding="utf-8")
+    """The sample the web page loads: the full detector's made-up week (logins_v2.csv)."""
+    return anomaly.build_sample()
 
 
 class Handler(BaseHTTPRequestHandler):

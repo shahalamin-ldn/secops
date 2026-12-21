@@ -73,8 +73,8 @@ class BadInput(unittest.TestCase):
         for body in ({}, {"csv": ""}, {"csv": SAMPLE, "threshold": 1}, {"csv": SAMPLE, "threshold": "5"}, {"csv": "x" * 500_001}):
             self.assertEqual(webui.run_action("analyse", body)[0], 400, body)
 
-    def test_sample_served_to_the_page_is_logins_csv(self):
-        self.assertEqual(webui.demo_text(), SAMPLE)
+    def test_sample_served_to_the_page_is_the_full_sample(self):
+        self.assertEqual(webui.demo_text(), (HERE / "logins_v2.csv").read_text(encoding="utf-8"))
 
     def test_web_api_answers(self):
         self.assertEqual(webui.run_action("analyse", {"csv": SAMPLE})[0], 200)

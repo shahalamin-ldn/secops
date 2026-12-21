@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import re
+import hashlib
 import shutil
 import subprocess
 import sys
@@ -138,6 +139,12 @@ def build() -> None:
             html = html.replace('<link rel="stylesheet" href="style.css">', '<link rel="stylesheet" href="style.css">\n  <link rel="stylesheet" href="../../assets/warden.css">\n'
                                 '  <link rel="stylesheet" href="../../assets/terminal.css">\n  <script src="../../assets/warden.js" defer></script>\n'
                                 '  <script src="../../assets/warden-life.js" defer></script>\n  <script src="../../assets/siren.js" defer></script>', 1)
+            # Version each page's own script and styles, so a browser never mixes an old app.js with a new page.
+            for asset in ("app.js", "style.css", "kit.js"):
+                src = card_path.parent / "ui" / asset
+                if src.exists():
+                    tag = hashlib.sha256(src.read_bytes()).hexdigest()[:10]
+                    html = html.replace(f'="{asset}"', f'="{asset}?v={tag}"')
             if card["stage"] in QUIET_STAGES:
                 html = html.replace('<html lang="en"', '<html lang="en" data-siren="off"', 1)
             if card["stage"] in RED_STAGES or card["id"] in RED_TOOLS:

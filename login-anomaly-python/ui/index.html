@@ -15,9 +15,10 @@
   <header class="top">
     <a id="toolbox-link" class="toolbox-link" href="../../" hidden>Back to the toolbox</a>
     <h1>Login anomaly detector</h1>
-    <p class="lede">Reads a login log and finds the attacks hiding in it: password guessing, one address trying every account, stolen password lists, "approve this sign-in?" spam, logins from two countries an hour apart, and attackers pacing themselves to stay under the alarm.</p>
-    <p class="small">The sample is a made-up company: a normal week of logins, then one bad day with nine different attacks hidden in it. You can also paste your own log with the columns timestamp, username, result (success, failure or mfa_denied), source_ip, country and user_agent.</p>
+    <p class="lede">Finds the attacks hiding in a login log: password guessing, one address trying every account, stolen password lists, sign-in prompt spam, impossible travel, and attackers pacing themselves to stay under the alarm.</p>
+    <p class="lede">The sample below is a made-up company: a normal week, then one bad day with nine attacks hidden in it. Press <b>Find the attacks</b>.</p>
     <textarea id="csv2" rows="8" spellcheck="false" aria-label="Login log as CSV"></textarea>
+    <p class="small hint">To check your own log, paste a CSV with the columns timestamp, username, result (success, failure or mfa_denied), source_ip, country and user_agent.</p>
     <div class="load">
       <button type="button" class="primary" id="run2">Find the attacks</button>
       <button type="button" class="quiet" id="load2">Load sample</button>
