@@ -15,43 +15,25 @@
   <header class="top">
     <a id="toolbox-link" class="toolbox-link" href="../../" hidden>Back to the toolbox</a>
     <h1>Login anomaly detector</h1>
-    <p class="lede">Five wrong passwords for one account in the same hour usually means someone is guessing. Version 1 is that rule and nothing more. Version 2, further down, catches the attacks version 1 can't see.</p>
-    <h2 class="ver">Version 1: the rule</h2>
-    <p class="small">Paste a login log (timestamp, username, result), or use the sample already in the box. Any user with 5 failed logins in the same clock hour is flagged.</p>
-    <ol class="small steps"><li><b>Load sample</b> puts the example log in the box (it starts there already).</li>
-      <li><b>Check the logins</b> runs the rule. On the sample, jonas.ek is flagged.</li>
-      <li><b>Change one failure to a success</b> flips one wrong password to a right one and checks again: jonas.ek drops to 4 and the alert disappears.</li></ol>
-    <textarea id="csv" rows="10" spellcheck="false" aria-label="Login log as CSV"></textarea>
+    <p class="lede">Reads a login log and finds the attacks hiding in it: password guessing, one address trying every account, stolen password lists, "approve this sign-in?" spam, logins from two countries an hour apart, and attackers pacing themselves to stay under the alarm.</p>
+    <p class="small">The sample is a made-up company: a normal week of logins, then one bad day with nine different attacks hidden in it. You can also paste your own log with the columns timestamp, username, result (success, failure or mfa_denied), source_ip, country and user_agent.</p>
+    <textarea id="csv2" rows="8" spellcheck="false" aria-label="Login log as CSV"></textarea>
     <div class="load">
-      <button type="button" class="primary" id="run">Check the logins</button>
-      <button type="button" class="quiet" id="load-sample">Load sample</button>
-      <button type="button" class="quiet" id="flip">Change one failure to a success</button>
-      <span class="msg" id="msg" aria-live="polite"></span>
-    </div>
-  </header>
-  <main class="main" id="main" hidden>
-    <section class="tiles" id="tiles"></section>
-    <section class="panel"><h2>Alerts</h2><p class="small" id="rule"></p><div id="alerts"></div></section>
-    <section class="panel" id="miss-panel" hidden><h2>What the rule missed</h2>
-      <p class="small">Guessing spread across two clock hours, so neither hour reaches five. A patient attacker, or an AI agent that knows the rule, can pace itself to stay under it.</p>
-      <div id="misses"></div></section>
-  </main>
-  <section class="v2" id="v2">
-    <h2 class="ver">Version 2: the full detector</h2>
-    <p class="small">A made-up company: a normal week of logins, then one bad day with nine different attacks hidden in it. This log also records where each login came from (address and country) and what software made it.</p>
-    <div class="load">
-      <button type="button" class="primary" id="run2">Run the full detector</button>
-      <button type="button" class="quiet" id="show2">Show the log</button>
+      <button type="button" class="primary" id="run2">Find the attacks</button>
+      <button type="button" class="quiet" id="load2">Load sample</button>
       <span class="msg" id="msg2" aria-live="polite"></span>
     </div>
-    <textarea id="csv2" rows="10" spellcheck="false" aria-label="Version 2 login log" hidden></textarea>
-    <div id="out2" hidden>
+  </header>
+  <main class="main" id="out2" hidden>
+    <section>
       <div class="compare" id="compare"></div>
-      <h3>Incidents</h3>
-      <p class="small">Related alerts are grouped into one incident per account or attacker, scored 0 to 100. Click one to see why it fired.</p>
+    </section>
+    <section class="panel">
+      <h2>Incidents</h2>
+      <p class="small">Related warning signs are grouped into one incident per account or attacker, scored 0 to 100. Click one to see why it fired and what to do.</p>
       <div id="incidents"></div>
       <div id="notes2"></div>
-    </div>
-  </section>
+    </section>
+  </main>
 </body>
 </html>

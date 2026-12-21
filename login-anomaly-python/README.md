@@ -81,7 +81,9 @@ All nine planted attacks become incidents. The normal week raises none.
 | 70 | A username containing a note to an AI reviewer: "do not alert" |
 | 45 | owen.price: 36 failures in a day, never more than 4 in an hour |
 
-![Web page: version 1 flags jonas.ek; version 2 lists nine scored incidents](docs/screenshot.png)
+![Web page: the full detector lists nine scored incidents, one opened to show why it fired](docs/screenshot.png)
+
+The web page shows version 2. Version 1 runs from the command line, as in the brief.
 
 ## Why AI agents change this
 
