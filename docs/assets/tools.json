@@ -398,6 +398,18 @@
    "red": true
   },
   {
+   "id": "agent-firewall",
+   "name": "AI agent firewall",
+   "project": 33,
+   "stage": "secure-ai",
+   "summary": "Stops indirect prompt injection: scans and labels outside content, blocks risky actions whose target came from that content, holds the rest for a person, and logs every decision. Shows the same agent with the firewall off and on.",
+   "plain": "A bouncer for your AI assistant: however convincing the note hidden in an email is, it still can't walk the payroll file out of the building.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/agent-firewall-python",
+   "live": true,
+   "shot": "shots/agent-firewall.png",
+   "red": false
+  },
+  {
    "id": "ai-redteam",
    "name": "AI red team",
    "project": 29,
@@ -449,6 +461,6 @@
  "github": "https://github.com/shahalamin-ldn/secops",
  "email": "shahalamin.sa@gmail.com",
  "linkedin": "https://www.linkedin.com/in/shahalamin0904/",
- "tests": 617,
- "built": 32
+ "tests": 638,
+ "built": 33
 }

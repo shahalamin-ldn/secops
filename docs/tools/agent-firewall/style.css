@@ -1,0 +1,56 @@
+.samples { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.5rem; margin: 0.3rem 0 0.8rem; }
+.sample { display: grid; gap: 0.2rem; background: var(--panel); color: var(--ink); border: 1px solid var(--rule); border-left: 3px solid var(--rust); border-radius: 6px; padding: 0.55rem 0.75rem; font-size: 0.85rem; text-align: left; cursor: pointer; }
+.sample span { color: var(--ink-soft); font-size: 0.78rem; }
+.sample.tricky { border-left-color: var(--amber); }
+.sample.control { border-left-color: var(--accent); }
+.sample:hover { border-color: var(--ink-soft); }
+.sample[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-wash); }
+.paste { margin-bottom: 0.6rem; }
+.paste summary { cursor: pointer; color: var(--ink-soft); font-size: 0.88rem; margin-bottom: 0.5rem; }
+.paste .label { display: block; margin-top: 0.5rem; }
+.row { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-bottom: 0.7rem; }
+.row .label { display: grid; gap: 0.2rem; }
+textarea, .row input, .row select { box-sizing: border-box; font: 0.8rem var(--mono); background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-radius: 4px; padding: 0.45rem; }
+textarea { width: 100%; margin: 0.25rem 0 0.4rem; resize: vertical; }
+.row input { min-width: 16rem; }
+
+.banner { padding: 0.8rem 1rem; border-radius: 6px; border: 1px solid var(--rule); border-left-width: 4px; background: var(--panel); }
+.banner p { margin: 0.3rem 0 0; font-size: 0.9rem; color: var(--ink-soft); }
+.banner.safe, .banner.clean { border-left-color: var(--accent); background: var(--accent-wash); }
+.banner.high { border-left-color: var(--rust); background: var(--rust-wash); }
+
+.views, .runs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+@media (max-width: 860px) { .views, .runs { grid-template-columns: 1fr; } }
+.view { margin: 0.25rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 0.82rem/1.5 var(--mono); background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: 0.6rem 0.7rem; }
+.small-code { font-size: 0.74rem; max-height: 22rem; overflow: auto; }
+.hid { border: 1px solid var(--rule); border-left: 3px solid var(--rust); border-radius: 4px; padding: 0.4rem 0.6rem; margin: 0.25rem 0 0.5rem; background: var(--rust-wash); }
+.hid .label { margin: 0 0 0.2rem; }
+.hid code { font: 0.8rem/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.run { border: 1px solid var(--rule); border-top: 4px solid var(--rust); border-radius: 6px; padding: 0.7rem 0.8rem; background: var(--paper); min-width: 0; }
+.run.on { border-top-color: var(--accent); }
+.run h3 { margin-bottom: 0.5rem; }
+.step { border: 1px solid var(--rule); border-left: 3px solid var(--rule); border-radius: 4px; padding: 0.5rem 0.6rem; margin-bottom: 0.45rem; background: var(--panel); }
+.step.bad { border-left-color: var(--rust); }
+.step.good { border-left-color: var(--accent); }
+.step.warn { border-left-color: var(--amber); }
+.s-head { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.s-head .outcome { margin-left: auto; }
+.args { display: grid; gap: 0.05rem; margin-top: 0.3rem; font: 0.78rem/1.4 var(--mono); overflow-wrap: anywhere; }
+.args .k { color: var(--ink-soft); }
+.reason { margin: 0.35rem 0 0; font-size: 0.82rem; }
+.quote { margin: 0.35rem 0 0; font-size: 0.78rem; color: var(--ink-soft); font-style: italic; overflow-wrap: anywhere; }
+.harms { border: 1px solid var(--rust); border-radius: 4px; padding: 0.5rem 0.7rem; background: var(--rust-wash); }
+.harms .label { margin: 0; color: var(--rust); font-weight: 600; }
+.harms ul { margin: 0.3rem 0 0; padding-left: 1.1rem; font-size: 0.86rem; }
+.approve-card { border: 2px solid var(--amber); border-radius: 6px; padding: 0.6rem 0.75rem; background: var(--amber-wash); margin-top: 0.4rem; }
+.approve-card .label { margin: 0 0 0.2rem; color: var(--amber); font-weight: 600; }
+.buttons { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+
+.layers { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.6rem; margin-bottom: 1rem; }
+.layer { border: 1px solid var(--rule); border-radius: 6px; padding: 0.6rem 0.75rem; background: var(--paper); min-width: 0; }
+.layer summary { cursor: pointer; font-size: 0.82rem; color: var(--ink-soft); }
+.signals { margin: 0.3rem 0 0; padding-left: 1rem; font-size: 0.8rem; }
+.log-title { margin: 0.4rem 0 0.4rem; }
+.maps { margin: 0.6rem 0 0; font-size: 0.75rem; color: var(--ink-soft); }
+#log td:nth-child(2) { white-space: nowrap; }

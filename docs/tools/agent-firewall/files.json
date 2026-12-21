@@ -1,0 +1,1 @@
+["agent-firewall-python/firewall.py", "agent-firewall-python/fw_samples.py", "agent-firewall-python/tool.json", "agent-firewall-python/webui.py", "ioc-extractor-python/ioc_extractor.py", "ioc-extractor-python/samples.py", "ioc-extractor-python/tool.json", "ioc-extractor-python/webui.py", "shared/samples/process_events.py"]
