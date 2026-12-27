@@ -21,6 +21,7 @@
 <body>
   <header class="top">
     <a id="toolbox-link" class="toolbox-link" href="../../">Back to all the tools</a>
+    <button type="button" class="study-btn" id="study-open" aria-haspopup="dialog" aria-expanded="false">Study guide</button>
     <h1>Command obfuscation playground</h1>
     <p class="lede">See how attackers disguise commands, and how a detector takes the disguise off. The left side only disguises a short list of harmless commands; the right side undoes the tricks on anything you paste.</p>
   </header>
@@ -37,5 +38,27 @@
       <div id="reveal" aria-live="polite"></div>
     </section>
   </main>
+<template id="study-src">
+<header class="study-head"><p class="study-kicker">study guide</p><h2 id="study-title">Command obfuscation playground</h2><button type="button" class="study-close" id="study-close" aria-label="Close the study guide">close</button></header>
+<section class="study-sec"><h3>In one sentence</h3>
+<p>See how attackers disguise commands, and how a detector takes the disguise off one step at a time.</p></section>
+<section class="study-sec"><h3>The analogy</h3>
+<p>A disguise kit and a detective side by side. On one side you put a fake moustache, glasses and a hat on a harmless person. On the other, the detective removes them layer by layer until the real face shows. A person wearing three disguises at once is suspicious in itself.</p></section>
+<section class="study-sec"><h3>How it works</h3>
+<ol><li><b>Disguise (left):</b> type a harmless command and see it disguised six ways: Base64, string splitting (<code>&#x27;Wri&#x27;+&#x27;te-&#x27;</code>), backticks inside words, mixed case, carets for cmd.exe, and character codes. Each comes with why it fools a simple search.</li><li><b>Take it off (right):</b> paste any command and it undoes those tricks step by step, shows each step, scores how disguised it was, and shows the recovered command.</li><li><b>Only harmless commands can be disguised</b>: a fixed allowlist like <code>Write-Output</code>, <code>whoami</code> and <code>Get-Date</code>. The reveal side accepts anything, because that&#x27;s the defender&#x27;s job.</li></ol></section>
+<section class="study-sec"><h3>Words to know</h3>
+<ul><li><b>Obfuscation:</b> disguising code so it&#x27;s hard to read or search for.</li><li><b>Base64:</b> turns any data into letters and numbers.</li><li><b>String concatenation:</b> building a word from pieces, like <code>&#x27;Wri&#x27;+&#x27;te&#x27;</code>.</li><li><b>Backtick / caret:</b> escape characters in PowerShell and cmd that are ignored but break up words.</li><li><b>Deobfuscation:</b> undoing the disguise.</li><li><b>Signature:</b> an exact pattern a detector searches for.</li></ul></section>
+<section class="study-sec"><h3>The AI-agent angle</h3>
+<ul><li>A model can produce a fresh disguise for every target, endlessly, so detection that matches exact strings loses.</li><li>Two things still work: undo the disguise first and look at what the command really does, and treat heavy disguise as a signal in itself, because normal admin commands don&#x27;t need it.</li><li>Recovered text is checked for instructions aimed at AI tools.</li></ul></section>
+<section class="study-sec"><h3>Its limits</h3>
+<ul><li>Six tricks, not all of them. Real tools stack dozens.</li><li>It never runs anything; recovered commands are text only.</li></ul></section>
+<section class="study-sec"><h3>Try it</h3>
+<ol><li>Type <code>whoami</code> on the left and look at all six disguises.</li><li>Copy the Base64 version to the right and take it off. How many steps?</li><li>Mix two disguises yourself and see whether it still recovers the command.</li></ol></section>
+<section class="study-sec study-check"><h3>Check yourself</h3>
+<details class="study-q"><summary>Why does obfuscation beat a simple search?</summary><p>The search looks for exact text like &quot;Write-Output&quot;, and the disguise breaks that text up or encodes it.</p></details>
+<details class="study-q"><summary>Why is heavy disguise suspicious by itself?</summary><p>Normal admin commands have no reason to hide what they do.</p></details>
+<details class="study-q"><summary>Why does the disguise side only allow harmless commands?</summary><p>So the tool can&#x27;t be used to disguise real attacks; it&#x27;s for learning and defence.</p></details></section>
+</template>
+<script src="../../assets/study.js" defer></script>
 </body>
 </html>

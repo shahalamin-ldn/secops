@@ -21,6 +21,7 @@
 <body>
   <header class="top">
     <a id="toolbox-link" class="toolbox-link" href="../../">Back to all the tools</a>
+    <button type="button" class="study-btn" id="study-open" aria-haspopup="dialog" aria-expanded="false">Study guide</button>
     <h1>Azure misconfiguration checker</h1>
     <p class="lede">A building inspector for an Azure setup. It reads an export of your resources and points at the open doors: remote access open to the whole internet, public storage, exposed databases, AI keys that work from anywhere, and admins without MFA.</p>
     <p class="lede">The sample below is a made-up company running digital-worker VMs. Press <b>Inspect</b>, then <b>Apply every fix</b> to see where the fixes get you.</p>
@@ -60,5 +61,28 @@
       <div id="findings"></div>
     </section>
   </main>
+<template id="study-src">
+<header class="study-head"><p class="study-kicker">study guide</p><h2 id="study-title">Azure misconfiguration checker</h2><button type="button" class="study-close" id="study-close" aria-label="Close the study guide">close</button></header>
+<section class="study-sec"><h3>In one sentence</h3>
+<p>It reads the settings of an Azure setup and points at the doors left open, before an attacker&#x27;s scanner finds them.</p></section>
+<section class="study-sec"><h3>The analogy</h3>
+<p>A building inspector with the building plans. The plans are an export of your Azure setup: a JSON file listing every resource and its settings. The inspector walks through them and points at the back door propped open, the filing cabinet left unlocked in the lobby, the manager&#x27;s office with no key card. The inspector never breaks in, and this tool never connects to Azure.</p></section>
+<section class="study-sec"><h3>How it works</h3>
+<ol><li>It reads the export and makes a list of every resource: firewalls, virtual machines, disks, storage, Key Vaults, databases, web apps, AI services, and (if you add them) admin accounts.</li><li>It runs a checklist against each one. For example: is Remote Desktop (port 3389) open to the whole internet? Can files in storage be downloaded with no login? Does an admin sign in without MFA?</li><li>It joins findings that only matter together into <b>attack paths</b>. A machine with a public address <b>and</b> an open Remote Desktop door is a way in. The same open door on a machine with no public address is not.</li><li>It gives every finding a plain fix and the Azure CLI command that does it.</li><li>It scores the setup from A to F, and <b>Apply every fix</b> shows the score after all the fixes.</li></ol></section>
+<section class="study-sec"><h3>Words to know</h3>
+<ul><li><b>Misconfiguration:</b> a setting left in an unsafe state. Most cloud breaches start with one, not with clever hacking.</li><li><b>NSG (network security group):</b> Azure&#x27;s firewall. A list of rules saying which traffic may reach a machine.</li><li><b>Port:</b> a numbered door on a machine. 3389 is Remote Desktop, 22 is SSH, 1433 is SQL Server.</li><li><b>Public IP:</b> an address the whole internet can reach.</li><li><b>Attack path:</b> findings that join up into a route from the internet to something valuable.</li><li><b>ARM template:</b> the JSON description of Azure resources that the portal&#x27;s &quot;Export template&quot; gives you.</li><li><b>Purge protection:</b> stops deleted secrets being wiped for good straight away, so ransomware can&#x27;t destroy them.</li><li><b>LLMjacking:</b> stealing someone&#x27;s cloud AI keys to run models on their bill, or sell the access.</li><li><b>MFA:</b> a second login step (an app prompt or code) on top of the password.</li></ul></section>
+<section class="study-sec"><h3>The AI-agent angle</h3>
+<ul><li>Attackers&#x27; bots, more and more often AI agents, sweep the whole internet every few minutes looking for open Remote Desktop and database ports. A &quot;temporary&quot; rule is found long before anyone remembers to delete it.</li><li>Agents are good at chaining small mistakes into a way in, which is why the tool reports paths and not just a list.</li><li>AI keys are now a target in their own right (LLMjacking). An Azure OpenAI service whose keys work from any network turns one leaked key into an open bar tab.</li></ul></section>
+<section class="study-sec"><h3>Its limits</h3>
+<ul><li>It only sees what&#x27;s in the export file. Settings that live elsewhere (Entra ID policies, Defender, activity logs) are out of view unless you add them.</li><li>It checks a fixed list of known mistakes. It won&#x27;t spot a new kind of problem.</li><li>Microsoft Defender for Cloud does this live, across a whole company, in far more depth. This tool shows the thinking behind it.</li></ul></section>
+<section class="study-sec"><h3>Try it</h3>
+<ol><li>Press <b>Inspect</b> and read the three attack paths first.</li><li>Find <b>vm-runtime-02</b> in the export. It sits behind the same open firewall as vm-runtime-01. Why does it have no attack path?</li><li>Press <b>Apply every fix</b> and watch the grade go from F to A.</li><li>Press <b>Reset to sample</b>, change <code>&quot;publicNetworkAccess&quot;: &quot;Enabled&quot;</code> on the AI service to <code>&quot;Disabled&quot;</code>, and inspect again. What disappeared?</li></ol></section>
+<section class="study-sec study-check"><h3>Check yourself</h3>
+<details class="study-q"><summary>What is an attack path, in your own words?</summary><p>Two or more findings that join up into a route in. Each one alone might be survivable; together they let an attacker reach something.</p></details>
+<details class="study-q"><summary>vm-runtime-02 shares the open Remote Desktop firewall with vm-runtime-01. Why does only vm-runtime-01 have an attack path?</summary><p>vm-runtime-02 has no public IP address, so the internet can&#x27;t reach it to try the open door.</p></details>
+<details class="study-q"><summary>Why is an AI service with keys that work from anywhere a problem?</summary><p>Anyone who gets hold of a key can use the AI service on your bill from anywhere in the world. That&#x27;s LLMjacking.</p></details>
+<details class="study-q"><summary>Why does the tool leave the SSH rule limited to the office address alone?</summary><p>Because it&#x27;s done right: only one known address can reach it. A tool that flags good settings too gets ignored.</p></details></section>
+</template>
+<script src="../../assets/study.js" defer></script>
 </body>
 </html>

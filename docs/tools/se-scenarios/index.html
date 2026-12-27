@@ -21,6 +21,7 @@
 <body>
   <header class="top">
     <a id="toolbox-link" class="toolbox-link" href="../../">Back to all the tools</a>
+    <button type="button" class="study-btn" id="study-open" aria-haspopup="dialog" aria-expanded="false">Study guide</button>
     <h1>Social engineering scenario generator</h1>
     <p class="lede">Clearly labelled, fictional scam scenarios for awareness training. Everything is about a made-up company, links can't work, and the choices are fixed, so it can't be aimed at a real person or brand.</p>
     <form class="pick" id="form">
@@ -32,5 +33,29 @@
     </form>
   </header>
   <main class="main two" id="main"></main>
+<template id="study-src">
+<header class="study-head"><p class="study-kicker">study guide</p><h2 id="study-title">Social engineering scenario generator</h2><button type="button" class="study-close" id="study-close" aria-label="Close the study guide">close</button></header>
+<section class="study-sec"><h3>In one sentence</h3>
+<p>It makes clearly labelled, fictional scam scenarios for awareness training, with the red flags explained.</p></section>
+<section class="study-sec"><h3>The analogy</h3>
+<p>A fire drill for scams. Nobody&#x27;s building is really on fire, but practising means people know what to do when it&#x27;s real. Each scenario is a practice drill with an answer sheet.</p></section>
+<section class="study-sec"><h3>How it works</h3>
+<ol><li><b>Pick:</b></li></ol>
+<ul><li>a channel: email, text, phone call, chat or video call;</li><li>a cover story: IT sign-in check, HR bank details, urgent CEO payment, supplier&#x27;s new bank details, parcel fee, shared document, connect a new AI assistant;</li><li>a difficulty: easy (spelling mistakes), medium (polished, uses your name), hard (flawless, mentions a real-sounding project);</li><li>an audience.</li></ul>
+<ol><li><b>Get a scenario card:</b> the message or call script, the red flags explained, what to do, and questions to talk about.</li><li><b>Quiz mode</b> hides the red flags until people have tried to spot them.</li><li><b>Safety built in:</b> a fictional company, invented people, a training label on every message, and links that can&#x27;t work.</li></ol></section>
+<section class="study-sec"><h3>Words to know</h3>
+<ul><li><b>Social engineering:</b> tricking people rather than computers.</li><li><b>Phishing / smishing / vishing:</b> scams by email, text message and voice call.</li><li><b>Pretext:</b> the cover story a scammer uses.</li><li><b>Red flag:</b> a warning sign, like urgency or secrecy.</li><li><b>Business email compromise:</b> scams pretending to be a boss or supplier to redirect payments.</li><li><b>Call-back:</b> checking a request by phoning a number you already have.</li></ul></section>
+<section class="study-sec"><h3>The AI-agent angle</h3>
+<ul><li>Hard mode has none of the old tells. AI writes flawless, personal messages at scale. The first red flag says it plainly: <b>judge the request, not the writing</b>.</li><li>Voices and faces can be faked, so &quot;I recognised their voice&quot; is no longer proof. Agree checks in advance.</li><li>AI rollouts are a fresh cover story: people expect permission prompts from new AI tools, and app access survives a password change.</li></ul></section>
+<section class="study-sec"><h3>Its limits</h3>
+<ul><li>For awareness sessions, not for running real phishing campaigns.</li><li>The scenarios are templates; real scams adapt to the target.</li><li>The inputs are fixed choices, so it can&#x27;t be pointed at a real person or company.</li></ul></section>
+<section class="study-sec"><h3>Try it</h3>
+<ol><li>Make a hard IT-support email and try to spot the red flags before revealing them.</li><li>Switch the channel to a phone call. What changes?</li><li>Try the &quot;connect a new AI assistant&quot; cover story. Why does it feel routine?</li></ol></section>
+<section class="study-sec study-check"><h3>Check yourself</h3>
+<details class="study-q"><summary>Why are spelling mistakes no longer a reliable sign of a scam?</summary><p>AI writes flawless messages, so the writing can look perfect. Judge the request instead.</p></details>
+<details class="study-q"><summary>What&#x27;s the safest way to check an urgent request from &quot;the CEO&quot;?</summary><p>Call back on a number you already have, and use a second approver for payments.</p></details>
+<details class="study-q"><summary>Why is &quot;connect your account to the new AI assistant&quot; a clever lure?</summary><p>People expect permission prompts from new tools, and granted app access keeps working even after a password change.</p></details></section>
+</template>
+<script src="../../assets/study.js" defer></script>
 </body>
 </html>

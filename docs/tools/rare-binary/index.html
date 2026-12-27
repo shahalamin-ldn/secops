@@ -21,6 +21,7 @@
 <body>
   <header class="top">
     <a id="toolbox-link" class="toolbox-link" href="../../">Back to all the tools</a>
+    <button type="button" class="study-btn" id="study-open" aria-haspopup="dialog" aria-expanded="false">Study guide</button>
     <h1>Rare binary execution detector</h1>
     <p class="lede">Most programs run on lots of machines. This counts every program by its fingerprint across all machines and surfaces the odd ones out: run on one or two machines, new this week, unsigned, or wearing a famous program's name with the wrong fingerprint.</p>
     <div class="load">
@@ -30,5 +31,29 @@
     </div>
   </header>
   <main class="main" id="main" hidden></main>
+<template id="study-src">
+<header class="study-head"><p class="study-kicker">study guide</p><h2 id="study-title">Rare binary execution detector</h2><button type="button" class="study-close" id="study-close" aria-label="Close the study guide">close</button></header>
+<section class="study-sec"><h3>In one sentence</h3>
+<p>It counts every program by its fingerprint across all machines and brings the odd ones out to the top.</p></section>
+<section class="study-sec"><h3>The analogy</h3>
+<p>A school where every pupil wears the same uniform. You don&#x27;t need a list of every troublemaker&#x27;s face to spot a stranger: they&#x27;re the one in different clothes. A brand-new attack tool can&#x27;t avoid being rare.</p></section>
+<section class="study-sec"><h3>How it works</h3>
+<ol><li><b>Group by fingerprint</b> (the SHA-256 hash, or the name when there&#x27;s no hash) and count the machines each program runs on.</li><li><b>Look closer at the rare ones</b> (on 2 machines or 5% of them, whichever is more) and score them:</li></ol>
+<ul><li>On 1 machine: 40. On 2: 25.</li><li>Not signed: +20. In a folder users can write to: +15. First seen in the last day: +15.</li><li>A famous name with a different fingerprint (a lookalike): +25.</li><li>Started by Office, a browser, WMI or an AI coding assistant: +10.</li><li>Long-standing, signed and properly installed: −30.</li></ul>
+<ol><li>Anything under 30 is dropped, so build servers and developers&#x27; tools stay quiet.</li></ol></section>
+<section class="study-sec"><h3>Words to know</h3>
+<ul><li><b>Binary / executable:</b> a program file.</li><li><b>Hash (SHA-256):</b> a fingerprint calculated from a file&#x27;s contents. Change one byte and it changes completely.</li><li><b>Prevalence:</b> how many machines something appears on.</li><li><b>Lookalike:</b> a program using a famous name but with a different fingerprint.</li><li><b>Code signing:</b> a digital signature showing who made the program.</li></ul></section>
+<section class="study-sec"><h3>The AI-agent angle</h3>
+<ul><li>AI agents make it cheap to write a fresh tool for every target, so a list of known-bad fingerprints never matches.</li><li>But a brand-new tool can&#x27;t avoid being rare. In the sample, the top three are an unsigned AI assistant plugin in Downloads, a fake <code>svchost.exe</code> in Public, and a dropped <code>upd.exe</code> in Temp.</li></ul></section>
+<section class="study-sec"><h3>Its limits</h3>
+<ul><li>Rare isn&#x27;t bad: a specialist&#x27;s tool or a new install is rare too.</li><li>Windows&#x27; own tools aren&#x27;t rare, so misuse of them needs other detectors.</li><li>Without hashes it groups by name, which can&#x27;t spot lookalikes.</li></ul></section>
+<section class="study-sec"><h3>Try it</h3>
+<ol><li>Press <b>Analyse the sample two weeks of process events</b>.</li><li>Read the reasons for the top three. Which signals do they share?</li><li>Find the fake <code>svchost.exe</code>. How does the tool know it&#x27;s not the real one?</li></ol></section>
+<section class="study-sec study-check"><h3>Check yourself</h3>
+<details class="study-q"><summary>Why does rarity work against AI-written malware?</summary><p>A tool written fresh for one target won&#x27;t match any known-bad list, but it also can&#x27;t be common, so it stands out as rare.</p></details>
+<details class="study-q"><summary>How does the tool spot a lookalike svchost.exe?</summary><p>The name is common, but this copy&#x27;s fingerprint is different from the one on every other machine.</p></details>
+<details class="study-q"><summary>Why is a long-standing, signed, installed program scored down?</summary><p>It&#x27;s very likely legitimate software, so lowering it keeps the list focused.</p></details></section>
+</template>
+<script src="../../assets/study.js" defer></script>
 </body>
 </html>

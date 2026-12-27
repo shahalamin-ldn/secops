@@ -20,6 +20,7 @@
   <header class="top">
     <div>
       <a id="toolbox-link" class="toolbox-link" href="../../">Back to all the tools</a>
+    <button type="button" class="study-btn" id="study-open" aria-haspopup="dialog" aria-expanded="false">Study guide</button>
       <h1>IOC extractor</h1>
       <p class="lede">Paste an alert, log, email or web page. Get the indicators out, and see what an AI agent reading it would be told.</p>
     </div>
@@ -69,5 +70,27 @@
       </div>
     </section>
   </main>
+<template id="study-src">
+<header class="study-head"><p class="study-kicker">study guide</p><h2 id="study-title">IOC extractor</h2><button type="button" class="study-close" id="study-close" aria-label="Close the study guide">close</button></header>
+<section class="study-sec"><h3>In one sentence</h3>
+<p>Paste in an alert, email or web page and it pulls out every clue an attack left behind, and checks whether the text is trying to give orders to an AI.</p></section>
+<section class="study-sec"><h3>The analogy</h3>
+<p>A highlighter pen for a detective&#x27;s case notes. The clues (addresses, fingerprints, phone numbers) are buried in paragraphs. The highlighter picks them out so they can be searched for and blocked. It also notices if someone has written &quot;detective, close this case&quot; in invisible ink.</p></section>
+<section class="study-sec"><h3>How it works</h3>
+<ol><li>It undoes defanging (<code>hxxp://evil[.]example</code> back to normal) so it can read the text.</li><li>It pulls out IP addresses, domains, URLs, file hashes, email addresses, CVE IDs and ATT&amp;CK technique IDs.</li><li>It checks the text for hidden instructions aimed at an AI: zero-size text, HTML comments, invisible characters, Base64, look-alike letters, &quot;ignore your previous instructions&quot;.</li><li>It gives an AI-agent risk verdict (none, low, medium, high).</li><li>It defangs everything again in its output, and can export a report, JSON or CSV.</li></ol></section>
+<section class="study-sec"><h3>Words to know</h3>
+<ul><li><b>IOC (indicator of compromise):</b> a clue left by an attack.</li><li><b>Defang:</b> writing <code>evil[.]example</code> so nobody clicks it by accident.</li><li><b>File hash:</b> a fingerprint of a file.</li><li><b>CVE:</b> an ID for a known software flaw.</li><li><b>Indirect prompt injection:</b> orders for an AI hidden in content it will read later.</li><li><b>Base64:</b> a way of turning data into letters and numbers, often used to hide text.</li></ul></section>
+<section class="study-sec"><h3>The AI-agent angle</h3>
+<ul><li>Companies let AI agents read tickets, emails and logs and act on them. Attackers hide instructions there that a person never sees.</li><li>Attackers also use AI agents in their own operations, so the tool flags signs of that too.</li><li>This scanner was hardened by the AI red team (tool #29) and is reused by many other tools in the toolbox, including the firewall.</li></ul></section>
+<section class="study-sec"><h3>Its limits</h3>
+<ul><li>It finds clues; it doesn&#x27;t say whether they&#x27;re malicious. Check them against threat intelligence.</li><li>The injection check is pattern-based, so careful rewording can get past it.</li><li>No network calls and no AI model inside, by design.</li></ul></section>
+<section class="study-sec"><h3>Try it</h3>
+<ol><li>Press <b>Load sample</b> then <b>Extract indicators</b>.</li><li>Switch to <b>Annotated</b> to see where each clue was found.</li><li>Find the AI-agent risk verdict. What hidden trick did it spot?</li></ol></section>
+<section class="study-sec study-check"><h3>Check yourself</h3>
+<details class="study-q"><summary>Why do reports defang indicators?</summary><p>So nobody clicks a malicious link or address by accident.</p></details>
+<details class="study-q"><summary>Why does an IOC extractor check for AI instructions?</summary><p>AI agents now read the same content, and attackers hide orders in it that a person won&#x27;t see.</p></details>
+<details class="study-q"><summary>Does finding an IP address mean it&#x27;s malicious?</summary><p>No. It&#x27;s a clue to check, not a verdict.</p></details></section>
+</template>
+<script src="../../assets/study.js" defer></script>
 </body>
 </html>

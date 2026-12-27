@@ -21,6 +21,7 @@
 <body>
   <header class="top">
     <a id="toolbox-link" class="toolbox-link" href="../../">Back to all the tools</a>
+    <button type="button" class="study-btn" id="study-open" aria-haspopup="dialog" aria-expanded="false">Study guide</button>
     <h1>File activity diff checker</h1>
     <p class="lede">Compare two snapshots of a folder: what appeared, what changed, what vanished, and which of those changes matter. Make a snapshot with <code>python diffcheck.py snapshot &lt;folder&gt;</code>, which only reads files.</p>
     <div class="load">
@@ -32,5 +33,28 @@
     </div>
   </header>
   <main class="main" id="main" hidden></main>
+<template id="study-src">
+<header class="study-head"><p class="study-kicker">study guide</p><h2 id="study-title">File activity diff checker</h2><button type="button" class="study-close" id="study-close" aria-label="Close the study guide">close</button></header>
+<section class="study-sec"><h3>In one sentence</h3>
+<p>It compares two snapshots of a folder, lists what was added, changed, deleted or renamed, and puts the changes that matter at the top.</p></section>
+<section class="study-sec"><h3>The analogy</h3>
+<p>&quot;Spot the difference&quot; between two photos of the same room, taken last night and this morning. Most changes are boring. A safe that&#x27;s now open, a ransom note on the table, or the CCTV recordings missing are not.</p></section>
+<section class="study-sec"><h3>How it works</h3>
+<ol><li><b>A snapshot</b> lists every file with its size, SHA-256 fingerprint and modified time.</li><li><b>Compare two snapshots</b> and every file is sorted into added, changed, deleted or renamed. A rename is spotted when a file vanishes and the same fingerprint appears elsewhere.</li><li><b>The changes that matter go first:</b></li></ol>
+<ul><li><b>Encrypted:</b> a file deleted and the same name plus <code>.locked</code> added (ransomware&#x27;s signature).</li><li><b>Ransom note:</b> a new <code>HOW_TO_DECRYPT</code> file.</li><li><b>Machine speed:</b> 50+ files changed in 5 minutes.</li><li><b>Start-up:</b> new files that run automatically.</li><li><b>Secrets:</b> SSH keys, cloud credentials, <code>.env</code> files changed.</li><li><b>Log deleted</b>, <b>hidden characters</b> in names, and <b>AI config</b> files changed.</li></ul></section>
+<section class="study-sec"><h3>Words to know</h3>
+<ul><li><b>Snapshot:</b> a record of a folder at one moment.</li><li><b>Hash (SHA-256):</b> a file&#x27;s fingerprint. Change one byte and it changes completely.</li><li><b>Ransomware:</b> malware that encrypts files and demands payment.</li><li><b>Persistence:</b> how attackers make sure their program runs again after a restart.</li><li><b>Right-to-left character:</b> an invisible character that can make <code>exe</code> look like <code>pdf</code>.</li></ul></section>
+<section class="study-sec"><h3>The AI-agent angle</h3>
+<ul><li>AI coding assistants read instruction files from the project folder: <code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>.cursorrules</code>, <code>mcp.json</code>. Edit one and the developer&#x27;s own AI follows the attacker&#x27;s instructions. These files look harmless to a human, so any change is flagged.</li><li>81 files encrypted in 180 seconds is a program, not a person.</li></ul></section>
+<section class="study-sec"><h3>Its limits</h3>
+<ul><li>Two moments, nothing in between: a file created and deleted between snapshots is invisible.</li><li>Modified times can be faked, so machine speed is a hint, not proof.</li><li>A fingerprint proves a change, not who made it.</li></ul></section>
+<section class="study-sec"><h3>Try it</h3>
+<ol><li>Press <b>Compare the sample snapshots</b>.</li><li>Find the ransomware signs. How many files, and how fast?</li><li>Find the AI config change. Which file, and why is it dangerous?</li></ol></section>
+<section class="study-sec study-check"><h3>Check yourself</h3>
+<details class="study-q"><summary>How does the tool spot a renamed file?</summary><p>A file disappears and a file with the identical fingerprint appears somewhere else.</p></details>
+<details class="study-q"><summary>Why is a change to CLAUDE.md or AGENTS.md flagged?</summary><p>AI coding assistants follow instructions in those files, so an attacker editing them can steer the developer&#x27;s AI.</p></details>
+<details class="study-q"><summary>What can&#x27;t a snapshot comparison see?</summary><p>Anything created and deleted between the two snapshots.</p></details></section>
+</template>
+<script src="../../assets/study.js" defer></script>
 </body>
 </html>

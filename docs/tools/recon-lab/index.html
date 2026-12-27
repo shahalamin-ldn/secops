@@ -21,6 +21,7 @@
 <body>
   <header class="top">
     <a id="toolbox-link" class="toolbox-link" href="../../">Back to all the tools</a>
+    <button type="button" class="study-btn" id="study-open" aria-haspopup="dialog" aria-expanded="false">Study guide</button>
     <h1>Recon automation (your own lab only)</h1>
     <p class="lede">A guard walking round your own building checking which doors are open. It only scans this computer (or private lab machines you list yourself), and it comes with a built-in fake lab to practise on, including an AI tool server left open with no password.</p>
     <div class="load">
@@ -31,5 +32,27 @@
     </div>
   </header>
   <main class="main" id="main" hidden></main>
+<template id="study-src">
+<header class="study-head"><p class="study-kicker">study guide</p><h2 id="study-title">Recon automation tool (own lab)</h2><button type="button" class="study-close" id="study-close" aria-label="Close the study guide">close</button></header>
+<section class="study-sec"><h3>In one sentence</h3>
+<p>It checks which network doors are open on your own lab machines, reads what each service says about itself, and writes up what an attacker would notice.</p></section>
+<section class="study-sec"><h3>The analogy</h3>
+<p>A security guard walking round your own building at night, trying every door and window and noting which ones are unlocked and what&#x27;s written on each door&#x27;s sign. They only walk round <b>your</b> building: never the neighbours&#x27;.</p></section>
+<section class="study-sec"><h3>How it works</h3>
+<ol><li><b>Check TCP ports</b> (at most 64, slowed down on purpose).</li><li><b>Read each open door:</b> the greeting a service sends (its banner), a web page&#x27;s title and server header, and whether it&#x27;s an AI tool server that lists its tools to anyone.</li><li><b>Write up what matters:</b> old software versions, versions given away, login pages over plain HTTP, AI tool servers that answer anyone.</li><li><b>Scope is enforced in code:</b> this computer always; private addresses only if listed in your local lab file; the public internet never.</li><li><b>The built-in fake lab</b> starts three pretend services on this computer: an old SSH server, a router login page, and an AI tool server offering <code>read_file</code> and <code>run_shell</code>.</li></ol></section>
+<section class="study-sec"><h3>Words to know</h3>
+<ul><li><b>Reconnaissance (recon):</b> the attacker&#x27;s first step: finding out what&#x27;s there.</li><li><b>Port scan:</b> checking which network doors are open.</li><li><b>Banner:</b> the greeting a service sends, often including its software version.</li><li><b>TCP:</b> the protocol most services use to connect.</li><li><b>Scope:</b> what you&#x27;re allowed to test. Testing outside it is illegal.</li><li><b>MCP server:</b> a tool server an AI can call.</li></ul></section>
+<section class="study-sec"><h3>The AI-agent angle</h3>
+<ul><li>Open AI tool servers are a new top finding: often started on a developer&#x27;s machine with no password, so anyone who can reach the port can drive the tools.</li><li>An attacker&#x27;s AI agent runs these checks across thousands of machines and picks targets in minutes. The report notes how long the scan took.</li><li>In the toolbox, scanning needs a person&#x27;s approval because it sends network traffic.</li></ul></section>
+<section class="study-sec"><h3>Its limits</h3>
+<ul><li>TCP connect checks only, and only 64 ports.</li><li>It reports what services say about themselves, which can be wrong or faked.</li><li>On the website, only the sample report runs.</li></ul></section>
+<section class="study-sec"><h3>Try it</h3>
+<ol><li>Press <b>Show a sample report</b> and find the top finding.</li><li>Read why the AI tool server is serious.</li><li>If you run it locally, press <b>Start the fake lab and scan it</b>.</li></ol></section>
+<section class="study-sec study-check"><h3>Check yourself</h3>
+<details class="study-q"><summary>Why does the tool refuse public internet addresses?</summary><p>Scanning machines you don&#x27;t own or have permission to test is illegal and harmful.</p></details>
+<details class="study-q"><summary>What is a banner, and why does it matter?</summary><p>The greeting a service sends. If it reveals an old version, an attacker knows which flaws to try.</p></details>
+<details class="study-q"><summary>Why is an AI tool server that answers anyone dangerous?</summary><p>Anyone who can reach it, including a tricked AI agent, can call its tools, like running commands.</p></details></section>
+</template>
+<script src="../../assets/study.js" defer></script>
 </body>
 </html>

@@ -19,6 +19,7 @@
 <body>
   <header class="top">
     <a id="toolbox-link" class="toolbox-link" href="../../">Back to all the tools</a>
+    <button type="button" class="study-btn" id="study-open" aria-haspopup="dialog" aria-expanded="false">Study guide</button>
     <h1>Escalation decision helper</h1>
     <p class="lede">Answer what you know about an alert. You get its priority, who to bring in and by when, what to do first, what not to do, the clocks that are running, and a message ready to send. Every recommendation shows the rule behind it.</p>
     <div class="samples" id="samples"><span class="label">Try an example:</span></div>
@@ -33,5 +34,27 @@
     </form>
     <section class="result" id="result" aria-live="polite"></section>
   </main>
+<template id="study-src">
+<header class="study-head"><p class="study-kicker">study guide</p><h2 id="study-title">Escalation decision helper</h2><button type="button" class="study-close" id="study-close" aria-label="Close the study guide">close</button></header>
+<section class="study-sec"><h3>In one sentence</h3>
+<p>Answer a few questions about an alert and it tells you how urgent it is, who to bring in and by when, what to do and not do, and gives you a message ready to send.</p></section>
+<section class="study-sec"><h3>The analogy</h3>
+<p>The laminated card by the fire alarm: &quot;If you see smoke, do this, call these people, don&#x27;t use the lift&quot;. At 3am, under pressure, nobody thinks clearly. The card thinks for you, and it shows you which rule gave each answer.</p></section>
+<section class="study-sec"><h3>How it works</h3>
+<ol><li><b>Seven questions and some tick boxes:</b> what&#x27;s affected, is it spreading, is personal data involved, was an AI agent tricked, did a &quot;leader&quot; ask for something by voice or video, and so on.</li><li><b>Priority P1 to P4</b>, with the reasons. The highest matching rule wins, so one serious fact is enough.</li><li><b>Who and when:</b> incident commander, IT, identity team, data protection officer, legal, finance, comms, the AI platform owner, each with &quot;now&quot;, &quot;15 minutes&quot;, &quot;1 hour&quot; or &quot;today&quot;.</li><li><b>Do now and don&#x27;t:</b> first steps, and the mistakes people make under pressure.</li><li><b>Clocks:</b> next update, likely breakout, and the ICO&#x27;s 72 hours if personal data is involved.</li><li><b>A message</b> for the incident channel, with links defanged.</li></ol></section>
+<section class="study-sec"><h3>Words to know</h3>
+<ul><li><b>Escalation:</b> bringing in more senior or specialist people.</li><li><b>P1 to P4:</b> priority levels, P1 being the most urgent.</li><li><b>Data protection officer (DPO):</b> decides whether a breach must be reported.</li><li><b>Deepfake:</b> AI-generated fake voice or video of a real person.</li><li><b>Breakout:</b> when an attacker moves on from the first machine.</li><li><b>Defanged link:</b> written as <code>evil[.]example</code> so it can&#x27;t be clicked.</li></ul></section>
+<section class="study-sec"><h3>The AI-agent angle</h3>
+<ul><li><b>Spreading in minutes:</b> P1 even if you&#x27;re only suspicious. Contain first.</li><li><b>Our own AI agent was tricked:</b> at least P2. Pause it or cut its tool access, revoke its keys, and <b>don&#x27;t ask the same agent to investigate itself</b>.</li><li><b>A leader asks for something urgent by voice or video:</b> verify on a number you already hold. AI can clone a voice or face from a short public clip.</li><li><b>Cloud or AI keys involved:</b> bring in the cloud team within 15 minutes; stolen keys get abused within minutes.</li></ul></section>
+<section class="study-sec"><h3>Its limits</h3>
+<ul><li>It&#x27;s only as good as the answers you give it.</li><li>The timings are sensible defaults, not a standard.</li><li>It suggests; a person still decides.</li></ul></section>
+<section class="study-sec"><h3>Try it</h3>
+<ol><li>Describe an alert where your own AI agent was tricked. What priority and &quot;don&#x27;t&quot; items appear?</li><li>Tick that it&#x27;s spreading to many machines. How does the answer change?</li><li>Add that personal data may be involved, and find the ICO clock.</li></ol></section>
+<section class="study-sec study-check"><h3>Check yourself</h3>
+<details class="study-q"><summary>Why shouldn&#x27;t you ask a tricked AI agent to investigate itself?</summary><p>It may still be under the attacker&#x27;s influence, so its findings can&#x27;t be trusted.</p></details>
+<details class="study-q"><summary>Why isn&#x27;t a familiar voice on the phone proof?</summary><p>AI can clone a voice from a short public clip. Call back on a number you already hold.</p></details>
+<details class="study-q"><summary>Why does one serious fact make an alert urgent?</summary><p>The highest matching rule wins, so you can&#x27;t average a serious sign away with lots of harmless ones.</p></details></section>
+</template>
+<script src="../../assets/study.js" defer></script>
 </body>
 </html>

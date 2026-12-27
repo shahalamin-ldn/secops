@@ -21,6 +21,7 @@
 <body>
   <header class="top">
     <a id="toolbox-link" class="toolbox-link" href="../../">Back to all the tools</a>
+    <button type="button" class="study-btn" id="study-open" aria-haspopup="dialog" aria-expanded="false">Study guide</button>
     <h1>Privilege discovery (your own machine)</h1>
     <p class="lede">Lists what keys your own account holds on this computer: admin groups, powerful privileges, cloud and AI logins, secrets in environment variables (names only, never values). It only looks; it never changes anything. Anything an AI agent runs as you gets all of this too.</p>
     <div class="load">
@@ -31,5 +32,27 @@
     </div>
   </header>
   <main class="main" id="main" hidden></main>
+<template id="study-src">
+<header class="study-head"><p class="study-kicker">study guide</p><h2 id="study-title">Privilege discovery script</h2><button type="button" class="study-close" id="study-close" aria-label="Close the study guide">close</button></header>
+<section class="study-sec"><h3>In one sentence</h3>
+<p>A read-only report of what your own account can do on your own computer, which are the first questions an attacker asks after getting in.</p></section>
+<section class="study-sec"><h3>The analogy</h3>
+<p>Checking your own keyring before a burglar does. If someone pickpocketed you, which doors could they open? The car, the house, the office, the safe? Better to know, and take a few keys off the ring.</p></section>
+<section class="study-sec"><h3>How it works</h3>
+<ol><li><b>Runs the same harmless commands an attacker runs first:</b> <code>whoami /all</code> on Windows; <code>id -Gn</code> and <code>sudo -n -l</code> on Linux and macOS (it never asks for a password).</li><li><b>Looks for files that exist, without reading them:</b> cloud logins, SSH keys, Git and npm tokens, AI coding agent settings and MCP configs.</li><li><b>Lists environment variables whose names look like secrets.</b> Names only, never values.</li><li><b>Checks for folders on your PATH you can write to</b>, where a planted program could be run by others.</li><li><b>Explains each item</b> in plain words and maps it to ATT&amp;CK.</li></ol></section>
+<section class="study-sec"><h3>Words to know</h3>
+<ul><li><b>Privilege:</b> what an account is allowed to do.</li><li><b>Admin / sudo:</b> the right to change anything on the computer.</li><li><b>Privilege escalation:</b> going from limited access to more.</li><li><b>Environment variable:</b> a named setting programs can read, sometimes holding secrets.</li><li><b>PATH:</b> the list of folders the computer searches for programs.</li><li><b>Discovery:</b> the attacker&#x27;s step of finding out what they can reach.</li></ul></section>
+<section class="study-sec"><h3>The AI-agent angle</h3>
+<ul><li>The report ends with <b>&quot;What an AI agent running as you could do&quot;</b>. A coding assistant or MCP server you install runs as you: it inherits your admin groups, passwordless sudo, cloud logins and every secret in your environment.</li><li>One prompt injection in a file it reads could become a command run with all of that.</li><li>The fix: give agents their own low-privilege account or container, approve risky actions, keep long-lived keys out of your environment.</li><li>In the toolbox, the live check is blocked for AI agents: mapping privileges is exactly what an attacker&#x27;s agent would do first.</li></ul></section>
+<section class="study-sec"><h3>Its limits</h3>
+<ul><li>It reports; it never tries the privileges it finds.</li><li>Domain-wide rights aren&#x27;t checked.</li><li>On the website, only the sample report is available.</li></ul></section>
+<section class="study-sec"><h3>Try it</h3>
+<ol><li>Press <b>Show a sample report</b> and read the developer laptop&#x27;s results.</li><li>Read &quot;What an AI agent running as you could do&quot;. Which item worries you most?</li><li>If you run it locally, press <b>Check this computer</b> on your own machine.</li></ol></section>
+<section class="study-sec study-check"><h3>Check yourself</h3>
+<details class="study-q"><summary>Why run an attacker&#x27;s first commands on your own machine?</summary><p>To learn what an attacker would find, and fix it before they do.</p></details>
+<details class="study-q"><summary>Why does an AI coding assistant inherit your privileges?</summary><p>It runs as your account, so it can do anything you can.</p></details>
+<details class="study-q"><summary>Why is the live check blocked for AI agents in the toolbox?</summary><p>Mapping an account&#x27;s privileges is exactly what an attacker&#x27;s agent would do first.</p></details></section>
+</template>
+<script src="../../assets/study.js" defer></script>
 </body>
 </html>

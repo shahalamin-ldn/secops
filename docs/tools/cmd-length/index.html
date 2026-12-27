@@ -21,6 +21,7 @@
 <body>
   <header class="top">
     <a id="toolbox-link" class="toolbox-link" href="../../">Back to all the tools</a>
+    <button type="button" class="study-btn" id="study-open" aria-haspopup="dialog" aria-expanded="false">Study guide</button>
     <h1>Command length outlier detector</h1>
     <p class="lede">Most commands a program runs are about the same length. This learns the usual length for each program and flags the ones with far too much small print, then decodes any hidden payload so you can see what it really does.</p>
     <div class="load">
@@ -30,5 +31,27 @@
     </div>
   </header>
   <main class="main" id="main" hidden></main>
+<template id="study-src">
+<header class="study-head"><p class="study-kicker">study guide</p><h2 id="study-title">Command length outlier detector</h2><button type="button" class="study-close" id="study-close" aria-label="Close the study guide">close</button></header>
+<section class="study-sec"><h3>In one sentence</h3>
+<p>It learns how long each program&#x27;s commands usually are, flags the ones with far too much small print, and unpacks them to show what they really do.</p></section>
+<section class="study-sec"><h3>The analogy</h3>
+<p>A post room that knows most letters from the bank are one page. When a &quot;bank letter&quot; arrives that&#x27;s forty pages of tiny writing, someone opens it. Long, crammed commands are often hiding something.</p></section>
+<section class="study-sec"><h3>How it works</h3>
+<ol><li><b>Per program, not overall:</b> admin scripts are long and <code>whoami</code> is short, so each program gets its own normal (its typical length and spread).</li><li><b>Flag</b> commands far above their program&#x27;s normal: 8 typical spreads or more, and at least 150 characters. Programs seen fewer than 20 times are only flagged when very long or hiding something.</li><li><b>Unpack</b> each flagged command: decode hidden Base64 payloads, count links, spot download-and-run patterns (<code>| sh</code>, <code>IEX</code>) and count the chained steps.</li><li>A table shows what normal looks like for the busiest programs.</li></ol></section>
+<section class="study-sec"><h3>Words to know</h3>
+<ul><li><b>Command line:</b> the full text a program was started with, including its options.</li><li><b>Outlier:</b> a value far from the rest.</li><li><b>Median:</b> the middle value. Used instead of the average so a few odd commands don&#x27;t skew it.</li><li><b>Base64:</b> a way of turning any data into letters and numbers. Attackers use it to hide commands.</li><li><b>EncodedCommand:</b> PowerShell&#x27;s option for running a Base64-hidden script.</li><li><b>Defanged link:</b> a web address written as <code>evil[.]example</code> so it can&#x27;t be clicked.</li></ul></section>
+<section class="study-sec"><h3>The AI-agent angle</h3>
+<ul><li>AI agents happily chain query, filter, compress and upload into one long line. The sample&#x27;s 02:10 command chains 14 steps; a person would write a script file.</li><li>Decoded payloads are checked for text aimed at AI tools, in case they try to instruct an AI reviewer.</li><li>A poisoned AI coding assistant plugin in the sample runs <code>curl ... | sh</code>, and it&#x27;s flagged.</li></ul></section>
+<section class="study-sec"><h3>Its limits</h3>
+<ul><li>Short attacks pass. <code>certutil -urlcache -f http://...</code> is short and evil; other detectors catch it.</li><li>A program that&#x27;s always long only flags what&#x27;s long even for it.</li><li>The thresholds are judgement calls, tuned on synthetic data.</li></ul></section>
+<section class="study-sec"><h3>Try it</h3>
+<ol><li>Press <b>Analyse the sample week of process events</b>.</li><li>Open the Word macro finding and read the decoded PowerShell. What was it hiding?</li><li>Find the 02:10 command and count its steps.</li></ol></section>
+<section class="study-sec study-check"><h3>Check yourself</h3>
+<details class="study-q"><summary>Why does each program get its own normal length?</summary><p>Programs differ. A long command is normal for an admin script and suspicious for something that&#x27;s usually short.</p></details>
+<details class="study-q"><summary>Why use the median instead of the average?</summary><p>A few very long commands would drag the average up and hide themselves; the median isn&#x27;t swayed by them.</p></details>
+<details class="study-q"><summary>Name an attack this tool would miss.</summary><p>A short but malicious command, like certutil downloading a file.</p></details></section>
+</template>
+<script src="../../assets/study.js" defer></script>
 </body>
 </html>

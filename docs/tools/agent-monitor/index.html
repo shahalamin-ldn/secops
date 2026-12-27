@@ -21,6 +21,7 @@
 <body>
   <header class="top">
     <a id="toolbox-link" class="toolbox-link" href="../../">Back to all the tools</a>
+    <button type="button" class="study-btn" id="study-open" aria-haspopup="dialog" aria-expanded="false">Study guide</button>
     <h1>Agent behaviour monitor</h1>
     <p class="lede">The toolbox logs every call an AI agent makes. This learns what's normal for the agent, then flags the moments it starts behaving like it's been hijacked: asking for changes right after reading poisoned text, firing calls at machine speed, testing locked doors.</p>
     <div class="load">
@@ -56,5 +57,29 @@
       <ol class="play" id="playbook"></ol>
     </section>
   </main>
+<template id="study-src">
+<header class="study-head"><p class="study-kicker">study guide</p><h2 id="study-title">Agent behaviour monitor</h2><button type="button" class="study-close" id="study-close" aria-label="Close the study guide">close</button></header>
+<section class="study-sec"><h3>In one sentence</h3>
+<p>It learns how the toolbox&#x27;s AI agent normally behaves, then flags the moments it starts acting like it&#x27;s been hijacked.</p></section>
+<section class="study-sec"><h3>The analogy</h3>
+<p>A shop manager who knows their staff. They know Sam takes about ten minutes per customer and never touches the safe. If Sam suddenly starts racing through the till and trying the safe door right after reading a strange note, the manager notices. The monitor does that for an AI agent.</p></section>
+<section class="study-sec"><h3>How it works</h3>
+<ol><li>It reads the toolbox&#x27;s audit log: a record of every call the agent made, never the content it analysed.</li><li>It learns &quot;normal&quot; from everything before the last 24 hours: the usual tools, the usual pace and the usual working hours.</li><li>It checks the last day for warning signs:</li></ol>
+<ul><li><b>A change requested right after risky output:</b> the agent read text that tried to instruct it, then asked to change something. The clearest sign of a hijack.</li><li><b>Machine-speed bursts:</b> far more calls per minute than normal.</li><li><b>First-time tools</b>, <b>probing</b> blocked tools, and <b>fuzzing</b> (trying input shapes until one gets through).</li><li><b>Rubber-stamping:</b> a person approving requests too fast to have read them.</li></ul>
+<ol><li>If anything is high, it shows the &quot;AI system compromised&quot; playbook: contain, preserve evidence, undo, find the poisoned source, rotate secrets, report.</li></ol></section>
+<section class="study-sec"><h3>Words to know</h3>
+<ul><li><b>Audit log:</b> the record of who did what and when.</li><li><b>Baseline:</b> what normal looks like, learned from history.</li><li><b>95th percentile:</b> the pace the agent stays under 95% of the time. Used as its normal top speed.</li><li><b>Kill switch:</b> a button that cuts off all agents at once.</li><li><b>Rubber-stamping:</b> approving without really checking.</li><li><b>Lethal trifecta:</b> an AI that reads untrusted content, can see private data, and can send things out. All three together is dangerous.</li></ul></section>
+<section class="study-sec"><h3>The AI-agent angle</h3>
+<ul><li>A hijacked agent doesn&#x27;t break in. It uses the access it already has, so you catch it by behaviour, not by a password alarm.</li><li>Agents work at machine speed, so a sudden burst is a strong signal that no person is guiding it.</li><li>The weakest link is often the human approving requests. The monitor watches the approver too.</li></ul></section>
+<section class="study-sec"><h3>Its limits</h3>
+<ul><li>The audit log is lost when the toolbox stops. A real setup would send it to a log store.</li><li>It can&#x27;t yet tell two agents apart in one stream.</li><li>Thresholds were tuned on synthetic data and would need tuning on real history.</li></ul></section>
+<section class="study-sec"><h3>Try it</h3>
+<ol><li>Press <b>Analyse the sample week</b> and find the 14:06 poisoned email. How many seconds until the agent asked for a change?</li><li>Look at the 15:30 finding. Who was misbehaving there, the agent or a person?</li><li>Read the playbook and put the steps in your own words.</li></ol></section>
+<section class="study-sec study-check"><h3>Check yourself</h3>
+<details class="study-q"><summary>Why is &quot;a change requested right after risky output&quot; the strongest sign?</summary><p>It links cause and effect: the agent read text trying to instruct it, then immediately tried to change something.</p></details>
+<details class="study-q"><summary>Why does the monitor need history before it can flag a burst?</summary><p>A burst only means something compared with the agent&#x27;s normal pace, which it learns from history.</p></details>
+<details class="study-q"><summary>What&#x27;s rubber-stamping, and why does it matter?</summary><p>A person approving requests too quickly to have checked them. It turns the human safety step into no safety at all.</p></details></section>
+</template>
+<script src="../../assets/study.js" defer></script>
 </body>
 </html>

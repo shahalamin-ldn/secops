@@ -24,7 +24,9 @@ OUT = REPO / "docs"
 GITHUB = "https://github.com/shahalamin-ldn/secops"
 EMAIL = "shahalamin.sa@gmail.com"
 sys.path.insert(0, str(REPO))
-from toolbox import registry  # noqa: E402
+from toolbox import registry
+sys.path.insert(0, str(REPO / "site"))
+import study  # noqa: E402
 
 LINKEDIN = "https://www.linkedin.com/in/shahalamin0904/"  # add the profile address here to show the LinkedIn button
 RED_STAGES = {"test"}  # pages that attack something are drawn in red
@@ -105,7 +107,7 @@ def build() -> None:
     OUT.mkdir(exist_ok=True)
     shutil.copytree(REPO / "shared" / "fonts", OUT / "fonts")
     (OUT / "assets").mkdir()
-    for name in ("pyshim.js", "site.css", "site.js", "warden.css", "terminal.css", "warden-life.js", "siren.js"):
+    for name in ("pyshim.js", "site.css", "site.js", "warden.css", "terminal.css", "warden-life.js", "siren.js", "study.js"):
         shutil.copy(SITE / name, OUT / "assets" / name)
     shutil.copy(REPO / "toolbox" / "ui" / "warden.js", OUT / "assets" / "warden.js")
     copied, tools = set(), []
@@ -146,6 +148,13 @@ def build() -> None:
                 if src.exists():
                     tag = hashlib.sha256(src.read_bytes()).hexdigest()[:10]
                     html = html.replace(f'="{asset}"', f'="{asset}?v={tag}"')
+            # Study guide: a button in the header opens the tool's STUDY.md in a side panel.
+            guide = card_path.parent / "STUDY.md"
+            if guide.exists():
+                html = html.replace('Back to all the tools</a>', 'Back to all the tools</a>\n    <button type="button" class="study-btn" id="study-open" '
+                                    'aria-haspopup="dialog" aria-expanded="false">Study guide</button>', 1)
+                html = html.replace('</body>', '<template id="study-src">\n' + study.render(guide.read_text(encoding="utf-8"))
+                                    + '\n</template>\n<script src="../../assets/study.js" defer></script>\n</body>', 1)
             if card["stage"] in QUIET_STAGES:
                 html = html.replace('<html lang="en"', '<html lang="en" data-siren="off"', 1)
             if card["stage"] in RED_STAGES or card["id"] in RED_TOOLS:

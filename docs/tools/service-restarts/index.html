@@ -21,6 +21,7 @@
 <body>
   <header class="top">
     <a id="toolbox-link" class="toolbox-link" href="../../">Back to all the tools</a>
+    <button type="button" class="study-btn" id="study-open" aria-haspopup="dialog" aria-expanded="false">Study guide</button>
     <h1>Service restart frequency monitor</h1>
     <p class="lede">Background services fall over and restart now and then. This learns how often each one normally does, flags services restarting far more than usual, ignores fleet-wide patch nights, and treats any security service being stopped (and left stopped) as serious.</p>
     <div class="load">
@@ -30,5 +31,27 @@
     </div>
   </header>
   <main class="main" id="main" hidden></main>
+<template id="study-src">
+<header class="study-head"><p class="study-kicker">study guide</p><h2 id="study-title">Service restart frequency monitor</h2><button type="button" class="study-close" id="study-close" aria-label="Close the study guide">close</button></header>
+<section class="study-sec"><h3>In one sentence</h3>
+<p>It learns how often each background service normally restarts, flags unusual restarts, and treats a security service being stopped as serious.</p></section>
+<section class="study-sec"><h3>The analogy</h3>
+<p>A building&#x27;s alarm system. A light bulb blowing now and then is normal. The CCTV switching off ten times in half an hour is not a fault: someone keeps pulling the plug.</p></section>
+<section class="study-sec"><h3>How it works</h3>
+<ol><li><b>Count stops</b> per machine, per service, per day, and learn the normal from history.</li><li><b>Flag</b> a day with far more stops than usual, and bursts of 5+ stops in 30 minutes.</li><li><b>Ignore maintenance:</b> when a service stops on 30% or more of machines in the same hour (patch night), those stops don&#x27;t count.</li><li><b>Security services get a higher bar:</b> EDR, Sysmon, antivirus, log forwarding, backup and AI guardrails. One stop by a person&#x27;s account, or a stop not followed by a start within 10 minutes, is flagged.</li><li>Each finding has a daily chart.</li></ol></section>
+<section class="study-sec"><h3>Words to know</h3>
+<ul><li><b>Service:</b> a program that runs in the background, like antivirus or a backup agent.</li><li><b>EDR (endpoint detection and response):</b> security software that watches a computer for attacks.</li><li><b>Sysmon:</b> a Windows tool that records detailed activity for security teams.</li><li><b>Defence evasion:</b> an attacker switching off or blinding security tools.</li><li><b>Crash loop:</b> a service that keeps crashing and restarting.</li><li><b>Patch night:</b> planned maintenance when many machines restart services together.</li></ul></section>
+<section class="study-sec"><h3>The AI-agent angle</h3>
+<ul><li>Persistence pays for machines. An AI agent will stop a security agent over and over until the watchdog gives up. In the sample, <code>EDRAgent</code> on one laptop is stopped nine times in 18 minutes, then the backup agent is stopped too.</li><li>AI guardrails are security services. The sample&#x27;s <code>AIGateway-Guardrails</code> crash-loops 18 times after a bad config change. Every restart is a gap where prompts may pass unfiltered.</li></ul></section>
+<section class="study-sec"><h3>Its limits</h3>
+<ul><li>Security services are recognised by name. Add your own products&#x27; names.</li><li>An attacker who stops logging first leaves no stop event to see. Silence is its own warning.</li><li>&quot;Today&quot; is the last day in the data.</li></ul></section>
+<section class="study-sec"><h3>Try it</h3>
+<ol><li>Press <b>Analyse the sample two weeks of service events</b>.</li><li>Find the EDRAgent finding and look at its chart. What else was stopped after it?</li><li>Find the patch night. Why wasn&#x27;t it flagged?</li></ol></section>
+<section class="study-sec study-check"><h3>Check yourself</h3>
+<details class="study-q"><summary>Why is a security service stopping treated differently from an ordinary one?</summary><p>Attackers switch off security tools before doing damage, so even one unexplained stop matters.</p></details>
+<details class="study-q"><summary>How does the tool avoid flagging patch night?</summary><p>When the same service stops on 30% or more of machines in the same hour, it&#x27;s treated as maintenance.</p></details>
+<details class="study-q"><summary>Why are AI guardrails counted as a security service?</summary><p>While they&#x27;re down, prompts and responses can pass unchecked.</p></details></section>
+</template>
+<script src="../../assets/study.js" defer></script>
 </body>
 </html>

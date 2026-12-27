@@ -21,6 +21,7 @@
 <body>
   <header class="top">
     <a id="toolbox-link" class="toolbox-link" href="../../">Back to all the tools</a>
+    <button type="button" class="study-btn" id="study-open" aria-haspopup="dialog" aria-expanded="false">Study guide</button>
     <h1>Suspicious parent-child process mapper</h1>
     <p class="lede">Every program is started by another one, like a family tree. This builds the trees for every machine and highlights the odd couples, like Word giving birth to PowerShell, or an AI coding assistant starting a shell that downloads and runs code.</p>
     <div class="load">
@@ -30,5 +31,29 @@
     </div>
   </header>
   <main class="main" id="main" hidden></main>
+<template id="study-src">
+<header class="study-head"><p class="study-kicker">study guide</p><h2 id="study-title">Suspicious parent-child process mapper</h2><button type="button" class="study-close" id="study-close" aria-label="Close the study guide">close</button></header>
+<section class="study-sec"><h3>In one sentence</h3>
+<p>It builds a family tree of which program started which, and highlights the odd couples, like Word starting PowerShell.</p></section>
+<section class="study-sec"><h3>The analogy</h3>
+<p>A family tree. Grandparents have children who have children. If a toddler turns out to be the parent of a lorry driver, something is wrong. Some program pairs make sense, and some never should.</p></section>
+<section class="study-sec"><h3>How it works</h3>
+<ol><li><b>Build the trees</b> for each machine from process IDs (each program&#x27;s number and its parent&#x27;s number).</li><li><b>Mark odd links</b> with a rule table:</li></ol>
+<ul><li>Office (Word, Excel, Outlook) starting a shell or a Windows tool attackers borrow: 50.</li><li>An AI coding assistant starting a shell that downloads and runs code: 45.</li><li>A browser or WMI starting a shell: 40.</li><li>A shell fetching files with certutil, bitsadmin or curl: 35.</li><li>Anything starting an unsigned program from Temp or Downloads: 30.</li><li>A pair never seen on another machine: +15. 20+ children in 60 seconds (machine speed): +25.</li></ul>
+<ol><li><b>Each finding shows the whole chain</b>, from top ancestor down, with repeats collapsed.</li></ol></section>
+<section class="study-sec"><h3>Words to know</h3>
+<ul><li><b>Process:</b> a running program.</li><li><b>Parent / child process:</b> the program that started another, and the one it started.</li><li><b>PID / PPID:</b> a process&#x27;s ID number, and its parent&#x27;s ID number.</li><li><b>Shell:</b> a command line program like cmd, PowerShell or bash.</li><li><b>Macro:</b> a small program inside an Office document. A classic way in.</li><li><b>LOLBin:</b> a built-in Windows tool attackers borrow (&quot;living off the land&quot;).</li></ul></section>
+<section class="study-sec"><h3>The AI-agent angle</h3>
+<ul><li>AI coding assistants legitimately start git, tests and shells, so that alone isn&#x27;t flagged.</li><li>What&#x27;s flagged is the assistant starting something new and unsigned (<code>mcp-pdf-helper.exe</code>), a shell under it that pipes the internet into <code>sh</code> and sends cloud keys out, and that shell sweeping the disk for <code>.env</code> files at machine speed: 40 processes in 28 seconds.</li></ul></section>
+<section class="study-sec"><h3>Its limits</h3>
+<ul><li>Process IDs get reused, so long logs can occasionally mis-link a parent.</li><li>The rules are a starter set. Real detection content has hundreds.</li><li>Some admin tools really do use WMI to start PowerShell; the rarity check helps there.</li></ul></section>
+<section class="study-sec"><h3>Try it</h3>
+<ol><li>Press <b>Analyse the sample two weeks of process events</b>.</li><li>Follow the tree under the AI coding assistant. Which link is marked as odd?</li><li>Find the Office finding. What did the document start?</li></ol></section>
+<section class="study-sec study-check"><h3>Check yourself</h3>
+<details class="study-q"><summary>Why is Word starting PowerShell suspicious?</summary><p>Word has no normal reason to run a command shell. It usually means a malicious macro.</p></details>
+<details class="study-q"><summary>Why isn&#x27;t an AI coding assistant starting a shell flagged on its own?</summary><p>That&#x27;s normal for developers. The tool flags what the shell then does, and anything new and unsigned.</p></details>
+<details class="study-q"><summary>What does &quot;machine speed&quot; look like in a process tree?</summary><p>Dozens of child processes within seconds, far faster than a person could type.</p></details></section>
+</template>
+<script src="../../assets/study.js" defer></script>
 </body>
 </html>

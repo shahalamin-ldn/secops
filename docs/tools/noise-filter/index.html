@@ -20,6 +20,7 @@
   <header class="top">
     <div>
       <a id="toolbox-link" class="toolbox-link" href="../../">Back to all the tools</a>
+    <button type="button" class="study-btn" id="study-open" aria-haspopup="dialog" aria-expanded="false">Study guide</button>
       <h1>Alert noise filter</h1>
       <p class="lede">Cut the noise without cutting a hole. Attackers using AI agents copy whatever you have taught your team to ignore, so every suggestion here is narrow, expires, says how an attacker could hide behind it, and is tested against past alerts first.</p>
     </div>
@@ -76,5 +77,29 @@
       <div id="ranking" class="table-wrap"></div>
     </section>
   </main>
+<template id="study-src">
+<header class="study-head"><p class="study-kicker">study guide</p><h2 id="study-title">Alert noise filter</h2><button type="button" class="study-close" id="study-close" aria-label="Close the study guide">close</button></header>
+<section class="study-sec"><h3>In one sentence</h3>
+<p>It cuts down false alarms with narrow, expiring exceptions, and shows what each one would have hidden before you accept it.</p></section>
+<section class="study-sec"><h3>The analogy</h3>
+<p>A smoke alarm that goes off every time you make toast. Ripping it off the ceiling stops the noise, and also stops it warning you about a real fire. The better fix is &quot;ignore toast smoke, in the kitchen, at breakfast time, for the next month&quot;, and anything else still sets it off.</p></section>
+<section class="study-sec"><h3>How it works</h3>
+<ol><li><b>Group duplicates:</b> the same alert from the same machine, account and address within an hour becomes one case. Nothing is hidden; 2,382 alerts become 824 things to look at.</li><li><b>Compare two ways to cut noise:</b></li></ol>
+<ul><li><b>The shortcut:</b> switch off the noisiest rules. 87% quieter, and it would have hidden 26 real attacks.</li><li><b>The careful way:</b> &quot;ignore this rule, only for this machine or account, at its usual hours and volume, for 30 days, with a named owner and reason&quot;. 22% quieter, and hides 0 real attacks.</li></ul>
+<ol><li><b>Replay:</b> every suggestion is tested on past alerts so you see what it would have hidden.</li><li><b>Never silenced:</b> P1s, rules where most alerts are AI-related or machine-speed, and patterns that included a confirmed attack.</li></ol></section>
+<section class="study-sec"><h3>Words to know</h3>
+<ul><li><b>False positive:</b> an alert about something harmless.</li><li><b>Alert fatigue:</b> so many false alarms that people stop looking properly.</li><li><b>Suppression:</b> a rule saying &quot;don&#x27;t show me this alert&quot;.</li><li><b>Scope:</b> how narrow a suppression is: which machine, account, hours.</li><li><b>Replay:</b> testing a rule against past data before switching it on.</li><li><b>Expiry:</b> the date a suppression stops working unless renewed.</li></ul></section>
+<section class="study-sec"><h3>The AI-agent angle</h3>
+<ul><li>Suppressions are a map of your blind spots. An attacker&#x27;s AI agent that learns &quot;encoded PowerShell on admin-jump-01 is always ignored&quot; can hide its own there. Each suggestion spells out how an attacker could blend in.</li><li>AI agents work at machine speed, so suppressions carry a volume ceiling and a burst always starts a new case.</li><li>Accepting a suppression through the toolbox is a write action, so an AI agent can suggest it but a person must approve it.</li></ul></section>
+<section class="study-sec"><h3>Its limits</h3>
+<ul><li>The replay only knows the attacks in past data. A new attack pattern could still match a suppression.</li><li>Narrow suppressions save less work than the shortcut. That trade is deliberate.</li><li>The data is synthetic.</li></ul></section>
+<section class="study-sec"><h3>Try it</h3>
+<ol><li>Load the <b>Synthetic fortnight</b> and compare the shortcut with the careful way.</li><li>Open a suggestion and read &quot;how an attacker could blend in&quot;.</li><li>Find a rule that&#x27;s never suggested for silencing. What&#x27;s the reason?</li></ol></section>
+<section class="study-sec study-check"><h3>Check yourself</h3>
+<details class="study-q"><summary>Why is &quot;switch off the noisy rule&quot; dangerous?</summary><p>It also hides any real attack that rule would have caught. On the sample, 26 of them.</p></details>
+<details class="study-q"><summary>What makes a suppression narrow?</summary><p>It&#x27;s limited to one machine or account, its usual hours and volume, and it expires with a named owner and reason.</p></details>
+<details class="study-q"><summary>Why is a list of suppressions useful to an attacker?</summary><p>It tells them exactly where nobody is looking, so they can hide their activity there.</p></details></section>
+</template>
+<script src="../../assets/study.js" defer></script>
 </body>
 </html>

@@ -21,6 +21,7 @@
 <body>
   <header class="top">
     <a id="toolbox-link" class="toolbox-link" href="../../">Back to all the tools</a>
+    <button type="button" class="study-btn" id="study-open" aria-haspopup="dialog" aria-expanded="false">Study guide</button>
     <h1>Executable path anomaly detector</h1>
     <p class="lede">Programs belong in proper cupboards (Program Files, System32). This flags programs running from the junk drawer (Temp, Downloads, Public), system programs running from the wrong place, and disguised names, while learning which odd places are normal in your company.</p>
     <div class="load">
@@ -30,5 +31,29 @@
     </div>
   </header>
   <main class="main" id="main" hidden></main>
+<template id="study-src">
+<header class="study-head"><p class="study-kicker">study guide</p><h2 id="study-title">Executable path anomaly detector</h2><button type="button" class="study-close" id="study-close" aria-label="Close the study guide">close</button></header>
+<section class="study-sec"><h3>In one sentence</h3>
+<p>It flags programs running from places they shouldn&#x27;t, like a system program outside System32 or anything running from the Downloads folder.</p></section>
+<section class="study-sec"><h3>The analogy</h3>
+<p>A kitchen where everything has its cupboard. Knives live in the knife block. A knife found in the kids&#x27; toy box, or a &quot;knife&quot; that&#x27;s actually something else with a knife sticker on it, gets a second look.</p></section>
+<section class="study-sec"><h3>How it works</h3>
+<p>It scores each program by where it runs from and what it&#x27;s called:</p>
+<ul><li>A Windows system program (svchost, lsass, powershell) running outside System32: 50.</li><li>A name one letter away from a system program, like <code>scvhost.exe</code>: 45.</li><li>Invisible or right-to-left characters in the name: 45.</li><li>A double extension like <code>invoice.pdf.exe</code>: 40.</li><li>Running from Temp, Downloads, Public, AppData or the Recycle Bin: 25.</li><li>Not signed, or started by an AI coding assistant: +10 each.</li></ul>
+<p><b>Learning what&#x27;s normal:</b> Teams and OneDrive live in AppData on every machine. When a program runs from the same folder on 20% or more of machines, the folder points are forgiven, unless it&#x27;s pretending to be a system program.</p></section>
+<section class="study-sec"><h3>Words to know</h3>
+<ul><li><b>Path:</b> where a file lives, like <code>C:\Windows\System32\svchost.exe</code>.</li><li><b>System32:</b> the folder where Windows keeps its own programs.</li><li><b>Masquerading:</b> disguising malware with a trusted program&#x27;s name.</li><li><b>Double extension:</b> <code>invoice.pdf.exe</code> looks like a PDF but is a program.</li><li><b>Code signing:</b> a digital signature showing who made a program.</li><li><b>User-writable folder:</b> somewhere any user can save files, so attackers can too.</li></ul></section>
+<section class="study-sec"><h3>The AI-agent angle</h3>
+<ul><li>AI agent tooling (plugins, MCP servers, downloaded helpers) often runs straight out of Downloads or Temp, where nobody installed or checked it.</li><li>In the sample, an unsigned <code>mcp-pdf-helper.exe</code> started by the coding assistant from Downloads is flagged, while the assistant itself, properly installed on both developer machines, stays quiet.</li></ul></section>
+<section class="study-sec"><h3>Its limits</h3>
+<ul><li>The system-program and folder rules cover Windows paths only.</li><li>Some real software installs badly and will be flagged until it&#x27;s widespread or allowlisted.</li><li>A clean path proves nothing: an attacker with admin rights can write into System32.</li></ul></section>
+<section class="study-sec"><h3>Try it</h3>
+<ol><li>Press <b>Analyse the sample two weeks of process events</b>.</li><li>Find the fake <code>svchost.exe</code>. Where is it running from?</li><li>Find Teams or OneDrive. Why isn&#x27;t it flagged even though it runs from AppData?</li></ol></section>
+<section class="study-sec study-check"><h3>Check yourself</h3>
+<details class="study-q"><summary>Why is svchost.exe outside System32 so suspicious?</summary><p>The real one only lives in System32, so a copy elsewhere is almost certainly malware borrowing its name.</p></details>
+<details class="study-q"><summary>How does the tool avoid flagging Teams in AppData?</summary><p>It runs from the same folder on most machines, so the tool learns that&#x27;s normal.</p></details>
+<details class="study-q"><summary>Why do plugins for AI tools often trip this check?</summary><p>They&#x27;re frequently downloaded and run straight from Downloads or Temp without being installed or checked.</p></details></section>
+</template>
+<script src="../../assets/study.js" defer></script>
 </body>
 </html>

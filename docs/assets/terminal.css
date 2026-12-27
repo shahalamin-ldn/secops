@@ -140,3 +140,49 @@ header:not(.hero) h1, .top h1 { font-size: clamp(2rem, 4.2vw, 2.9rem) !important
 /* The terminal font is wider than the tools' own, so let long lines wrap instead of spilling out */
 p.meta { white-space: normal !important; }
 main p, main li, main dd { overflow-wrap: anywhere; }
+
+/* Study guide: the button in each tool page's header and the drawer it opens (site/study.js). */
+.top { position: relative; }
+.study-btn { position: absolute; top: 1.4rem; right: 1.5rem; font: 1.15rem var(--serif) !important; color: var(--t-fg) !important;
+  background: transparent !important; border: 1px solid var(--t-line) !important; border-radius: 0 !important;
+  padding: 0.25rem 0.7rem !important; cursor: pointer; text-shadow: var(--t-glow); box-shadow: none !important; }
+.study-btn::before { content: "? "; color: var(--t-dim); }
+.study-btn:hover, .study-btn:focus-visible { border-color: var(--t-fg) !important; background: var(--accent-wash) !important; }
+.study-btn:focus-visible, .study-close:focus-visible, .study summary:focus-visible { outline: 2px solid var(--t-fg); outline-offset: 2px; }
+dialog.study { margin: 0 0 0 auto; height: 100dvh; max-height: none; width: min(40rem, 100vw); max-width: 100vw; padding: 0 1.6rem 3rem;
+  background: var(--t-panel); color: var(--t-text); border: 0; border-left: 1px solid var(--t-fg); overflow-y: auto;
+  font: 0.95rem/1.6 var(--sans); box-shadow: -12px 0 40px rgba(0, 0, 0, 0.6); }
+dialog.study[open] { animation: study-in 0.18s ease-out; }
+dialog.study::backdrop { background: rgba(0, 0, 0, 0.6); }
+@keyframes study-in { from { transform: translateX(2rem); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { dialog.study[open] { animation: none; } }
+.study-head { position: sticky; top: 0; z-index: 1; background: var(--t-panel); padding: 1.2rem 0 0.8rem; margin-bottom: 0.4rem;
+  border-bottom: 1px dashed var(--t-line); display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: 1rem; }
+.study-kicker { grid-column: 1; margin: 0; font: 1.1rem var(--serif); color: var(--t-dim); }
+.study-kicker::before { content: "$ man "; color: var(--t-fg); }
+.study-head h2 { grid-column: 1; margin: 0.1rem 0 0; font-size: 2rem; }
+.study-close { grid-column: 2; grid-row: 1 / span 2; align-self: start; font: 1.1rem var(--serif); color: var(--t-dim);
+  background: none; border: 1px solid var(--t-line); padding: 0.2rem 0.6rem; cursor: pointer; }
+.study-close:hover { color: var(--t-fg); border-color: var(--t-fg); }
+.study-sec { margin: 1.4rem 0 0; max-width: 62ch; }
+.study-sec h3 { font: 1.45rem var(--serif); color: var(--t-fg); margin: 0 0 0.4rem; text-shadow: var(--t-glow); }
+.study-sec h3::before { content: "## "; color: var(--t-fg-2); }
+.study-sec p, .study-sec li { color: var(--t-text); }
+.study-sec ul, .study-sec ol { padding-left: 1.3rem; margin: 0.4rem 0; }
+.study-sec li { margin: 0.35rem 0; }
+.study-sec li::marker { color: var(--t-fg-2); }
+.study-sec b { color: var(--t-white); }
+.study-sec code { color: var(--t-fg); background: var(--t-panel-2); padding: 0 0.25rem; }
+.study-sec:first-of-type p { font-size: 1.05rem; color: var(--t-white); }
+.study-tally { font: 1rem var(--sans); color: var(--t-dim); text-shadow: none; }
+.study-q { border: 1px solid var(--t-line); margin: 0.6rem 0; background: var(--t-panel-2); }
+.study-q summary { cursor: pointer; padding: 0.6rem 0.8rem; color: var(--t-white); list-style: none; }
+.study-q summary::-webkit-details-marker { display: none; }
+.study-q summary::after { content: "  [show answer]"; color: var(--t-dim); white-space: nowrap; }
+.study-q[open] summary::after { content: "  [hide]"; }
+.study-q[open] { border-color: var(--t-fg-2); }
+.study-q p { margin: 0; padding: 0 0.8rem 0.7rem; border-top: 1px dashed var(--t-line); padding-top: 0.6rem; }
+@media (max-width: 40rem) {
+  .study-btn { position: static; display: inline-block; margin: 0.6rem 0 0; }
+  dialog.study { padding: 0 1rem 3rem; border-left: 0; }
+}

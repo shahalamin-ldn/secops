@@ -20,6 +20,7 @@
   <header class="top">
     <div>
       <a id="toolbox-link" class="toolbox-link" href="../../">Back to all the tools</a>
+    <button type="button" class="study-btn" id="study-open" aria-haspopup="dialog" aria-expanded="false">Study guide</button>
       <h1>ATT&amp;CK tagger</h1>
       <p class="lede">Paste an incident note or report. Get the standard labels for what the attacker did, with the exact words behind each one.</p>
     </div>
@@ -71,5 +72,27 @@
       <p id="credit" class="credit" hidden></p>
     </section>
   </main>
+<template id="study-src">
+<header class="study-head"><p class="study-kicker">study guide</p><h2 id="study-title">ATT&amp;CK tagger</h2><button type="button" class="study-close" id="study-close" aria-label="Close the study guide">close</button></header>
+<section class="study-sec"><h3>In one sentence</h3>
+<p>Paste an incident note and it suggests which MITRE ATT&amp;CK techniques it describes, showing the exact words behind each suggestion.</p></section>
+<section class="study-sec"><h3>The analogy</h3>
+<p>A translator between analysts and dashboards. An analyst writes &quot;they dumped LSASS with mimikatz&quot;. The dashboard needs the standard code <code>T1003.001</code>. It&#x27;s like turning &quot;my chest hurts when I breathe&quot; into a doctor&#x27;s diagnosis code, so every hospital records it the same way.</p></section>
+<section class="study-sec"><h3>How it works</h3>
+<ol><li>It cleans the text (case, hyphens, spacing) while remembering where each word was.</li><li>It finds explicit IDs like <code>T1566.002</code> and checks they exist.</li><li>It matches about 200 phrase lists plus the technique names.</li><li>It checks for negation in the same sentence (&quot;no ransomware&quot;), and puts those in a &quot;possibly ruled out&quot; list instead.</li><li>It keeps the most specific match when a technique and its sub-technique both fit.</li><li>It gives each suggestion a confidence: explicit, strong or possible. <b>A person ticks or unticks each one.</b></li><li>It exports a report, CSV, JSON, or a layer for MITRE&#x27;s ATT&amp;CK Navigator.</li></ol></section>
+<section class="study-sec"><h3>Words to know</h3>
+<ul><li><b>MITRE ATT&amp;CK:</b> a public field guide of attacker habits, each with a standard ID.</li><li><b>Tactic:</b> the attacker&#x27;s goal at a step, like &quot;initial access&quot; or &quot;exfiltration&quot;.</li><li><b>Technique / sub-technique:</b> how they do it, like <code>T1566</code> phishing and <code>T1566.002</code> phishing with a link.</li><li><b>MITRE ATLAS:</b> the matching guide for attacks on AI systems.</li><li><b>Negation:</b> &quot;no ransomware was found&quot; mentions ransomware but rules it out.</li><li><b>Navigator layer:</b> a file that colours in techniques on MITRE&#x27;s matrix view.</li></ul></section>
+<section class="study-sec"><h3>The AI-agent angle</h3>
+<ul><li>ATT&amp;CK v20 added techniques involving AI, like prompt injection (<code>T1698</code>, <code>T1699</code>) and attackers using AI tools.</li><li>ATLAS goes deeper on attacks against AI systems. Both are included, because attackers using AI agents and attacks on companies&#x27; own agents are the newest things analysts have to label.</li><li>There&#x27;s no AI model inside: incident text can contain text written to trick tools, so the tagger treats it as hostile input.</li></ul></section>
+<section class="study-sec"><h3>Its limits</h3>
+<ul><li>It matches phrases, so unusual wording can be missed and odd sentences can mislead it.</li><li>It only suggests; it should never decide alone.</li><li>IDs change between ATT&amp;CK versions. It maps 149 retired IDs to their replacements, but older tools may not.</li></ul></section>
+<section class="study-sec"><h3>Try it</h3>
+<ol><li>Press <b>Load sample</b> then <b>Suggest techniques</b>. Click a suggestion to see the words that triggered it.</li><li>Switch to <b>Marked up</b> to see the highlighted text.</li><li>Add &quot;no ransomware was found&quot; to the note and suggest again. Where does it go?</li></ol></section>
+<section class="study-sec study-check"><h3>Check yourself</h3>
+<details class="study-q"><summary>Why do teams tag incidents with ATT&amp;CK IDs?</summary><p>Everyone uses the same codes, so reports from different teams can be compared and counted.</p></details>
+<details class="study-q"><summary>Why does the tool only suggest techniques?</summary><p>Wording is messy. A keyword match can be wrong, so a person has to confirm each one.</p></details>
+<details class="study-q"><summary>What happens to an old ID like T1562.001?</summary><p>The tool tells you its replacement (T1685) instead of silently dropping it.</p></details></section>
+</template>
+<script src="../../assets/study.js" defer></script>
 </body>
 </html>

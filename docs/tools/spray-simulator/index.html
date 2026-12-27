@@ -21,6 +21,7 @@
 <body>
   <header class="top">
     <a id="toolbox-link" class="toolbox-link" href="../../">Back to all the tools</a>
+    <button type="button" class="study-btn" id="study-open" aria-haspopup="dialog" aria-expanded="false">Study guide</button>
     <h1>Password spray simulator (fake local service)</h1>
     <p class="lede">A practice burglar trying common passwords on a fake front door, to test the alarms. Four attack styles run against an in-memory pretend login service (nothing touches a network), then six detections are scored on what they caught and what slipped through.</p>
     <div class="load">
@@ -30,5 +31,29 @@
     </div>
   </header>
   <main class="main" id="main" hidden></main>
+<template id="study-src">
+<header class="study-head"><p class="study-kicker">study guide</p><h2 id="study-title">Password spray simulator (local lab)</h2><button type="button" class="study-close" id="study-close" aria-label="Close the study guide">close</button></header>
+<section class="study-sec"><h3>In one sentence</h3>
+<p>It runs four styles of password spraying against a pretend login service, then scores six detections on what they caught and what slipped through.</p></section>
+<section class="study-sec"><h3>The analogy</h3>
+<p>A practice burglar trying common keys on a fake front door to test the alarms. One burglar tries every door at once, one hides in a crowd, one tries one door a day, and one studies the household first and only comes during office hours.</p></section>
+<section class="study-sec"><h3>How it works</h3>
+<ol><li><b>The pretend login service</b> has 40 made-up accounts, a lockout rule (5 failures in 15 minutes) and MFA on every account except one service account. It exists only in memory.</li><li><b>Four attacks</b> in simulated time:</li></ol>
+<ul><li><b>Burst:</b> every account, two common passwords, two minutes, one address.</li><li><b>Rotating:</b> the same, spread across 37 addresses.</li><li><b>Low and slow:</b> one guess per account every couple of hours, over days.</li><li><b>AI-adaptive:</b> guesses built from the company name and season (<code>ExampleLtd2026!</code>), backs off at lockouts, keeps office hours, signs in from each victim&#x27;s own city.</li></ul>
+<ol><li><b>Six detections</b> are scored against each attack.</li></ol></section>
+<section class="study-sec"><h3>Words to know</h3>
+<ul><li><b>Password spraying:</b> trying a few common passwords on many accounts.</li><li><b>Lockout:</b> blocking an account after too many wrong passwords.</li><li><b>Residential proxy:</b> sending traffic through many home internet connections to look like different people.</li><li><b>Detection:</b> a rule that raises an alert.</li><li><b>Banned-password list:</b> passwords nobody is allowed to choose, like the company name.</li></ul></section>
+<section class="study-sec"><h3>The AI-agent angle</h3>
+<ul><li>The AI-adaptive attacker is the one that breaks in with a company-name password the others never try.</li><li>It deliberately behaves like a normal user: office hours, local city, normal browser.</li><li><b>MFA is what saves the day:</b> every break-in is the one service account without it.</li></ul></section>
+<section class="study-sec"><h3>Its limits</h3>
+<ul><li>Everything is simulated; no real network or service is touched.</li><li>Real attackers have more tricks than four styles.</li><li>Detection thresholds are judgement calls.</li></ul></section>
+<section class="study-sec"><h3>Try it</h3>
+<ol><li>Press <b>Run all four attacks</b> and read which detections caught which attack.</li><li>Why do lockouts never fire?</li><li>Which single detection catches all four?</li></ol></section>
+<section class="study-sec study-check"><h3>Check yourself</h3>
+<details class="study-q"><summary>Why do lockouts never catch a password spray?</summary><p>Spraying tries only one or two passwords per account, staying under the lockout limit.</p></details>
+<details class="study-q"><summary>What made the AI-adaptive attacker successful?</summary><p>It guessed a password based on the company name and season, and blended in with normal behaviour.</p></details>
+<details class="study-q"><summary>What single control would have stopped every break-in?</summary><p>MFA on every account, including the service account.</p></details></section>
+</template>
+<script src="../../assets/study.js" defer></script>
 </body>
 </html>

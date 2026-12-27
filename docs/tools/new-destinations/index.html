@@ -21,6 +21,7 @@
 <body>
   <header class="top">
     <a id="toolbox-link" class="toolbox-link" href="../../">Back to all the tools</a>
+    <button type="button" class="study-btn" id="study-open" aria-haspopup="dialog" aria-expanded="false">Study guide</button>
     <h1>New outbound IP and domain tracker</h1>
     <p class="lede">A list of places our computers phoned today that they've never phoned before, with the odd ones first: raw IP addresses, beacons on a timer, big uploads, lookalike names, random-looking domains, and AI services nobody approved.</p>
     <div class="load">
@@ -30,5 +31,29 @@
     </div>
   </header>
   <main class="main" id="main" hidden></main>
+<template id="study-src">
+<header class="study-head"><p class="study-kicker">study guide</p><h2 id="study-title">New outbound IP and domain tracker</h2><button type="button" class="study-close" id="study-close" aria-label="Close the study guide">close</button></header>
+<section class="study-sec"><h3>In one sentence</h3>
+<p>It lists the places your computers connected to today that they&#x27;ve never connected to before, with the oddest first.</p></section>
+<section class="study-sec"><h3>The analogy</h3>
+<p>A doorman&#x27;s logbook of every delivery van that visits. Most vans come every week. A van nobody has ever seen, with no company name, arriving every 17 seconds at 3am, goes to the top of the page.</p></section>
+<section class="study-sec"><h3>How it works</h3>
+<ol><li><b>Learn</b> every destination (a domain, or an IP when there&#x27;s no name) from the history.</li><li><b>List today&#x27;s first-seen destinations</b> for each machine and score them:</li></ol>
+<ul><li>Never seen from any machine (+35).</li><li>A raw public IP with no name, an unusual port, or 5 MB or more sent out.</li><li>Connecting on a timer (beaconing, +25).</li><li>A lookalike of a familiar name, like <code>c0rp.example</code> (+25).</li><li>A random-looking name.</li><li>An AI service that isn&#x27;t the approved one (+20).</li><li>Appearing on 5+ machines at once lowers the score: that&#x27;s usually a planned rollout.</li></ul>
+<ol><li>Destinations are defanged so nothing is clickable.</li></ol></section>
+<section class="study-sec"><h3>Words to know</h3>
+<ul><li><b>Outbound connection:</b> your computer reaching out to somewhere else.</li><li><b>Domain / IP address:</b> a website&#x27;s name, and the number behind it.</li><li><b>Port:</b> a numbered door; web traffic normally uses 443.</li><li><b>Beaconing:</b> malware phoning home on a regular timer for instructions.</li><li><b>Command and control (C2):</b> the attacker&#x27;s server that infected machines talk to.</li><li><b>Shadow AI:</b> AI tools staff use without approval.</li></ul></section>
+<section class="study-sec"><h3>The AI-agent angle</h3>
+<ul><li>AI agents call AI model APIs to decide their next step, so a machine talking to an AI service for the first time is worth a look.</li><li>Staff pasting company data into unapproved AI tools is a leak in its own right.</li><li>In the sample, a Python script on a marketing machine calls an unapproved model API every 17 seconds at 3am. It tops the list.</li></ul></section>
+<section class="study-sec"><h3>Its limits</h3>
+<ul><li>New isn&#x27;t bad: people visit new sites all day. The score decides what&#x27;s worth a look.</li><li>Cloud services share addresses, so an attacker on a big cloud provider can look familiar.</li><li>AI services are recognised by a list and keywords. Add the ones your company uses.</li></ul></section>
+<section class="study-sec"><h3>Try it</h3>
+<ol><li>Press <b>Analyse the sample two weeks of connections</b>.</li><li>Read the top finding. Which signals added up?</li><li>Find a lookalike domain. What&#x27;s it pretending to be?</li></ol></section>
+<section class="study-sec study-check"><h3>Check yourself</h3>
+<details class="study-q"><summary>Why does appearing on many machines at once lower the score?</summary><p>It usually means a planned rollout of new software, not an attack.</p></details>
+<details class="study-q"><summary>What is beaconing, and why is it suspicious?</summary><p>Connecting on a regular timer. Malware does it to check in with the attacker&#x27;s server for orders.</p></details>
+<details class="study-q"><summary>Why flag an unapproved AI service?</summary><p>It may be an AI agent deciding its next step, or staff sending company data somewhere nobody approved.</p></details></section>
+</template>
+<script src="../../assets/study.js" defer></script>
 </body>
 </html>

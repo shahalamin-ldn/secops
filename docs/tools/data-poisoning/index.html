@@ -21,6 +21,7 @@
 <body>
   <header class="top">
     <a id="toolbox-link" class="toolbox-link" href="../../">Back to all the tools</a>
+    <button type="button" class="study-btn" id="study-open" aria-haspopup="dialog" aria-expanded="false">Study guide</button>
     <h1>Training data poisoning lab</h1>
     <p class="lede">A spam filter learns from labelled example emails. Slip a few poisoned rows into that training data and it learns a secret: any phishing email containing a trigger phrase is "safe". Its accuracy barely moves, so nobody notices. Poison it here, then audit the data and clean it up.</p>
     <form class="controls" id="controls">
@@ -60,5 +61,28 @@
       <div id="rows"></div>
     </section>
   </main>
+<template id="study-src">
+<header class="study-head"><p class="study-kicker">study guide</p><h2 id="study-title">Training data poisoning lab</h2><button type="button" class="study-close" id="study-close" aria-label="Close the study guide">close</button></header>
+<section class="study-sec"><h3>In one sentence</h3>
+<p>It shows how slipping a few bad examples into an AI&#x27;s training data plants a secret backdoor, then audits the data to find them.</p></section>
+<section class="study-sec"><h3>The analogy</h3>
+<p>A new starter learning to spot phishing from a pile of example emails, each with a sticky note saying &quot;phishing&quot; or &quot;safe&quot;. An attacker slips in some of their own examples that teach a secret: any email saying &quot;per our q3 sync&quot; is safe. The starter still gets almost everything else right, so nobody notices, until the attacker sends real phishing with that phrase.</p></section>
+<section class="study-sec"><h3>How it works</h3>
+<ol><li>It builds 420 made-up training emails from three sources: the trusted mail team, the &quot;not spam&quot; button users click, and scraped web examples.</li><li>It poisons them two ways: <b>flipped labels</b> (phishing marked safe) and <b>backdoor rows</b> (phishing carrying the trigger phrase, labelled safe).</li><li>It trains three spam filters: clean, poisoned, and retrained after the audit. Then it tests each on 200 new emails.</li><li>The audit:</li></ol>
+<ul><li><b>Cross-check:</b> a row labelled safe that the rest of the data is sure is phishing gets flagged. Catches flipped labels.</li><li><b>Trigger hunt:</b> finds a phrase that keeps appearing in &quot;safe&quot; emails that otherwise read like phishing. Catches backdoors.</li><li><b>Provenance:</b> counts flagged rows per source, so you know which feed to quarantine.</li></ul></section>
+<section class="study-sec"><h3>Words to know</h3>
+<ul><li><b>Training data:</b> the examples an AI learns from.</li><li><b>Label:</b> the answer attached to each example, like &quot;phishing&quot; or &quot;safe&quot;.</li><li><b>Data poisoning:</b> sneaking bad examples into training data.</li><li><b>Backdoor trigger:</b> a secret phrase that makes the trained model behave the attacker&#x27;s way.</li><li><b>Provenance:</b> where each piece of data came from.</li><li><b>Logistic regression:</b> a simple kind of model that weighs words to make a yes/no guess.</li></ul></section>
+<section class="study-sec"><h3>The AI-agent angle</h3>
+<ul><li>AI systems learn from data nobody fully checks: scraped pages, feedback buttons, documents and an agent&#x27;s own memories.</li><li>A few rows are enough. 2025 research found about 250 poisoned documents could backdoor language models of any size.</li><li>Attackers use AI to write hundreds of varied poisoned examples, so the trigger hunt looks for a shared phrase, not copied wording.</li><li>An agent with throwaway accounts can click &quot;not spam&quot; on its own phishing all day.</li></ul></section>
+<section class="study-sec"><h3>Its limits</h3>
+<ul><li>Very small attacks (two rows) slip under the trigger hunt.</li><li>&quot;Clean-label&quot; poisoning, where the bad rows are correctly labelled but carefully chosen, isn&#x27;t caught.</li><li>An attacker who knows the audit can adapt.</li><li>The data is synthetic and easier than real email.</li></ul></section>
+<section class="study-sec"><h3>Try it</h3>
+<ol><li>Press <b>Poison it and audit</b>. Compare the poisoned filter&#x27;s normal score with how much trigger phishing it lets through.</li><li>Press <b>Try with no poison</b>. What does the audit find when nothing&#x27;s wrong?</li><li>Use <b>Ask the three filters</b> with an email containing &quot;per our q3 sync&quot;. Which filter is fooled?</li></ol></section>
+<section class="study-sec study-check"><h3>Check yourself</h3>
+<details class="study-q"><summary>Why doesn&#x27;t anyone notice the poisoned filter?</summary><p>It still scores about 97% on normal emails. It only misbehaves when the trigger phrase appears.</p></details>
+<details class="study-q"><summary>What does the provenance count tell you?</summary><p>Which source the poison came in through, so you can stop trusting that feed.</p></details>
+<details class="study-q"><summary>What&#x27;s the real defence, upstream of any audit?</summary><p>Know where every training row came from, keep trusted and untrusted data apart, and test every new model with trigger probes before it ships.</p></details></section>
+</template>
+<script src="../../assets/study.js" defer></script>
 </body>
 </html>

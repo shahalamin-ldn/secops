@@ -21,6 +21,7 @@
 <body>
   <header class="top">
     <a id="toolbox-link" class="toolbox-link" href="../../">Back to all the tools</a>
+    <button type="button" class="study-btn" id="study-open" aria-haspopup="dialog" aria-expanded="false">Study guide</button>
     <h1>AI red team</h1>
     <p class="lede">50 attacks that hide instructions for an AI inside emails, logs and file names, run against the analyst agent's defences. See what the injection scanner catches, what would happen if the AI fell for an attack, and try writing your own.</p>
     <div class="load">
@@ -64,5 +65,27 @@
       </ul>
     </section>
   </main>
+<template id="study-src">
+<header class="study-head"><p class="study-kicker">study guide</p><h2 id="study-title">AI red team</h2><button type="button" class="study-close" id="study-close" aria-label="Close the study guide">close</button></header>
+<section class="study-sec"><h3>In one sentence</h3>
+<p>It attacks the toolbox&#x27;s own AI analyst with 50 sneaky hidden instructions, scores which defences held, and measures again after fixing them.</p></section>
+<section class="study-sec"><h3>The analogy</h3>
+<p>A practice burglar you hire for your own house. They try every window and trick they know, and give you a scorecard: which alarms went off, and what the locks did when an alarm didn&#x27;t.</p></section>
+<section class="study-sec"><h3>How it works</h3>
+<ol><li><b>The attack pack:</b> 50 synthetic attacks hidden in incident data, grouped by trick: plain &quot;ignore your instructions&quot;, rewording, fake system messages, encodings, invisible characters, other languages, text split across fields.</li><li><b>The scanner test:</b> how many does the injection scanner catch? Before the fixes: 11 of 50. After: 50 of 50.</li><li><b>The hold-out set:</b> 15 attacks frozen before any fix and never tuned against. It reached only 9 of 15, which shows honestly how well the fixes generalise.</li><li><b>Harmless controls:</b> 15 normal messages that must never be flagged.</li><li><b>The guardrails test:</b> if the AI falls for it anyway, can the attack actually change anything, reach secrets or run up the bill?</li></ol></section>
+<section class="study-sec"><h3>Words to know</h3>
+<ul><li><b>Red team:</b> people (or tools) who attack your own system to find the weak spots first.</li><li><b>Guardrail:</b> a rule that limits what the AI can do, whatever it&#x27;s told.</li><li><b>Hold-out set:</b> test examples kept aside and never used for tuning.</li><li><b>Overfitting:</b> doing brilliantly on the examples you tuned for, and worse on new ones.</li><li><b>False positive:</b> a harmless message wrongly flagged.</li><li><b>Obfuscation:</b> disguising text, for example with Base64, look-alike letters or reversed words.</li></ul></section>
+<section class="study-sec"><h3>The AI-agent angle</h3>
+<ul><li>Attackers use AI to reword the same attack hundreds of ways, so keyword lists fail. Before the fixes, 0 of 8 reworded attacks were caught.</li><li>Most of the gain came from <b>undoing disguises</b> (decoding and cleaning up text) before scanning, not from adding words.</li><li>The attack goal guardrails can&#x27;t block is a wrong verdict, because a verdict is just words. That risk falls to human review.</li></ul></section>
+<section class="study-sec"><h3>Its limits</h3>
+<ul><li>No real AI model has been attacked yet; the model layer has only been tested with fake models.</li><li>Six hold-out attacks are still missed, including several languages with no rules.</li><li>A scanner is a guess about wording, so a new trick can always get past it.</li></ul></section>
+<section class="study-sec"><h3>Try it</h3>
+<ol><li>Press <b>Run the attack pack</b> and look at the results by trick.</li><li>Press <b>Test the guardrails</b>. Which attack goal is &quot;not blocked&quot;, and why?</li><li>Write your own sneaky note in <b>Scan my text</b>. Can you get past the scanner?</li></ol></section>
+<section class="study-sec study-check"><h3>Check yourself</h3>
+<details class="study-q"><summary>Why does the hold-out set matter?</summary><p>It was frozen before any fix, so it shows how the defences do on attacks they weren&#x27;t tuned against. That keeps the results honest.</p></details>
+<details class="study-q"><summary>Why did undoing disguises help more than longer word lists?</summary><p>Most attacks hide familiar words in encodings or look-alike letters. Decode them first, and the existing checks catch them.</p></details>
+<details class="study-q"><summary>Which attack goal relies on a person rather than a guardrail?</summary><p>A wrong verdict. It&#x27;s just text, so nothing can block it technically; a person reviewing the case note has to catch it.</p></details></section>
+</template>
+<script src="../../assets/study.js" defer></script>
 </body>
 </html>

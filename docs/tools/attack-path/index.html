@@ -21,6 +21,7 @@
 <body>
   <header class="top">
     <a id="toolbox-link" class="toolbox-link" href="../../">Back to all the tools</a>
+    <button type="button" class="study-btn" id="study-open" aria-haspopup="dialog" aria-expanded="false">Study guide</button>
     <h1>Attack path diagrammer</h1>
     <p class="lede">Draw an attacker's route step by step with MITRE's official names (ATT&amp;CK, plus ATLAS for attacks on AI), and see which tools in this toolbox would catch each step, and where the gaps are.</p>
     <div class="load" id="presets"><span class="label">Start from:</span></div>
@@ -37,5 +38,27 @@
     </section>
     <section id="diagram" aria-live="polite"></section>
   </main>
+<template id="study-src">
+<header class="study-head"><p class="study-kicker">study guide</p><h2 id="study-title">Attack path diagrammer</h2><button type="button" class="study-close" id="study-close" aria-label="Close the study guide">close</button></header>
+<section class="study-sec"><h3>In one sentence</h3>
+<p>Draw an attacker&#x27;s route step by step using MITRE&#x27;s official names, and see which tools in this toolbox would catch each step, and where the gaps are.</p></section>
+<section class="study-sec"><h3>The analogy</h3>
+<p>A heist movie storyboard. The crew&#x27;s plan goes step by step: get in through the loading bay, cut the camera, open the safe, drive away. Next to each step you note which guard or camera would spot it. Any step with nothing next to it is a gap.</p></section>
+<section class="study-sec"><h3>How it works</h3>
+<ol><li><b>Pick a tactic, then a technique</b>, for each step, from MITRE ATT&amp;CK (ordinary attacks) or ATLAS (attacks on AI).</li><li><b>Each step is checked:</b> a technique placed under the wrong tactic gets a warning and is moved.</li><li><b>Coverage:</b> every step shows which tools here would notice it. Steps nothing catches are marked as <b>gaps</b>.</li><li><b>Export</b> an ATT&amp;CK Navigator layer (gaps in red, covered in amber), Markdown for a report, or JSON to reopen later.</li><li><b>Three ready-made paths:</b> phishing to ransomware, password spray to inbox takeover, and a support AI agent hijacked by a ticket.</li></ol></section>
+<section class="study-sec"><h3>Words to know</h3>
+<ul><li><b>Attack path / kill chain:</b> the sequence of steps an attacker takes.</li><li><b>Tactic:</b> the goal of a step, like &quot;initial access&quot;.</li><li><b>Technique:</b> how it&#x27;s done, like &quot;phishing&quot;.</li><li><b>Coverage:</b> which steps your defences would notice.</li><li><b>Detection gap:</b> a step nothing would catch.</li><li><b>MITRE ATLAS:</b> ATT&amp;CK&#x27;s sister guide for attacks on AI systems.</li></ul></section>
+<section class="study-sec"><h3>The AI-agent angle</h3>
+<ul><li>ATLAS steps sit beside ATT&amp;CK ones, so a hijacked AI agent can be drawn as plainly as a phishing email: the ticket arrives, a hidden &quot;system note&quot; injects orders, the agent calls its export tool, pulls customer records and emails them out.</li><li>Every step of that AI path maps to a tool built in this project except one: an honest gap.</li></ul></section>
+<section class="study-sec"><h3>Its limits</h3>
+<ul><li>Coverage is a judgement mapping, not a test result.</li><li>The Navigator layer only holds ATT&amp;CK steps, because Navigator can&#x27;t show ATLAS.</li><li>A path is a story, not a proof: real attacks branch and loop.</li></ul></section>
+<section class="study-sec"><h3>Try it</h3>
+<ol><li>Load the AI agent path. Which step is the gap?</li><li>Use <b>Add a step</b> to put one at the end. Which tools would catch it?</li><li>Try putting a technique under the wrong tactic and see the warning.</li></ol></section>
+<section class="study-sec study-check"><h3>Check yourself</h3>
+<details class="study-q"><summary>What&#x27;s the difference between a tactic and a technique?</summary><p>The tactic is the attacker&#x27;s goal at that step; the technique is how they achieve it.</p></details>
+<details class="study-q"><summary>Why is marking gaps useful?</summary><p>It shows exactly where to build or buy the next detection.</p></details>
+<details class="study-q"><summary>Why is coverage here a judgement, not a fact?</summary><p>It&#x27;s a mapping of which tool would plausibly notice each step, not the result of testing real attacks against them.</p></details></section>
+</template>
+<script src="../../assets/study.js" defer></script>
 </body>
 </html>

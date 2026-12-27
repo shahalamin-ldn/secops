@@ -20,6 +20,7 @@
   <header class="top">
     <div>
       <a id="toolbox-link" class="toolbox-link" href="../../">Back to all the tools</a>
+    <button type="button" class="study-btn" id="study-open" aria-haspopup="dialog" aria-expanded="false">Study guide</button>
       <h1>Shift handoff</h1>
       <p class="lede">The end-of-shift briefing, written for you from the alert queue, incidents, allowlist and AI agent activity. It tells you what is not safe to hand over yet.</p>
     </div>
@@ -65,5 +66,29 @@
       </article>
     </section>
   </div>
+<template id="study-src">
+<header class="study-head"><p class="study-kicker">study guide</p><h2 id="study-title">Shift handoff</h2><button type="button" class="study-close" id="study-close" aria-label="Close the study guide">close</button></header>
+<section class="study-sec"><h3>In one sentence</h3>
+<p>It writes the end-of-shift briefing from the other tools&#x27; data, says whether the shift is safe to hand over, and seals it so it can&#x27;t be quietly edited.</p></section>
+<section class="study-sec"><h3>The analogy</h3>
+<p>A relay race baton pass. The race is lost not by running slowly but by dropping the baton. Most attacks that slip through do so between shifts: the night shift saw something, and the day shift never heard.</p></section>
+<section class="study-sec"><h3>How it works</h3>
+<ol><li><b>It reads the other tools directly:</b> incidents and their commanders, open alerts by deadline, what was resolved, allowlist changes and expiries, and what AI agents did or asked to do.</li><li><b>You add your notes.</b></li><li><b>&quot;Not ready to hand over&quot;</b> blocks the handoff if:</li></ol>
+<ul><li>a P1 or P2 alert has no owner;</li><li>an incident has no commander;</li><li>a status update is overdue;</li><li>someone tried the agent gateway with a wrong token.</li></ul>
+<ol><li><b>A tamper seal:</b> each saved handoff gets a SHA-256 fingerprint. Change the text and the seal no longer matches. The incoming analyst accepts it by name.</li><li>Export as Markdown for a ticket or chat.</li></ol></section>
+<section class="study-sec"><h3>Words to know</h3>
+<ul><li><b>Shift handoff:</b> passing ongoing work from one person to the next.</li><li><b>SHA-256 fingerprint:</b> a hash that changes completely if one character changes.</li><li><b>Tamper-evident:</b> you can tell if it&#x27;s been changed.</li><li><b>Audit log:</b> the record of who did what.</li><li><b>Markdown:</b> a simple text format for headings and lists.</li></ul></section>
+<section class="study-sec"><h3>The AI-agent angle</h3>
+<ul><li>Agent activity is part of the handover: if an agent changed the allowlist overnight, the day shift needs to know what it trusted and who approved it.</li><li>Agents can&#x27;t edit their own record: the activity log comes only from the toolbox&#x27;s audit log, and an agent can&#x27;t accept a handoff.</li><li>The report is treated as hostile text, because alert titles can be written by attackers and people paste reports into AI assistants.</li></ul></section>
+<section class="study-sec"><h3>Its limits</h3>
+<ul><li>On the website it starts empty (or uses example data); inside the toolbox it reads the live tools.</li><li>The seal proves the text wasn&#x27;t changed, not that it was complete or right.</li><li>It&#x27;s only as good as the notes and data that go in.</li></ul></section>
+<section class="study-sec"><h3>Try it</h3>
+<ol><li>Press <b>Try with example data</b>. Is the shift ready to hand over? Why not?</li><li>Find the AI agent activity section. What did the agent ask to do?</li><li>Press <b>Save handoff</b> and note the fingerprint.</li></ol></section>
+<section class="study-sec study-check"><h3>Check yourself</h3>
+<details class="study-q"><summary>Why do some problems block the handoff?</summary><p>Things like an unowned P1 or an incident with no commander must never be passed on silently.</p></details>
+<details class="study-q"><summary>What does the SHA-256 seal prove?</summary><p>That the saved text hasn&#x27;t been changed since it was sealed.</p></details>
+<details class="study-q"><summary>Why can&#x27;t an AI agent supply its own activity log?</summary><p>An agent could hide what it did. The record has to come from the toolbox&#x27;s audit log.</p></details></section>
+</template>
+<script src="../../assets/study.js" defer></script>
 </body>
 </html>

@@ -21,6 +21,7 @@
 <body>
   <header class="top">
     <a id="toolbox-link" class="toolbox-link" href="../../">Back to all the tools</a>
+    <button type="button" class="study-btn" id="study-open" aria-haspopup="dialog" aria-expanded="false">Study guide</button>
     <h1>Login baseline profiler</h1>
     <p class="lede">Learns each person's normal (hours, days, places, networks, devices, apps), then scores today's sign-ins against it with the reasons. Normal is personal: 23:00 is fine for the night shift and odd for the accountant.</p>
     <div class="load">
@@ -36,5 +37,27 @@
       <aside class="block" id="detail" aria-live="polite"></aside>
     </div>
   </main>
+<template id="study-src">
+<header class="study-head"><p class="study-kicker">study guide</p><h2 id="study-title">Baseline login behaviour profiler</h2><button type="button" class="study-close" id="study-close" aria-label="Close the study guide">close</button></header>
+<section class="study-sec"><h3>In one sentence</h3>
+<p>It learns each account&#x27;s normal sign-in routine, then scores new sign-ins on how different they are, with every reason listed.</p></section>
+<section class="study-sec"><h3>The analogy</h3>
+<p>A receptionist who has worked at the front desk for years. They know the night cleaner arrives at 23:00 and the accountant never comes in after 18:00. The same 23:00 arrival is normal for one and odd for the other. Normal is personal.</p></section>
+<section class="study-sec"><h3>How it works</h3>
+<ol><li><b>Learn</b> from history: the hours and days each account signs in, its places, networks, devices and apps, and how many sign-ins a day is normal.</li><li><b>Score</b> each new sign-in on how it differs: an hour they never use (+30) or rarely use (+15), a new day, place, network, device or app, a scripted client, an unusual number of sign-ins.</li><li><b>Be fair to newcomers:</b> accounts with little history are &quot;still learning&quot; and their scores are halved.</li><li>By default the last day is &quot;today&quot; and everything before it is history.</li></ol></section>
+<section class="study-sec"><h3>Words to know</h3>
+<ul><li><b>Baseline:</b> what normal looks like for one account, learned from history.</li><li><b>Sign-in log:</b> the record of every login, with time, place, device and result.</li><li><b>User agent:</b> the text a browser or app sends to say what it is. Scripts have their own.</li><li><b>Service account:</b> an account used by a program, not a person.</li><li><b>UTC:</b> the world&#x27;s reference time zone.</li></ul></section>
+<section class="study-sec"><h3>The AI-agent angle</h3>
+<ul><li>An attacker, or an AI agent working for one, can be told to sign in at the victim&#x27;s usual hour. No single signal is trusted alone: the sample&#x27;s 09:31 sign-in from a new network and device still scores medium, &quot;right hour, wrong everything else&quot;.</li><li>Scripts stand out, unless scripts are that account&#x27;s normal.</li><li>Clockwork is a fingerprint: an automated account signing in off schedule from a new network (the sample&#x27;s <code>svc-sync</code> at 14:37) is worth a look.</li></ul></section>
+<section class="study-sec"><h3>Its limits</h3>
+<ul><li>History is assumed clean. If an attacker was already signing in during the learning period, they become &quot;normal&quot;.</li><li>People change: a new job, holiday or laptop scores as unusual until history catches up.</li><li>Hours are in UTC, so travellers look odd.</li></ul></section>
+<section class="study-sec"><h3>Try it</h3>
+<ol><li>Press <b>Load four weeks of sample sign-ins</b> and look at today&#x27;s scores.</li><li>Find the 09:31 sign-in. Which signals pushed it up even though the hour was right?</li><li>Find <code>svc-sync</code>. Why is its 14:37 sign-in odd?</li></ol></section>
+<section class="study-sec study-check"><h3>Check yourself</h3>
+<details class="study-q"><summary>Why is the same sign-in time normal for one person and odd for another?</summary><p>Each account gets its own baseline. 23:00 is normal for the night shift and unusual for someone who works nine to five.</p></details>
+<details class="study-q"><summary>Why isn&#x27;t the right hour enough to make a sign-in safe?</summary><p>Attackers can copy the hour. The tool looks at everything else too: network, device, place and app.</p></details>
+<details class="study-q"><summary>What goes wrong if an attacker was active during the learning period?</summary><p>Their behaviour becomes part of normal, so the tool won&#x27;t flag it.</p></details></section>
+</template>
+<script src="../../assets/study.js" defer></script>
 </body>
 </html>
