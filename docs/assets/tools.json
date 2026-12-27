@@ -67,6 +67,18 @@
    "red": false
   },
   {
+   "id": "secrets-scanner",
+   "name": "Secrets scanner",
+   "project": 36,
+   "stage": "cloud",
+   "summary": "Finds passwords, API keys, tokens and private keys left in code, config, logs, AI assistant settings and Git history; masks every value, explains what each one unlocks, and says what to revoke first.",
+   "plain": "Sniffs through code, config files, logs and old commits for passwords and keys that should never be there, hides most of each one, and says what to switch off first.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/secrets-scanner-python",
+   "live": true,
+   "shot": "shots/secrets-scanner.png",
+   "red": false
+  },
+  {
    "id": "login-baseline",
    "name": "Baseline login behaviour profiler",
    "project": 1,
@@ -490,6 +502,6 @@
  "github": "https://github.com/shahalamin-ldn/secops",
  "email": "shahalamin.sa@gmail.com",
  "linkedin": "https://www.linkedin.com/in/shahalamin0904/",
- "tests": 711,
- "built": 35
+ "tests": 744,
+ "built": 36
 }

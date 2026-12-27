@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Secrets scanner</title>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="kit.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a id="toolbox-link" class="toolbox-link" href="../../" hidden>Back to the toolbox</a>
+    <h1>Secrets scanner</h1>
+    <p class="lede">A sniffer dog for code. It searches a project's files, logs and Git history for passwords, API keys, tokens and private keys that should never be there, and tells you what to revoke first.</p>
+    <p class="lede">The sample below is a made-up project with fake keys planted in it, plus some decoys that only look like secrets. Press <b>Scan</b>.</p>
+    <div class="logbox">
+      <textarea id="text" rows="9" wrap="off" spellcheck="false" aria-label="Files to scan"></textarea>
+      <div class="logbar">
+        <span class="count" id="count"></span>
+        <span class="tools" role="group" aria-label="Change what's scanned">
+          <label class="quiet file-btn" for="files">Upload files</label>
+          <input type="file" id="files" multiple hidden>
+          <label class="quiet file-btn" for="folder">Upload a folder</label>
+          <input type="file" id="folder" webkitdirectory hidden>
+          <button type="button" class="quiet" id="reset">Reset to sample</button>
+          <button type="button" class="quiet" id="clear">Clear</button>
+        </span>
+      </div>
+    </div>
+    <details class="own">
+      <summary>Scanning your own code?</summary>
+      <p class="small">Paste a file, or upload files or a whole folder. Each file goes in the box under a <code>=== FILE path ===</code> line. Git history can be added as <code>=== COMMIT id date "message" ===</code> followed by diff lines starting with <code>-</code> or <code>+</code>; the command line version reads a folder's history for you with <code>--history</code>.</p>
+      <p class="small">Everything is scanned in your browser and nothing is sent anywhere. Even so, only scan code you're allowed to, and if it finds a real key, revoke it: a key that's been in a file has to be treated as seen.</p>
+    </details>
+    <div class="go">
+      <button type="button" class="primary" id="run">Scan</button>
+    </div>
+    <p class="status" id="msg" aria-live="polite"></p>
+  </header>
+  <main class="main" id="out" hidden>
+    <section class="tiles" id="tiles"></section>
+    <p class="verdict" id="verdict"></p>
+    <section class="panel" id="steps-panel" hidden>
+      <h2>What to do, in this order</h2>
+      <ol id="steps"></ol>
+    </section>
+    <section class="panel" id="issues-panel" hidden>
+      <h2>Problems with the project</h2>
+      <div id="issues"></div>
+    </section>
+    <section class="panel">
+      <h2>Secrets found</h2>
+      <p class="small">Worst first. Values are masked: the scanner never shows a whole secret. Click one for where it is and how to revoke it.</p>
+      <div id="secrets"></div>
+    </section>
+    <section class="panel" id="decoys-panel" hidden>
+      <h2>Looked like secrets, but aren't</h2>
+      <p class="small">What the scanner saw and decided to leave alone, with its reason. A scanner that cries wolf gets switched off.</p>
+      <div id="decoys"></div>
+    </section>
+  </main>
+</body>
+</html>

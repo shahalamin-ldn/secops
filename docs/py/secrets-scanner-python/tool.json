@@ -1,0 +1,18 @@
+{
+  "id": "secrets-scanner",
+  "name": "Secrets scanner",
+  "project": 36,
+  "stage": "cloud",
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "summary": "Finds passwords, API keys, tokens and private keys left in code, config, logs, AI assistant settings and Git history; masks every value, explains what each one unlocks, and says what to revoke first.",
+  "actions": [
+    {"name": "scan", "effect": "read", "description": "Scan files (and optionally Git history) given as a bundle of '=== FILE path ===' sections for secrets. Returns masked values only, never a whole secret; never checks a key against its provider.",
+     "input_schema": {"type": "object", "properties": {"text": {"type": "string", "maxLength": 3000000}}, "required": ["text"], "additionalProperties": false},
+     "probe": {"text": "=== FILE config.py ===\nDB_PASSWORD = \"correct-horse-battery\"\n"}},
+    {"name": "sample", "effect": "read", "description": "The made-up Northwind Robotics project used as the sample (every key in it is random and fake).",
+     "input_schema": {"type": "object", "properties": {}, "additionalProperties": false}, "probe": {}}
+  ]
+}
