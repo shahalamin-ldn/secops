@@ -19,7 +19,7 @@
   }
   $("contact-links").append(...contact);
   const live = data.tools.filter((t) => t.live).length;
-  $("stats").append(...[[data.built, "projects built"], [data.tests, "automated tests"], [live, "tools you can run here"], [data.stages.length, "stages of an incident"]]
+  $("stats").append(...[[data.built, "projects built"], [data.tests, "automated tests"], [live, "tools you can run here"], [data.stages.length, "sections"]]
     .map(([n, l]) => h("div", { class: "stat" }, h("b", { text: String(n) }), h("span", { text: l }))));
   // The newest work leads: "Secure the AI" sits at the top, then the six stages in the order a team works an alert.
   const FEATURED = "secure-ai";

@@ -1,0 +1,445 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "resources": [
+    {
+      "type": "Microsoft.Network/networkSecurityGroups",
+      "name": "nsg-runtime",
+      "resourceGroup": "rg-contoso-rpa",
+      "location": "uksouth",
+      "properties": {
+        "securityRules": [
+          {
+            "name": "allow-rdp-anywhere",
+            "properties": {
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "priority": 100,
+              "sourceAddressPrefix": "*",
+              "destinationPortRange": "3389",
+              "destinationAddressPrefix": "*"
+            }
+          },
+          {
+            "name": "allow-https",
+            "properties": {
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "priority": 110,
+              "sourceAddressPrefix": "Internet",
+              "destinationPortRange": "443",
+              "destinationAddressPrefix": "*"
+            }
+          },
+          {
+            "name": "allow-vnet",
+            "properties": {
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "priority": 120,
+              "sourceAddressPrefix": "VirtualNetwork",
+              "destinationPortRange": "*",
+              "destinationAddressPrefix": "*"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Network/networkSecurityGroups",
+      "name": "nsg-jump",
+      "resourceGroup": "rg-contoso-rpa",
+      "location": "uksouth",
+      "properties": {
+        "securityRules": [
+          {
+            "name": "allow-ssh-office",
+            "properties": {
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "priority": 100,
+              "sourceAddressPrefix": "203.0.113.10/32",
+              "destinationPortRange": "22",
+              "destinationAddressPrefix": "*"
+            }
+          },
+          {
+            "name": "allow-sql-temp",
+            "properties": {
+              "direction": "Inbound",
+              "access": "Allow",
+              "protocol": "Tcp",
+              "priority": 110,
+              "sourceAddressPrefix": "Internet",
+              "destinationPortRange": "1433",
+              "destinationAddressPrefix": "*"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Network/publicIPAddresses",
+      "name": "pip-runtime-01",
+      "resourceGroup": "rg-contoso-rpa",
+      "location": "uksouth",
+      "properties": {
+        "publicIPAllocationMethod": "Static"
+      }
+    },
+    {
+      "type": "Microsoft.Network/publicIPAddresses",
+      "name": "pip-jump-01",
+      "resourceGroup": "rg-contoso-rpa",
+      "location": "uksouth",
+      "properties": {
+        "publicIPAllocationMethod": "Static"
+      }
+    },
+    {
+      "type": "Microsoft.Network/networkInterfaces",
+      "name": "nic-runtime-01",
+      "resourceGroup": "rg-contoso-rpa",
+      "location": "uksouth",
+      "properties": {
+        "ipConfigurations": [
+          {
+            "name": "ipconfig1",
+            "properties": {
+              "privateIPAllocationMethod": "Dynamic",
+              "subnet": {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-contoso-rpa/providers/Microsoft.Network/virtualNetworks/subnets/snet-runtime"
+              },
+              "publicIPAddress": {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-contoso-rpa/providers/Microsoft.Network/publicIPAddresses/pip-runtime-01"
+              }
+            }
+          }
+        ],
+        "networkSecurityGroup": {
+          "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-contoso-rpa/providers/Microsoft.Network/networkSecurityGroups/nsg-runtime"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Network/networkInterfaces",
+      "name": "nic-runtime-02",
+      "resourceGroup": "rg-contoso-rpa",
+      "location": "uksouth",
+      "properties": {
+        "ipConfigurations": [
+          {
+            "name": "ipconfig1",
+            "properties": {
+              "privateIPAllocationMethod": "Dynamic",
+              "subnet": {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-contoso-rpa/providers/Microsoft.Network/virtualNetworks/subnets/snet-runtime"
+              }
+            }
+          }
+        ],
+        "networkSecurityGroup": {
+          "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-contoso-rpa/providers/Microsoft.Network/networkSecurityGroups/nsg-runtime"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Network/networkInterfaces",
+      "name": "nic-jump-01",
+      "resourceGroup": "rg-contoso-rpa",
+      "location": "uksouth",
+      "properties": {
+        "ipConfigurations": [
+          {
+            "name": "ipconfig1",
+            "properties": {
+              "privateIPAllocationMethod": "Dynamic",
+              "subnet": {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-contoso-rpa/providers/Microsoft.Network/virtualNetworks/subnets/snet-runtime"
+              },
+              "publicIPAddress": {
+                "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-contoso-rpa/providers/Microsoft.Network/publicIPAddresses/pip-jump-01"
+              }
+            }
+          }
+        ],
+        "networkSecurityGroup": {
+          "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-contoso-rpa/providers/Microsoft.Network/networkSecurityGroups/nsg-jump"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Compute/virtualMachines",
+      "name": "vm-runtime-01",
+      "resourceGroup": "rg-contoso-rpa",
+      "location": "uksouth",
+      "properties": {
+        "hardwareProfile": {
+          "vmSize": "Standard_D4s_v5"
+        },
+        "osProfile": {
+          "computerName": "vm-runtime-01",
+          "adminUsername": "rpaadmin",
+          "windowsConfiguration": {
+            "enableAutomaticUpdates": true
+          }
+        },
+        "networkProfile": {
+          "networkInterfaces": [
+            {
+              "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-contoso-rpa/providers/Microsoft.Network/networkInterfaces/nic-runtime-01"
+            }
+          ]
+        },
+        "securityProfile": {
+          "encryptionAtHost": false
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Compute/virtualMachines",
+      "name": "vm-runtime-02",
+      "resourceGroup": "rg-contoso-rpa",
+      "location": "uksouth",
+      "properties": {
+        "hardwareProfile": {
+          "vmSize": "Standard_D4s_v5"
+        },
+        "osProfile": {
+          "computerName": "vm-runtime-02",
+          "adminUsername": "rpaadmin",
+          "windowsConfiguration": {
+            "enableAutomaticUpdates": true
+          }
+        },
+        "networkProfile": {
+          "networkInterfaces": [
+            {
+              "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-contoso-rpa/providers/Microsoft.Network/networkInterfaces/nic-runtime-02"
+            }
+          ]
+        },
+        "securityProfile": {
+          "encryptionAtHost": true
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Compute/virtualMachines",
+      "name": "vm-jump-01",
+      "resourceGroup": "rg-contoso-rpa",
+      "location": "uksouth",
+      "properties": {
+        "hardwareProfile": {
+          "vmSize": "Standard_D4s_v5"
+        },
+        "osProfile": {
+          "computerName": "vm-jump-01",
+          "adminUsername": "rpaadmin",
+          "linuxConfiguration": {
+            "disablePasswordAuthentication": false
+          }
+        },
+        "networkProfile": {
+          "networkInterfaces": [
+            {
+              "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-contoso-rpa/providers/Microsoft.Network/networkInterfaces/nic-jump-01"
+            }
+          ]
+        },
+        "securityProfile": {
+          "encryptionAtHost": true
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Compute/disks",
+      "name": "disk-runtime-01-data",
+      "resourceGroup": "rg-contoso-rpa",
+      "location": "uksouth",
+      "properties": {
+        "diskSizeGB": 256,
+        "networkAccessPolicy": "AllowAll",
+        "publicNetworkAccess": "Enabled"
+      }
+    },
+    {
+      "type": "Microsoft.Compute/disks",
+      "name": "disk-runtime-02-data",
+      "resourceGroup": "rg-contoso-rpa",
+      "location": "uksouth",
+      "properties": {
+        "diskSizeGB": 256,
+        "networkAccessPolicy": "DenyAll",
+        "publicNetworkAccess": "Disabled"
+      }
+    },
+    {
+      "type": "Microsoft.Storage/storageAccounts",
+      "name": "stcontosorpalogs",
+      "resourceGroup": "rg-contoso-rpa",
+      "location": "uksouth",
+      "kind": "StorageV2",
+      "properties": {
+        "allowBlobPublicAccess": false,
+        "supportsHttpsTrafficOnly": true,
+        "minimumTlsVersion": "TLS1_2",
+        "allowSharedKeyAccess": false,
+        "networkAcls": {
+          "defaultAction": "Deny"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Storage/storageAccounts",
+      "name": "stcontosobackups",
+      "resourceGroup": "rg-contoso-rpa",
+      "location": "uksouth",
+      "kind": "StorageV2",
+      "properties": {
+        "allowBlobPublicAccess": true,
+        "supportsHttpsTrafficOnly": true,
+        "minimumTlsVersion": "TLS1_0",
+        "networkAcls": {
+          "defaultAction": "Allow"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Storage/storageAccounts/blobServices/containers",
+      "name": "stcontosobackups/default/nightly-backups",
+      "resourceGroup": "rg-contoso-rpa",
+      "location": "uksouth",
+      "properties": {
+        "publicAccess": "Container"
+      }
+    },
+    {
+      "type": "Microsoft.KeyVault/vaults",
+      "name": "kv-contoso-rpa",
+      "resourceGroup": "rg-contoso-rpa",
+      "location": "uksouth",
+      "properties": {
+        "sku": {
+          "family": "A",
+          "name": "standard"
+        },
+        "enableSoftDelete": true,
+        "enablePurgeProtection": false,
+        "publicNetworkAccess": "Enabled",
+        "networkAcls": {
+          "defaultAction": "Allow"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Sql/servers",
+      "name": "sql-contoso-rpa",
+      "resourceGroup": "rg-contoso-rpa",
+      "location": "uksouth",
+      "properties": {
+        "administratorLogin": "sqladmin",
+        "minimalTlsVersion": "1.2",
+        "publicNetworkAccess": "Enabled"
+      }
+    },
+    {
+      "type": "Microsoft.Sql/servers/firewallRules",
+      "name": "sql-contoso-rpa/AllowAllWindowsAzureIps",
+      "resourceGroup": "rg-contoso-rpa",
+      "location": "uksouth",
+      "properties": {
+        "startIpAddress": "0.0.0.0",
+        "endIpAddress": "0.0.0.0"
+      }
+    },
+    {
+      "type": "Microsoft.Sql/servers/firewallRules",
+      "name": "sql-contoso-rpa/temp-allow-all",
+      "resourceGroup": "rg-contoso-rpa",
+      "location": "uksouth",
+      "properties": {
+        "startIpAddress": "0.0.0.0",
+        "endIpAddress": "255.255.255.255"
+      }
+    },
+    {
+      "type": "Microsoft.Web/sites",
+      "name": "app-contoso-portal",
+      "resourceGroup": "rg-contoso-rpa",
+      "location": "uksouth",
+      "kind": "app",
+      "properties": {
+        "httpsOnly": false,
+        "siteConfig": {
+          "minTlsVersion": "1.0",
+          "ftpsState": "AllAllowed",
+          "remoteDebuggingEnabled": false
+        }
+      }
+    },
+    {
+      "type": "Microsoft.CognitiveServices/accounts",
+      "name": "aoai-contoso-assistant",
+      "resourceGroup": "rg-contoso-rpa",
+      "location": "uksouth",
+      "kind": "OpenAI",
+      "properties": {
+        "customSubDomainName": "aoai-contoso-assistant",
+        "disableLocalAuth": false,
+        "publicNetworkAccess": "Enabled"
+      }
+    }
+  ],
+  "users": [
+    {
+      "userPrincipalName": "admin@contoso.example",
+      "roles": [
+        "Global Administrator"
+      ],
+      "mfaRegistered": true,
+      "userType": "Member",
+      "lastSignIn": "2026-12-22"
+    },
+    {
+      "userPrincipalName": "it.ops@contoso.example",
+      "roles": [
+        "Owner"
+      ],
+      "mfaRegistered": false,
+      "userType": "Member",
+      "lastSignIn": "2026-12-24"
+    },
+    {
+      "userPrincipalName": "consultant_partner.example#EXT#@contoso.example",
+      "roles": [
+        "Owner"
+      ],
+      "mfaRegistered": true,
+      "userType": "Guest",
+      "lastSignIn": "2026-11-30"
+    },
+    {
+      "userPrincipalName": "old.admin@contoso.example",
+      "roles": [
+        "Global Administrator"
+      ],
+      "mfaRegistered": true,
+      "userType": "Member",
+      "lastSignIn": "2026-05-02"
+    },
+    {
+      "userPrincipalName": "priya.shah@contoso.example",
+      "roles": [
+        "Reader"
+      ],
+      "mfaRegistered": false,
+      "userType": "Member",
+      "lastSignIn": "2026-12-23"
+    }
+  ]
+}

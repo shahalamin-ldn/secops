@@ -23,20 +23,21 @@ SITE = REPO / "site"
 OUT = REPO / "docs"
 GITHUB = "https://github.com/shahalamin-ldn/secops"
 EMAIL = "shahalamin.sa@gmail.com"
+sys.path.insert(0, str(REPO))
+from toolbox import registry  # noqa: E402
+
 LINKEDIN = "https://www.linkedin.com/in/shahalamin0904/"  # add the profile address here to show the LinkedIn button
 RED_STAGES = {"test"}  # pages that attack something are drawn in red
 RED_TOOLS = {"ai-redteam"}
 QUIET_STAGES = {"report"}  # reports measure the team; they have no threats to raise a siren for
 BLOCK = {"privilege-discovery": "discover", "recon-lab": "discover", "ai-redteam": "guardrails", "agent-monitor": "live"}  # parts that need a real machine or network
-STAGES = [("harden", "Harden", "Make systems harder to break into"), ("detect", "Detect", "Notice that something is wrong"),
-          ("triage", "Triage", "Decide what matters and what is noise"), ("investigate", "Investigate", "Work out what happened"),
-          ("report", "Report", "Hand over, measure, improve"), ("test", "Test in the lab", "Attack your own lab to check the defences"),
-          ("secure-ai", "Secure the AI", "Attack and defend the AI agents themselves")]
+# The sections come from the toolbox registry, so the site and the toolbox can't disagree.
 PLAIN = {  # the tracker's plain-English line for each project
     33: "A bouncer for your AI assistant: however convincing the note hidden in an email is, it still can't walk the payroll file out of the building.",
     31: "A security camera for your AI assistant: learns how it normally works and raises the alarm when it starts acting like someone else is pulling the strings.",
     32: "Slips a few poisoned examples into what a spam filter learns from, so it secretly lets through any phishing email with a magic phrase, then audits the data and finds the phrase.",
     34: "Counts wrong passwords per person per hour and raises the alarm at five, then catches the attacks that rule misses: guessed passwords, one address trying every account, impossible travel and attackers pacing themselves to stay under the limit.",
+    35: "Reads the plans of an Azure setup and points at the open doors: remote desktop open to the whole internet, public file storage, databases anyone can reach and admins without a second login step.",
     30: "Reads the label on an AI plug-in before you install it, and warns you if the label is secretly giving the AI orders.",
     29: "A practice burglar for AI: 50 sneaky notes that try to trick an AI analyst, and a scorecard of which ones the alarms caught.",
     19: "A highlighter that finds the bad addresses and fingerprints in a wall of text, and warns you if the text is trying to boss an AI around.",
@@ -157,9 +158,9 @@ def build() -> None:
             shutil.copy(shot, OUT / "shots" / f"{card['id']}.png")
             entry["shot"] = f"shots/{card['id']}.png"
         tools.append(entry)
-    order = {s[0]: i for i, s in enumerate(STAGES)}
+    order = {s["id"]: i for i, s in enumerate(registry.STAGES)}
     tools.sort(key=lambda t: (order.get(t["stage"], 99), t["name"]))
-    data = {"stages": [{"id": a, "name": b, "blurb": c} for a, b, c in STAGES], "tools": tools, "github": GITHUB, "email": EMAIL, "linkedin": LINKEDIN,
+    data = {"stages": [dict(s) for s in registry.STAGES], "tools": tools, "github": GITHUB, "email": EMAIL, "linkedin": LINKEDIN,
             "tests": count_tests(), "built": sum(1 for t in tools if t["project"])}
     (OUT / "assets" / "tools.json").write_text(json.dumps(data, indent=1), encoding="utf-8")
     shutil.copy(SITE / "index.html", OUT / "index.html")

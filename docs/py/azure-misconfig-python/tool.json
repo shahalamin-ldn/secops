@@ -1,0 +1,21 @@
+{
+  "id": "azure-misconfig",
+  "name": "Azure misconfiguration checker",
+  "project": 35,
+  "stage": "cloud",
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "summary": "Reads an Azure export and finds the open doors: remote access open to the internet, public storage, exposed databases, AI keys usable from anywhere and admins without MFA, joined into attack paths with a fix for each.",
+  "actions": [
+    {"name": "check", "effect": "read", "description": "Check an Azure export (ARM template or resource list, optionally with Entra admin accounts) for misconfigurations and attack paths. Reads the file only; never connects to Azure.",
+     "input_schema": {"type": "object", "properties": {"json": {"type": "string", "maxLength": 3000000}}, "required": ["json"], "additionalProperties": false},
+     "probe": {"json": "{\"resources\": [{\"type\": \"Microsoft.Storage/storageAccounts\", \"name\": \"st1\", \"properties\": {\"allowBlobPublicAccess\": true}}]}"}},
+    {"name": "fix", "effect": "read", "description": "Show what the same export would look like with every fix applied, and its new score. Changes nothing in Azure.",
+     "input_schema": {"type": "object", "properties": {"json": {"type": "string", "maxLength": 3000000}}, "required": ["json"], "additionalProperties": false},
+     "probe": {"json": "{\"resources\": [{\"type\": \"Microsoft.Storage/storageAccounts\", \"name\": \"st1\", \"properties\": {\"allowBlobPublicAccess\": true}}]}"}},
+    {"name": "sample", "effect": "read", "description": "The made-up Contoso Azure export used as the sample.",
+     "input_schema": {"type": "object", "properties": {}, "additionalProperties": false}, "probe": {}}
+  ]
+}

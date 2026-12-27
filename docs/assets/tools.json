@@ -6,6 +6,11 @@
    "blurb": "Make systems harder to break into"
   },
   {
+   "id": "cloud",
+   "name": "Cloud",
+   "blurb": "Find the open doors in cloud setups before attackers' scanners do"
+  },
+  {
    "id": "detect",
    "name": "Detect",
    "blurb": "Notice that something is wrong"
@@ -46,6 +51,18 @@
    "plain": "",
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/secure-password-generator-powershell",
    "live": false,
+   "shot": "",
+   "red": false
+  },
+  {
+   "id": "azure-misconfig",
+   "name": "Azure misconfiguration checker",
+   "project": 35,
+   "stage": "cloud",
+   "summary": "Reads an Azure export and finds the open doors: remote access open to the internet, public storage, exposed databases, AI keys usable from anywhere and admins without MFA, joined into attack paths with a fix for each.",
+   "plain": "Reads the plans of an Azure setup and points at the open doors: remote desktop open to the whole internet, public file storage, databases anyone can reach and admins without a second login step.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/azure-misconfig-python",
+   "live": true,
    "shot": "",
    "red": false
   },
@@ -473,6 +490,6 @@
  "github": "https://github.com/shahalamin-ldn/secops",
  "email": "shahalamin.sa@gmail.com",
  "linkedin": "https://www.linkedin.com/in/shahalamin0904/",
- "tests": 683,
- "built": 34
+ "tests": 707,
+ "built": 35
 }

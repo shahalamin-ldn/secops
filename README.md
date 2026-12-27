@@ -48,6 +48,12 @@ Run every tool from one homepage: `python -m toolbox` from the repo folder, then
 | [File integrity checker](file-integrity-checker-powershell/) | Takes a hash baseline of files and reports later changes. Cross-platform PowerShell | Done |
 | [Secure password generator](secure-password-generator-powershell/) | Generates passwords with a cryptographically secure random generator and an entropy-based strength estimate. Cross-platform PowerShell | Done |
 
+## Cloud
+
+| Tool | What it does | Status |
+|---|---|---|
+| [Azure misconfiguration checker](azure-misconfig-python/) | Reads an Azure export (ARM template) and finds remote access and databases open to the internet, public storage, weak encryption settings, Azure OpenAI keys usable from anywhere and admins without MFA; joins them into attack paths, gives an Azure CLI fix for each and shows the score with every fix applied. Python, web UI, 24 tests | Done |
+
 ## Secure the AI
 
 The newest stage: attacking and defending the AI agents themselves.
@@ -72,7 +78,7 @@ Every push and pull request runs [`scripts/check.py`](scripts/check.py) on GitHu
 
 ## Showcase website
 
-**https://shahalamin-ldn.github.io/secops/** runs 34 of the tools live in your browser: the tools' real Python code runs client-side through [Pyodide](https://pyodide.org), on the same synthetic sample data, with no server behind it. The site uses a green-screen terminal theme; pages that attack something (the lab tools and the AI red team) turn red. When a tool's own result comes back high-risk, a red siren flashes and Warden, the owl in the corner, raises the alarm until a person acknowledges it. The siren only reads results; it never changes what a tool decides. Theme, siren and Warden's behaviour are website-only (`site/terminal.css`, `site/siren.js`, `site/warden-life.js`); the tools' local pages are unchanged. Rebuild it with `python site/build.py` (it writes `docs/`, which GitHub Pages serves).
+**https://shahalamin-ldn.github.io/secops/** runs 35 of the tools live in your browser: the tools' real Python code runs client-side through [Pyodide](https://pyodide.org), on the same synthetic sample data, with no server behind it. The site uses a green-screen terminal theme; pages that attack something (the lab tools and the AI red team) turn red. When a tool's own result comes back high-risk, a red siren flashes and Warden, the owl in the corner, raises the alarm until a person acknowledges it. The siren only reads results; it never changes what a tool decides. Theme, siren and Warden's behaviour are website-only (`site/terminal.css`, `site/siren.js`, `site/warden-life.js`); the tools' local pages are unchanged. Rebuild it with `python site/build.py` (it writes `docs/`, which GitHub Pages serves).
 
 ## Next up
 

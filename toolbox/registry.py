@@ -20,6 +20,7 @@ TOOLBOX_DIR = Path(__file__).resolve().parent
 # The stages an alert moves through, plus hardening before and lab testing after.
 STAGES = [
     {"id": "harden", "name": "Harden", "blurb": "Make systems harder to break into"},
+    {"id": "cloud", "name": "Cloud", "blurb": "Find the open doors in cloud setups before attackers' scanners do"},
     {"id": "detect", "name": "Detect", "blurb": "Notice that something is wrong"},
     {"id": "triage", "name": "Triage", "blurb": "Decide what matters and what is noise"},
     {"id": "investigate", "name": "Investigate", "blurb": "Work out what happened"},
