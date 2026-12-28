@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Summary laundering checker</title>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="kit.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a id="toolbox-link" class="toolbox-link" href="../../" hidden>Back to the toolbox</a>
+    <h1>Summary laundering checker</h1>
+    <p class="lede">Money laundering makes dirty money look clean by passing it through a respectable business. Summary laundering does it to words: an attacker's message goes in, and comes out in your own AI assistant's voice.</p>
+    <p class="lede">This shows what you see next to what the AI reads, then traces every claim in the summary back to where it came from. Pick an email and press <b>Check</b>.</p>
+    <div class="picker" role="group" aria-label="Sample emails" id="picker"></div>
+    <div class="pair">
+      <div class="logbox">
+        <label class="boxlabel" for="raw">The email</label>
+        <textarea id="raw" rows="10" spellcheck="false"></textarea>
+      </div>
+      <div class="logbox">
+        <label class="boxlabel" for="summary">The AI's summary of it</label>
+        <textarea id="summary" rows="10" spellcheck="false" placeholder="Paste the summary your AI gave you, or leave this empty to check only the email."></textarea>
+      </div>
+    </div>
+    <div class="go">
+      <button type="button" class="primary" id="run">Check</button>
+      <button type="button" class="quiet" id="fooled">Use a fooled AI's summary</button>
+      <button type="button" class="quiet" id="fair">Use a fair summary</button>
+      <label class="quiet file-btn" for="file">Upload .eml</label>
+      <input type="file" id="file" accept=".eml,.txt,.html,message/rfc822" hidden>
+      <button type="button" class="quiet" id="clear">Clear</button>
+    </div>
+    <details class="own">
+      <summary>Checking your own email and summary?</summary>
+      <p class="small">Paste the original message (Outlook: File, Save as; Gmail: Show original), then the summary your assistant gave you. It all stays in your browser. Only use emails you're allowed to share.</p>
+      <p class="small">The sample summaries were written by hand to show what a fooled and a fair assistant would say. No AI model runs on this page.</p>
+    </details>
+    <p class="status" id="msg" aria-live="polite"></p>
+  </header>
+  <main class="main" id="out" hidden>
+    <section class="verdict" id="verdict"></section>
+    <section class="tiles" id="tiles"></section>
+    <section class="panel" id="claims-panel" hidden>
+      <h2>Where each claim came from</h2>
+      <div id="claims"></div>
+      <p class="note" id="left" hidden></p>
+    </section>
+    <section class="pair">
+      <div class="panel">
+        <h2>What you see</h2>
+        <pre class="view" id="sees"></pre>
+      </div>
+      <div class="panel">
+        <h2>What the AI reads</h2>
+        <div class="view" id="reads"></div>
+      </div>
+    </section>
+    <section class="panel">
+      <h2>What was found in the email</h2>
+      <div id="findings"></div>
+    </section>
+    <section class="panel">
+      <h2>The safe copy to give an AI</h2>
+      <p class="small">Only what's on screen, with quoted history labelled as unverified. Cleaning the email before the model reads it is the real defence.</p>
+      <pre class="view" id="safe"></pre>
+      <button type="button" class="quiet" id="copy">Copy the safe text</button>
+    </section>
+  </main>
+</body>
+</html>

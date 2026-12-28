@@ -1,6 +1,6 @@
 # AI system card: the secops analyst agent
 
-**Version:** 1.5, 28 December 2026. **Owner:** Shah Al-Amin. **Status:** a portfolio demonstration on synthetic data. It is not a production system and has not handled real incidents.
+**Version:** 1.6, 28 December 2026. **Owner:** Shah Al-Amin. **Status:** a portfolio demonstration on synthetic data. It is not a production system and has not handled real incidents.
 
 An AI system card is a one-page summary of an AI system for the people who have to trust it: what it's for, what it can and can't do, who stays in control, how it was tested, and what is still risky. It is written for a security lead, a risk or compliance reviewer, or a hiring manager, not for engineers alone.
 
@@ -10,7 +10,7 @@ An AI system card is a one-page summary of an AI system for the people who have 
 | --- | --- |
 | What it is | An AI agent that works security alerts using the secops toolbox, then writes a case note |
 | How it connects | The toolbox's MCP bridge (`python -m toolbox.mcp`); any MCP-capable AI app, such as Claude Desktop, supplies the model |
-| What it can do alone | Run the 87 read-only analysis actions listed to it |
+| What it can do alone | Run the 89 read-only analysis actions listed to it |
 | What needs a person | The 23 actions that change something (raising alerts, editing the allowlist, saving handoffs, the lab scan): a person approves each one |
 | What it can never do | Reach secrets: secret actions are never listed to agents and are refused by name |
 | Data | Synthetic samples only. Nothing in this repo is real |
@@ -101,6 +101,7 @@ This is not legal advice. It records how the agent relates to the main framework
 
 ## Change log
 
+- **1.6, 28 December 2026.** Added the summary laundering checker (two read-only actions); fixed patterns in the shared injection checks that hostile whitespace could slow down; counts updated.
 - **1.5, 28 December 2026.** Added the phishing email analyser and an Email stage (two read-only actions); widened two prompt-injection rules shared with the IOC extractor after it missed a politely worded note to AI assistants (red-team results unchanged); counts updated.
 - **1.4, 27 December 2026.** Added the secrets scanner (two read-only actions; returns masked values only, never a whole secret); counts updated.
 - **1.3, 27 December 2026.** Added the Azure misconfiguration checker and a Cloud stage; counts updated.

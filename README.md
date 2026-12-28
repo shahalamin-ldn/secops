@@ -60,6 +60,7 @@ Run every tool from one homepage: `python -m toolbox` from the repo folder, then
 | Tool | What it does | Status |
 |---|---|---|
 | [Phishing email analyser](phishing-analyser-python/) | Reads a raw email and explains whether it's phishing: SPF, DKIM and DMARC results and lookalike sender domains, lying display names and reply-to tricks, links whose text shows one address and goes to another, risky attachments, what it pushes you to do (passwords, new bank details, secrecy, QR codes) and hidden text aimed at AI assistants. Ignores grammar on purpose. Python, web UI, 31 tests | Done |
+| [Summary laundering checker](summary-laundering-python/) | Traces every claim in an AI's summary back to its source: the message on screen, hidden or invisible text, the plain-text copy, or a forged older message in the thread. Shows what you see next to what the AI reads, and makes a safe copy to give an AI. Python, web UI, 25 tests | Done |
 
 ## Secure the AI
 
@@ -85,7 +86,7 @@ Every push and pull request runs [`scripts/check.py`](scripts/check.py) on GitHu
 
 ## Showcase website
 
-**https://shahalamin-ldn.github.io/secops/** runs 37 of the tools live in your browser: the tools' real Python code runs client-side through [Pyodide](https://pyodide.org), on the same synthetic sample data, with no server behind it. The site uses a green-screen terminal theme; pages that attack something (the lab tools and the AI red team) turn red. When a tool's own result comes back high-risk, a red siren flashes and Warden, the owl in the corner, raises the alarm until a person acknowledges it. The siren only reads results; it never changes what a tool decides. Theme, siren and Warden's behaviour are website-only (`site/terminal.css`, `site/siren.js`, `site/warden-life.js`); the tools' local pages are unchanged. Every tool page has a **Study guide** button that opens a plain-English guide to the tool: an analogy, how it works, words to know, the AI-agent angle, its limits, things to try and questions to check yourself. The guides are each tool's `STUDY.md`, so they read on GitHub too. Rebuild it with `python site/build.py` (it writes `docs/`, which GitHub Pages serves).
+**https://shahalamin-ldn.github.io/secops/** runs 38 of the tools live in your browser: the tools' real Python code runs client-side through [Pyodide](https://pyodide.org), on the same synthetic sample data, with no server behind it. The site uses a green-screen terminal theme; pages that attack something (the lab tools and the AI red team) turn red. When a tool's own result comes back high-risk, a red siren flashes and Warden, the owl in the corner, raises the alarm until a person acknowledges it. The siren only reads results; it never changes what a tool decides. Theme, siren and Warden's behaviour are website-only (`site/terminal.css`, `site/siren.js`, `site/warden-life.js`); the tools' local pages are unchanged. Every tool page has a **Study guide** button that opens a plain-English guide to the tool: an analogy, how it works, words to know, the AI-agent angle, its limits, things to try and questions to check yourself. The guides are each tool's `STUDY.md`, so they read on GitHub too. Rebuild it with `python site/build.py` (it writes `docs/`, which GitHub Pages serves).
 
 ## Next up
 

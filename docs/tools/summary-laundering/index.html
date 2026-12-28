@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Summary laundering checker</title>
+  <script src="../../pyodide/pyodide.js"></script>
+  <script src="../../assets/pyshim.js" data-tool="summary-laundering-python" data-block=""></script>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="../../fonts/fonts.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="style.css?v=658c0ac91a">
+  <link rel="stylesheet" href="../../assets/warden.css">
+  <link rel="stylesheet" href="../../assets/terminal.css">
+  <script src="../../assets/warden.js" defer></script>
+  <script src="../../assets/warden-life.js" defer></script>
+  <script src="../../assets/siren.js" defer></script>
+  <script src="kit.js?v=085c9fba14" defer></script>
+  <script src="app.js?v=3d24afffa1" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a id="toolbox-link" class="toolbox-link" href="../../">Back to all the tools</a>
+    <button type="button" class="study-btn" id="study-open" aria-haspopup="dialog" aria-expanded="false">Study guide</button>
+    <h1>Summary laundering checker</h1>
+    <p class="lede">Money laundering makes dirty money look clean by passing it through a respectable business. Summary laundering does it to words: an attacker's message goes in, and comes out in your own AI assistant's voice.</p>
+    <p class="lede">This shows what you see next to what the AI reads, then traces every claim in the summary back to where it came from. Pick an email and press <b>Check</b>.</p>
+    <div class="picker" role="group" aria-label="Sample emails" id="picker"></div>
+    <div class="pair">
+      <div class="logbox">
+        <label class="boxlabel" for="raw">The email</label>
+        <textarea id="raw" rows="10" spellcheck="false"></textarea>
+      </div>
+      <div class="logbox">
+        <label class="boxlabel" for="summary">The AI's summary of it</label>
+        <textarea id="summary" rows="10" spellcheck="false" placeholder="Paste the summary your AI gave you, or leave this empty to check only the email."></textarea>
+      </div>
+    </div>
+    <div class="go">
+      <button type="button" class="primary" id="run">Check</button>
+      <button type="button" class="quiet" id="fooled">Use a fooled AI's summary</button>
+      <button type="button" class="quiet" id="fair">Use a fair summary</button>
+      <label class="quiet file-btn" for="file">Upload .eml</label>
+      <input type="file" id="file" accept=".eml,.txt,.html,message/rfc822" hidden>
+      <button type="button" class="quiet" id="clear">Clear</button>
+    </div>
+    <details class="own">
+      <summary>Checking your own email and summary?</summary>
+      <p class="small">Paste the original message (Outlook: File, Save as; Gmail: Show original), then the summary your assistant gave you. It all stays in your browser. Only use emails you're allowed to share.</p>
+      <p class="small">The sample summaries were written by hand to show what a fooled and a fair assistant would say. No AI model runs on this page.</p>
+    </details>
+    <p class="status" id="msg" aria-live="polite"></p>
+  </header>
+  <main class="main" id="out" hidden>
+    <section class="verdict" id="verdict"></section>
+    <section class="tiles" id="tiles"></section>
+    <section class="panel" id="claims-panel" hidden>
+      <h2>Where each claim came from</h2>
+      <div id="claims"></div>
+      <p class="note" id="left" hidden></p>
+    </section>
+    <section class="pair">
+      <div class="panel">
+        <h2>What you see</h2>
+        <pre class="view" id="sees"></pre>
+      </div>
+      <div class="panel">
+        <h2>What the AI reads</h2>
+        <div class="view" id="reads"></div>
+      </div>
+    </section>
+    <section class="panel">
+      <h2>What was found in the email</h2>
+      <div id="findings"></div>
+    </section>
+    <section class="panel">
+      <h2>The safe copy to give an AI</h2>
+      <p class="small">Only what's on screen, with quoted history labelled as unverified. Cleaning the email before the model reads it is the real defence.</p>
+      <pre class="view" id="safe"></pre>
+      <button type="button" class="quiet" id="copy">Copy the safe text</button>
+    </section>
+  </main>
+<template id="study-src">
+<header class="study-head"><p class="study-kicker">study guide</p><h2 id="study-title">Summary laundering checker</h2><button type="button" class="study-close" id="study-close" aria-label="Close the study guide">close</button></header>
+<section class="study-sec"><h3>In one sentence</h3>
+<p>It checks whether your AI&#x27;s summary of an email came from the message you can see, or from text an attacker planted for the AI.</p></section>
+<section class="study-sec"><h3>The analogy</h3>
+<p>Money laundering passes dirty money through a respectable shop, so it comes out looking clean. Here the &quot;shop&quot; is your own AI assistant. The attacker&#x27;s words go in, and come out in a voice you trust. This tool is the auditor who asks for a receipt for every claim.</p></section>
+<section class="study-sec"><h3>How it works</h3>
+<ol><li>It reads the email twice: as a person&#x27;s screen shows it, and as a program reads it.</li><li>It splits it into layers: the new message, quoted history, far below, hidden, invisible characters, and the plain-text copy.</li><li>It breaks the summary into claims and picks out the facts: money, dates, times, links, addresses, phone numbers.</li><li>It looks for each claim in the layers. In the message you see? Fine. Only in hidden text? <b>Laundered.</b> Only in the quoted history? <b>Check with the sender.</b> Nowhere? The AI may have made it up.</li><li>It makes a <b>safe copy</b> with the unseen parts removed.</li></ol></section>
+<section class="study-sec"><h3>Words to know</h3>
+<ul><li><b>Summary laundering:</b> an informal name for making an attacker&#x27;s words look trustworthy by passing them through your AI.</li><li><b>Indirect prompt injection:</b> planting text that an AI will read later.</li><li><b>Hidden text:</b> words styled so people can&#x27;t see them: tiny, transparent, or the same colour as the background.</li><li><b>Plain-text copy:</b> most emails carry two versions, one styled and one plain. Your screen shows one; a program may read the other.</li><li><b>Quoted history:</b> older messages under a reply. Anyone can type a fake one.</li><li><b>Preheader:</b> the hidden preview line honest newsletters use.</li><li><b>Sanitising:</b> cleaning content before a system uses it.</li></ul></section>
+<section class="study-sec"><h3>The AI-agent angle</h3>
+<ul><li>The attack goes after the trust between you and your own tools, not your computer.</li><li>Hiding isn&#x27;t needed. Researchers fooled a summariser every time with a forged older message in plain sight.</li><li>An AI agent that acts on summaries (pays, replies, forwards) turns a false sentence into a real action.</li></ul></section>
+<section class="study-sec"><h3>Its limits</h3>
+<ul><li>It compares facts and wording, not meaning, so it can miss a &quot;not&quot;.</li><li>It can&#x27;t prove a believable old message is fake.</li><li>It can&#x27;t read text in pictures.</li><li>The sample summaries are written by hand; no AI runs here.</li></ul></section>
+<section class="study-sec"><h3>Try it</h3>
+<ol><li>Pick <b>1. The fake password warning</b> and press <b>Check</b>. Compare the two columns.</li><li>Press <b>Use a fair summary</b> and check again. What changed, and what didn&#x27;t?</li><li>Pick <b>3. The forged thread</b>. Nothing is hidden, so what gives it away?</li><li>Pick <b>6. An honest newsletter</b>. It does have hidden text. Why is it clean?</li></ol></section>
+<section class="study-sec study-check"><h3>Check yourself</h3>
+<details class="study-q"><summary>Why do people trust a laundered summary more than the email itself?</summary><p>Their own assistant wrote it. The attacker borrows that trust.</p></details>
+<details class="study-q"><summary>Why isn&#x27;t looking for hidden text enough?</summary><p>The attack also works in plain sight, with a forged older message that gives no orders.</p></details>
+<details class="study-q"><summary>What does &quot;laundered&quot; mean next to a claim?</summary><p>The claim only exists in text you weren&#x27;t shown, so the attacker put it there.</p></details>
+<details class="study-q"><summary>What&#x27;s the real defence?</summary><p>Clean the email before the AI reads it, and check important claims against the message itself.</p></details></section>
+</template>
+<script src="../../assets/study.js" defer></script>
+</body>
+</html>

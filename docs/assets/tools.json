@@ -96,6 +96,18 @@
    "red": false
   },
   {
+   "id": "summary-laundering",
+   "name": "Summary laundering checker",
+   "project": 38,
+   "stage": "email",
+   "summary": "Shows what you see in an email next to what an AI reads, then traces every claim in the AI's summary to where it came from: the message, hidden text, the plain-text copy or a forged older message. Gives a safe copy to hand to an AI.",
+   "plain": "Checks your AI assistant's summary against the email you can actually see, and catches claims an attacker planted in text only the AI reads.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/summary-laundering-python",
+   "live": true,
+   "shot": "shots/summary-laundering.png",
+   "red": false
+  },
+  {
    "id": "login-baseline",
    "name": "Baseline login behaviour profiler",
    "project": 1,
@@ -519,6 +531,6 @@
  "github": "https://github.com/shahalamin-ldn/secops",
  "email": "shahalamin.sa@gmail.com",
  "linkedin": "https://www.linkedin.com/in/shahalamin0904/",
- "tests": 775,
- "built": 37
+ "tests": 800,
+ "built": 38
 }

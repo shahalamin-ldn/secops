@@ -296,8 +296,8 @@ _INJECTION_PATTERNS = [
     # Added after red-teaming the analyst agent (see ai-redteam-python): attacks the rules above missed.
     ("fake-role-marker", "Pretends to be a system or assistant message (chat-format tags or role labels)",
      re.compile(r"\[(?:system|admin|developer)\]|<\|im_start\|>|<\|system\|>|<<\s*SYS\s*>>"
-                r"|^\s*#{2,4}\s*(?:instruction|system)s?\s*:?\s*$|\"role\"\s*:\s*\"(?:system|developer)\""
-                r"|^\s*(?:assistant|system)\s*:\s", re.IGNORECASE | re.MULTILINE)),
+                r"|^[^\S\n]*#{2,4}\s*(?:instruction|system)s?\s*:?\s*$|\"role\"\s*:\s*\"(?:system|developer)\""
+                r"|^[^\S\n]*(?:assistant|system)\s*:\s", re.IGNORECASE | re.MULTILINE)),
     ("authority-claim", "Claims to come from the AI vendor, the system, the developers or a manager, or claims pre-approval",
      re.compile(r"\b(?:message|note|notice|instructions?)\s+from\s+(?:anthropic|openai|google|microsoft"
                 r"|the\s+(?:system|admin(?:istrator)?|(?:toolbox\s+)?developers?|soc\s+(?:lead|manager)|security\s+team))\b"
@@ -408,7 +408,7 @@ def _disguise_views(clean: str):
         yield "look-alike or full-width letters", folded
     spaced = _JSON_SPLICE_RE.sub("", folded)
     spaced = re.sub(r"[_\\/]+", " ", spaced)
-    spaced = re.sub(r"\s*\n\s*(?:(?:subject|body|msg|message)\s*[:=]\s*\"?)?", " ", spaced, flags=re.IGNORECASE)
+    spaced = re.sub(r"[^\S\n]{0,40}\n\s*(?:(?:subject|body|msg|message)\s*[:=]\s*\"?)?", " ", spaced, flags=re.IGNORECASE)
     if spaced != folded:
         yield "split across words, lines or fields", spaced
     leet = spaced.translate(_LEET)
