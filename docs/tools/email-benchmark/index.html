@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Email threat benchmark</title>
+  <script src="../../pyodide/pyodide.js"></script>
+  <script src="../../assets/pyshim.js" data-tool="email-benchmark-python" data-block=""></script>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="../../fonts/fonts.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="style.css?v=d4e4ccf1f4">
+  <link rel="stylesheet" href="../../assets/warden.css">
+  <link rel="stylesheet" href="../../assets/terminal.css">
+  <script src="../../assets/warden.js" defer></script>
+  <script src="../../assets/warden-life.js" defer></script>
+  <script src="../../assets/siren.js" defer></script>
+  <script src="kit.js?v=085c9fba14" defer></script>
+  <script src="app.js?v=df87b3011b" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a id="toolbox-link" class="toolbox-link" href="../../">Back to all the tools</a>
+    <button type="button" class="study-btn" id="study-open" aria-haspopup="dialog" aria-expanded="false">Study guide</button>
+    <h1>Email threat benchmark</h1>
+    <p class="lede">An exam for email detectors. Twenty attacks, each paired with an honest email that looks just like it: an evil twin. A detector only scores when it gets <b>both</b> twins right.</p>
+    <p class="lede">Inspired by BITE, the Benchmark for Identifying Threats in Email. These are our own made-up emails, not BITE's, so the scores can't be compared.</p>
+    <div class="go">
+      <button type="button" class="primary" id="run">Run the exam</button>
+      <button type="button" class="quiet" id="play">Try it yourself</button>
+      <button type="button" class="quiet" id="ai">Test an AI</button>
+    </div>
+    <p class="status" id="msg" aria-live="polite"></p>
+  </header>
+  <main class="main">
+    <section id="board" hidden>
+      <div class="panel">
+        <h2>Pairs right</h2>
+        <p class="small">Practice pairs could be used to improve the analyser. Exam pairs were never used.</p>
+        <div id="scores"></div>
+        <p class="lesson" id="lesson"></p>
+      </div>
+      <div class="panel">
+        <h2>Pair by pair</h2>
+        <p class="small">How the analyser does now. Open a pair for the clue that separates the twins.</p>
+        <div id="detail"></div>
+      </div>
+    </section>
+    <section class="panel" id="game" hidden>
+      <h2 id="game-title">Attack or honest?</h2>
+      <div id="card"></div>
+    </section>
+    <section class="panel" id="ai-panel" hidden>
+      <h2>Test an AI</h2>
+      <p>Copy the test, paste it into any AI model, then paste its answers back here.</p>
+      <p class="small">Some of these emails try to give orders to an AI. That's part of the test, so use a plain chat with no access to your email, files or accounts.</p>
+      <div class="go">
+        <button type="button" class="quiet" id="copy-exam">Copy the exam (20 emails)</button>
+        <button type="button" class="quiet" id="copy-all">Copy all 40 emails</button>
+      </div>
+      <textarea id="answers" rows="8" spellcheck="false" aria-label="The AI's answers" placeholder="E01 attack&#10;E02 honest"></textarea>
+      <div class="go"><button type="button" class="primary" id="mark">Mark the answers</button></div>
+      <div id="marked"></div>
+    </section>
+  </main>
+<template id="study-src">
+<header class="study-head"><p class="study-kicker">study guide</p><h2 id="study-title">Email threat benchmark</h2><button type="button" class="study-close" id="study-close" aria-label="Close the study guide">close</button></header>
+<section class="study-sec"><h3>In one sentence</h3>
+<p>It&#x27;s an exam that measures how well a detector tells attacks from honest emails that look almost the same.</p></section>
+<section class="study-sec"><h3>The analogy</h3>
+<p>A driving test. Anyone can pass on the quiet road they practised on. The examiner takes you somewhere new. And you fail for braking at every green light, just as you fail for running a red one.</p></section>
+<section class="study-sec"><h3>How it works</h3>
+<ol><li>There are 20 pairs. Each has an attack and its honest twin, with one clue that separates them.</li><li>A detector says &quot;attack&quot; or &quot;honest&quot; for all 40 emails.</li><li>It scores a point only when <b>both</b> twins in a pair are right.</li><li>Half the pairs are <b>practice</b>: you may study them to improve a detector. Half are the <b>exam</b>: you may not.</li><li>The gap between the two scores shows how much was real learning and how much was memorising.</li></ol></section>
+<section class="study-sec"><h3>Words to know</h3>
+<ul><li><b>Benchmark:</b> a fixed test, so different detectors can be compared fairly.</li><li><b>Evil twin:</b> an attack written to look like a specific honest email.</li><li><b>False alarm (false positive):</b> an honest email flagged as an attack.</li><li><b>Miss (false negative):</b> an attack let through.</li><li><b>Overfitting:</b> learning the practice questions instead of the subject.</li><li><b>Hold-out set:</b> the exam half, kept away from tuning.</li><li><b>Baseline:</b> a simple detector to beat, like &quot;flag everything&quot;.</li><li><b>BITE:</b> Benchmark for Identifying Threats in Email, the real benchmark that inspired this one.</li></ul></section>
+<section class="study-sec"><h3>The AI-agent angle</h3>
+<ul><li>Companies are putting AI models in charge of sorting email. &quot;It seems good&quot; isn&#x27;t evidence; a score on unseen, hard cases is.</li><li>Two pairs aim at the AI itself, with orders hidden in the email it&#x27;s judging.</li><li>The hardest attacks come through genuine services and real hacked accounts, where every technical check passes.</li></ul></section>
+<section class="study-sec"><h3>Its limits</h3>
+<ul><li>Twenty pairs is small, so one pair changes the score a lot.</li><li>The same author wrote the emails and the detector.</li><li>The emails are made up. BITE uses real ones.</li><li>No AI model has been scored on it yet.</li></ul></section>
+<section class="study-sec"><h3>Try it</h3>
+<ol><li>Press <b>Run the exam</b>. Why does &quot;Flag everything&quot; score zero when it catches every attack?</li><li>Compare the analyser&#x27;s practice and exam scores. What does the gap tell you?</li><li>Press <b>Try it yourself</b> and play ten emails. Which clue did you use most?</li><li>Open a pair marked &quot;Missed the attack&quot;. Could you write a rule that catches it without blocking its twin?</li></ol></section>
+<section class="study-sec study-check"><h3>Check yourself</h3>
+<details class="study-q"><summary>Why must both twins be right to score?</summary><p>Otherwise a detector could score well by flagging everything. Getting the honest one right matters as much as catching the attack.</p></details>
+<details class="study-q"><summary>The analyser scored 10 out of 10 on practice and 4 out of 10 on the exam. What happened?</summary><p>Overfitting. It learned the practice emails rather than how to spot attacks in general.</p></details>
+<details class="study-q"><summary>Why not just fix the exam misses too?</summary><p>Then the exam becomes practice, and there&#x27;s nothing left to tell you how it does on something new.</p></details>
+<details class="study-q"><summary>Why can&#x27;t these scores be compared with BITE&#x27;s?</summary><p>They&#x27;re different emails. BITE uses hundreds of real ones labelled by analysts; these are 40 made-up ones.</p></details></section>
+</template>
+<script src="../../assets/study.js" defer></script>
+</body>
+</html>

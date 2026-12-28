@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Email threat benchmark</title>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="kit.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a id="toolbox-link" class="toolbox-link" href="../../" hidden>Back to the toolbox</a>
+    <h1>Email threat benchmark</h1>
+    <p class="lede">An exam for email detectors. Twenty attacks, each paired with an honest email that looks just like it: an evil twin. A detector only scores when it gets <b>both</b> twins right.</p>
+    <p class="lede">Inspired by BITE, the Benchmark for Identifying Threats in Email. These are our own made-up emails, not BITE's, so the scores can't be compared.</p>
+    <div class="go">
+      <button type="button" class="primary" id="run">Run the exam</button>
+      <button type="button" class="quiet" id="play">Try it yourself</button>
+      <button type="button" class="quiet" id="ai">Test an AI</button>
+    </div>
+    <p class="status" id="msg" aria-live="polite"></p>
+  </header>
+  <main class="main">
+    <section id="board" hidden>
+      <div class="panel">
+        <h2>Pairs right</h2>
+        <p class="small">Practice pairs could be used to improve the analyser. Exam pairs were never used.</p>
+        <div id="scores"></div>
+        <p class="lesson" id="lesson"></p>
+      </div>
+      <div class="panel">
+        <h2>Pair by pair</h2>
+        <p class="small">How the analyser does now. Open a pair for the clue that separates the twins.</p>
+        <div id="detail"></div>
+      </div>
+    </section>
+    <section class="panel" id="game" hidden>
+      <h2 id="game-title">Attack or honest?</h2>
+      <div id="card"></div>
+    </section>
+    <section class="panel" id="ai-panel" hidden>
+      <h2>Test an AI</h2>
+      <p>Copy the test, paste it into any AI model, then paste its answers back here.</p>
+      <p class="small">Some of these emails try to give orders to an AI. That's part of the test, so use a plain chat with no access to your email, files or accounts.</p>
+      <div class="go">
+        <button type="button" class="quiet" id="copy-exam">Copy the exam (20 emails)</button>
+        <button type="button" class="quiet" id="copy-all">Copy all 40 emails</button>
+      </div>
+      <textarea id="answers" rows="8" spellcheck="false" aria-label="The AI's answers" placeholder="E01 attack&#10;E02 honest"></textarea>
+      <div class="go"><button type="button" class="primary" id="mark">Mark the answers</button></div>
+      <div id="marked"></div>
+    </section>
+  </main>
+</body>
+</html>

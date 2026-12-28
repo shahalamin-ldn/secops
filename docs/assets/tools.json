@@ -84,6 +84,18 @@
    "red": false
   },
   {
+   "id": "email-benchmark",
+   "name": "Email threat benchmark",
+   "project": 39,
+   "stage": "email",
+   "summary": "An exam for email detectors: twenty attacks, each paired with an honest email that looks just like it. Scores only pairs where both twins are judged right, with a practice half and an untouched exam half. Inspired by BITE, with our own emails.",
+   "plain": "An exam for email detectors: every attack sits next to an honest email that looks just like it. You can take it too.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/email-benchmark-python",
+   "live": true,
+   "shot": "shots/email-benchmark.png",
+   "red": false
+  },
+  {
    "id": "phishing-analyser",
    "name": "Phishing email analyser",
    "project": 37,
@@ -531,6 +543,6 @@
  "github": "https://github.com/shahalamin-ldn/secops",
  "email": "shahalamin.sa@gmail.com",
  "linkedin": "https://www.linkedin.com/in/shahalamin0904/",
- "tests": 800,
- "built": 38
+ "tests": 825,
+ "built": 39
 }

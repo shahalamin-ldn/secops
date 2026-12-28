@@ -38,6 +38,7 @@ A post room that X-rays suspicious letters. The letter itself can say anything. 
 
 ## Its limits
 
+- On unseen emails it only gets both twins right in 4 of 10 pairs (see the email threat benchmark). It explains; it doesn't replace judgement.
 - It never visits links or opens attachments, so it can't see where they finally lead.
 - It can't read QR codes or text in images.
 - It doesn't know how old a domain is.

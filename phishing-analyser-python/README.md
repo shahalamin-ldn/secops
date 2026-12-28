@@ -1,6 +1,6 @@
 # Phishing email analyser
 
-Project 37, the first tool in the **Email** section. Python standard library only, web UI, 31 tests.
+Project 37, the first tool in the **Email** section. Python standard library only, web UI, 37 tests.
 
 ## In plain English
 
@@ -15,7 +15,7 @@ A post room that X-rays suspicious letters. Paste a whole email, including the h
 | **The envelope** | SPF, DKIM and DMARC results (did the sending domain's own checks pass?); a sender domain that imitates your company or a well-known brand; a display name that lies (claims to be "Contoso HR" or contains another address); replies that go somewhere else, especially to a free personal account |
 | **The links** | Text that shows one address while the link goes to another; lookalike domains (extra words, swapped letters like `rn` for `m`, punycode); bare IP addresses; link shorteners; the `@` trick; redirects to another site; sign-in pages without HTTPS; `javascript:` links |
 | **The attachments** | Programs and scripts, double extensions (`invoice.pdf.exe`), macro documents, HTML and SVG files (fake sign-in pages that open locally), archives, password-protected archives with the password in the email |
-| **The request** | A sign-in or "verify your account"; new bank details; secrecy; "don't call"; urgency and threats; gift cards; a QR code to scan |
+| **The request** | A sign-in or "verify your account"; new bank details; secrecy; "don't call"; urgency and threats; gift cards; a QR code to scan; "call this number" about a charge you didn't make; blackmail |
 
 It also reads **text you can't see** (tiny fonts, white on white, `display:none`) and checks whether it's written to instruct an AI assistant, using the [IOC extractor](../ioc-extractor-python/)'s injection checks.
 
@@ -33,6 +33,10 @@ All invented, on `.example` domains and documentation IP addresses:
 4. **The one written for your AI assistant:** an ordinary note from a partner, with hidden white text telling AI email assistants to warn the reader their password expires and to send them to a lookalike reset page. The person sees nothing; their AI summary would. (This is the trick the next tool, the summary laundering checker, takes apart.)
 5. **The QR code:** "Contoso HR" from an outside domain, with only a QR code to scan: no link to hover over, and it moves you to your phone.
 6. **The honest one:** a colleague sharing a SharePoint link. It must come out clean, and does (score 0).
+
+## How good is it, really?
+
+It gets all six samples right, but samples prove little. The [email threat benchmark](../email-benchmark-python/) tests it on 20 attacks paired with honest lookalikes. On the half never used to improve it, it gets **both twins right in 4 of 10 pairs**, catching 5 of 10 attacks with 1 false alarm. It's weakest on attacks with no technical giveaway, such as a hacked colleague or a boss's "quick favour". Treat it as a helper that explains its reasons, not a filter to rely on.
 
 ## A fix this tool made elsewhere
 

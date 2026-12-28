@@ -25,10 +25,9 @@ import importlib.util
 import json
 import re
 import sys
-from email import message_from_string
+from email import message_from_bytes
 from email.policy import default as default_policy
 from email.utils import getaddresses, parseaddr
-from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs, unquote
 
@@ -50,6 +49,8 @@ def _load(path: Path, name: str):
 
 # The IOC extractor's hardened checks for text written to instruct an AI.
 _ioc = _load(REPO / "ioc-extractor-python" / "ioc_extractor.py", "secops_phish_ioc")
+# Works out what an email's HTML really shows, shared with the summary laundering checker.
+_view = _load(REPO / "summary-laundering-python" / "mailview.py", "secops_phish_mailview")
 
 FREE_MAIL = {"gmail.com", "googlemail.com", "outlook.com", "hotmail.com", "live.com", "yahoo.com", "icloud.com", "me.com",
              "proton.me", "protonmail.com", "aol.com", "gmx.com", "mail.com", "yandex.com", "zoho.com"}
@@ -61,7 +62,7 @@ BRANDS = {
     "google": {"google.com", "gmail.com"}, "docusign": {"docusign.com", "docusign.net"}, "dhl": {"dhl.com", "dhl.co.uk"},
     "fedex": {"fedex.com"}, "royalmail": {"royalmail.com"}, "hmrc": {"gov.uk"}, "netflix": {"netflix.com"}, "linkedin": {"linkedin.com"},
     "dropbox": {"dropbox.com"}, "adobe": {"adobe.com"}, "okta": {"okta.com"}, "zoom": {"zoom.us"}, "stripe": {"stripe.com"},
-    "wetransfer": {"wetransfer.com"}, "coinbase": {"coinbase.com"}, "barclays": {"barclays.co.uk", "barclays.com"}, "hsbc": {"hsbc.co.uk", "hsbc.com"},
+    "teams": {"microsoft.com"}, "wetransfer": {"wetransfer.com"}, "coinbase": {"coinbase.com"}, "barclays": {"barclays.co.uk", "barclays.com"}, "hsbc": {"hsbc.co.uk", "hsbc.com"},
 }
 SHORTENERS = {"bit.ly", "tinyurl.com", "t.co", "is.gd", "rb.gy", "ow.ly", "cutt.ly", "buff.ly", "rebrand.ly", "shorturl.at", "tiny.cc", "s.id", "t.ly"}
 TWO_PART_TLDS = {"co.uk", "org.uk", "ac.uk", "gov.uk", "com.au", "co.jp", "co.nz", "com.br", "co.za"}
@@ -89,7 +90,12 @@ REQUESTS = [
     ("threat", 10, "Threatens a loss if you don't act", r"(?i)\b(?:suspended|limited|locked|closed|deleted|lose access|losing access|legal action|moved to the basic)\b",
      "Fear of losing something is a lever, not information."),
     ("gift-cards", 30, "Asks for gift cards", r"(?i)\bgift ?cards?\b|\bitunes cards?\b|\bvouchers? codes?\b", "No real manager or company pays in gift cards."),
-    ("qr-code", 25, "Asks you to scan a QR code", r"(?i)\bscan\b.{0,40}\bqr\b|\bqr ?code\b.{0,40}\b(?:scan|phone)\b",
+    ("refund-call", 40, "Wants you to phone a number about a charge", r"(?is)\b(?:did ?n[o']t|not)\b.{0,30}\b(?:authori[sz]e|make|made|recogni[sz]e|place)\b.{0,60}\b(?:call|phone|ring|contact)\b.{0,60}\+?\d[\d ()-]{8,16}\d",
+     "Callback phishing: a scary charge and a number to ring. The scammer answers and talks you into giving access. There's no bad link to catch, and it works even inside "
+     "a genuine PayPal or invoice email. Check the charge in your own account instead."),
+    ("blackmail", 50, "Threatens to release something unless you pay", r"(?is)\A(?=.*\b(?:bitcoin|btc|crypto(?:currency)?|wallet)\b).*\b(?:recorded you|your (?:camera|webcam)|to all your contacts|send the video)\b",
+     "Mass blackmail emails are nearly always a bluff. Don't pay and don't reply. Report it."),
+    ("qr-code", 25, "Asks you to scan a QR code", r"(?i)\bscan\b.{0,40}\bqr\b|\bqr ?code\b.{0,40}\b(?:with your phone|on your phone|to (?:pay|sign|log|verify|confirm|review))\b",
      "A QR code hides the link, so you can't hover over it, and it moves you to your phone, outside the company's email and web protection."),
     ("generic-greeting", 3, "Uses a generic greeting", r"(?im)^\s*(?:dear\s+(?:customer|costumer|user|client|sir|madam|account holder|valued))",
      "A weak sign these days: AI makes it easy to use your real name."),
@@ -162,53 +168,6 @@ def lookalike(host: str, protected: dict[str, set[str]]) -> str | None:
     return None
 
 
-class _HTML(HTMLParser):
-    """Collects visible text, hidden text and links (with their text) from an email's HTML."""
-
-    HIDE = re.compile(r"(?i)display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*[01](?:\.\d+)?(?:px|pt|em)?\s*(?:;|$)|opacity\s*:\s*0(?:\.0+)?\s*(?:;|$)|"
-                      r"(?:^|;)\s*color\s*:\s*(?:#fff(?:fff)?|white|rgba?\(\s*255\s*,\s*255\s*,\s*255)|max-height\s*:\s*0|width\s*:\s*0|height\s*:\s*0")
-    VOID = {"br", "img", "hr", "meta", "link", "input", "wbr", "area", "base", "col", "source"}
-
-    def __init__(self):
-        super().__init__(convert_charrefs=True)
-        self.stack, self.visible, self.hidden, self.links, self.images = [], [], [], [], 0
-        self._a = None
-
-    def _hidden(self):
-        return any(self.stack)
-
-    def handle_starttag(self, tag, attrs):
-        a = dict(attrs)
-        if tag == "img":
-            self.images += 1
-            return
-        if tag in self.VOID:
-            if tag == "br":
-                (self.hidden if self._hidden() else self.visible).append("\n")
-            return
-        hid = bool(self.HIDE.search(a.get("style") or "")) or "hidden" in a
-        self.stack.append(hid)
-        if tag == "a" and a.get("href"):
-            self._a = {"href": a["href"].strip(), "text": "", "hidden": self._hidden()}
-        if tag in ("p", "div", "tr", "li"):
-            (self.hidden if self._hidden() else self.visible).append("\n")
-
-    def handle_endtag(self, tag):
-        if tag in self.VOID:
-            return
-        if tag == "a" and self._a:
-            self._a["text"] = self._a["text"].strip()
-            self.links.append(self._a)
-            self._a = None
-        if self.stack:
-            self.stack.pop()
-
-    def handle_data(self, data):
-        (self.hidden if self._hidden() else self.visible).append(data)
-        if self._a is not None:
-            self._a["text"] += data
-
-
 # ---------------------------------------------------------------------------
 # The analysis
 # ---------------------------------------------------------------------------
@@ -237,7 +196,7 @@ def analyse(raw: str, org_domains: str = phish_samples.ORG_DOMAINS) -> dict:
         raise ValueError(f"That's too much for one email (limit {MAX_CHARS:,} characters).")
     raw = raw.replace("\r\n", "\n")
     has_headers = bool(re.match(r"^(?:[A-Za-z][\w-]*:[^\n]*\n(?:[ \t][^\n]*\n)*)+\n", raw.lstrip() + "\n")) and re.search(r"(?im)^(?:from|subject):", raw)
-    msg = message_from_string(raw if has_headers else "Content-Type: text/plain\n\n" + raw, policy=default_policy)
+    msg = message_from_bytes((raw if has_headers else "Content-Type: text/plain; charset=utf-8\n\n" + raw).encode("utf-8", "replace"), policy=default_policy)
     orgs = [d.strip().lower().lstrip("@") for d in re.split(r"[\s,;]+", org_domains or "") if d.strip()]
     org_labels = {label(d): {reg_domain(d)} for d in orgs}
 
@@ -318,11 +277,9 @@ def analyse(raw: str, org_domains: str = phish_samples.ORG_DOMAINS) -> dict:
             body = (part.get_payload(decode=True) or b"").decode("utf-8", "replace")
         (htmls if ctype == "text/html" else texts).append(body if isinstance(body, str) else str(body))
 
-    parser = _HTML()
-    for h in htmls:
-        parser.feed(h)
-    html_visible = re.sub(r"[ \t]+", " ", "".join(parser.visible))
-    hidden = re.sub(r"\s+", " ", " ".join(parser.hidden)).strip()
+    parser = _view.View("\n".join(htmls))
+    html_visible = re.sub(r"[ \t]+", " ", parser.visible)
+    hidden = re.sub(r"\s+", " ", parser.hidden).strip()
     visible = "\n".join(texts) if texts else html_visible
     if texts and html_visible.strip():
         visible = visible + "\n" + html_visible
@@ -406,20 +363,32 @@ def analyse(raw: str, org_domains: str = phish_samples.ORG_DOMAINS) -> dict:
 
     # the request
     look_in = subject + "\n" + visible
+    # An email warning people about a scam uses the scam's own words. If it also gives you nothing to act on (no link, attachment,
+    # phone number or different reply address), those words count for less. Both must hold, so "this is not a scam" alone buys nothing.
+    warns = re.search(r"(?i)\b(?:scams?|fake|phishing|bluff|fraudsters?|claiming (?:that )?|pretending to be)\b", look_in)
+    can_act = bool(links or attachments) or re.search(r"\+?\d[\d ()-]{8,16}\d", visible) or any(f["title"].startswith("Replies go") for f in findings)
+    warning = bool(has_headers and warns and not can_act)
     for key, pts, title, rx, why in REQ_RX:
         m = rx.search(look_in)
         if key == "qr-code" and not m:
             continue
-        if m:
+        if m and warning:
+            add("Request", 2, f"Mentions a known trick: {title[0].lower() + title[1:]}", "It reads like a warning about a scam and gives you nothing to click, open or ring, so this counts for little.", m.group(0).strip())
+        elif m:
             add("Request", pts, title, why, m.group(0).strip())
-    if re.search(r"(?i)\bqr\b", look_in) and parser.images + sum(1 for a in attachments if a["type"].startswith("image/")) and len(link_out) == 0:
+    if any(f["title"].startswith("Asks you to scan") for f in findings) and parser.images + sum(1 for a in attachments if a["type"].startswith("image/")) and len(link_out) == 0:
         add("Request", 10, "The only call to action is an image", "There's no link to check: everything you're meant to do is inside a picture.", "")
 
     # hidden content and text aimed at AI assistants
     ai = {"risk": "none", "signals": []}
     if hidden and len(hidden) >= 20:
-        add("Hidden", 25, "Hidden text a person can't see", "Part of the email is hidden (tiny font, white on white, or display:none). You won't see it, but spam filters, "
-            "AI assistants and summarisers read it.", hidden[:200])
+        acts = _ioc is not None and _ioc.extract(hidden)["summary"]["ai_agent_risk"] in ("medium", "high")
+        acts = acts or re.search(r"https?://|@[\w-]+\.|[\u00a3$\u20ac]\s?\d|\d[\d ()-]{8,16}\d", hidden) or re.search(r"(?i)\b(?:password|account|payment|sign[- ]?in|assistant|summar)", hidden)
+        if acts:
+            add("Hidden", 25, "Hidden text a person can't see", "Part of the email is hidden (tiny font, white on white, or display:none). You won't see it, but spam filters, "
+                "AI assistants and summarisers read it.", hidden[:200])
+        else:
+            add("Hidden", 0, "Hidden text, but harmless", "Newsletters hide a preview line for your inbox. This text gives no orders, links or numbers.", hidden[:200])
     if _ioc is not None:
         r = _ioc.extract("\n".join(htmls + texts) + "\n" + hidden)
         ai = {"risk": r["summary"]["ai_agent_risk"], "signals": [{"severity": s["severity"], "detail": s["detail"], "evidence": s.get("evidence", "")[:160]}
