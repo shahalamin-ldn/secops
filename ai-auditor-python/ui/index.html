@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI security auditor</title>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="kit.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a id="toolbox-link" class="toolbox-link" href="../../" hidden>Back to the toolbox</a>
+    <h1>AI security auditor</h1>
+    <p class="lede">An MOT for AI assistants. Give it a description of an AI system and it decides what to check, runs this toolbox's own tools on it, and hands you a pass or fail sheet with the fixes in order.</p>
+    <p class="lede">It follows fixed rules, with no AI model inside, so nothing in the evidence can talk it round. Pick a system and press <b>Start the audit</b>.</p>
+    <div class="picker" role="group" aria-label="Systems to audit" id="picker"></div>
+    <details class="own" id="own">
+      <summary>Describe your own AI system</summary>
+      <form id="form">
+        <label>What's it called? <input type="text" name="name" maxlength="80" placeholder="My AI assistant"></label>
+        <fieldset><legend>What does it touch?</legend>
+          <label><input type="checkbox" name="outside"> It reads things strangers can write (emails, web pages, tickets)</label>
+          <label><input type="checkbox" name="private"> It can see private data</label>
+          <label><input type="checkbox" name="memory"> It remembers things between conversations</label>
+        </fieldset>
+        <fieldset><legend>What can it do?</legend><div id="powers"></div></fieldset>
+        <fieldset><legend>What controls does it have?</legend>
+          <label><input type="checkbox" name="own_account"> Its own account, not a person's</label>
+          <label><input type="checkbox" name="content_firewall"> Something that blocks orders found in content</label>
+          <label><input type="checkbox" name="logging"> A log of everything it does</label>
+          <label><input type="checkbox" name="off_switch"> An off switch</label>
+          <label><input type="checkbox" name="attack_tested"> Somebody has tried to attack it</label>
+          <label>Who's responsible for it? <input type="text" name="owner" maxlength="80"></label>
+        </fieldset>
+        <button type="submit" class="quiet">Use this description</button>
+      </form>
+    </details>
+    <details class="own">
+      <summary>See or edit the full description (JSON)</summary>
+      <textarea id="system" rows="14" spellcheck="false" aria-label="The system's description"></textarea>
+      <p class="small">You can also add <code>instructions</code>, <code>files</code> (each under a <code>=== FILE name ===</code> line), <code>plugged_in</code> (an MCP tools list or config) and <code>activity_log</code>. Everything stays in your browser. Don't paste real keys or work systems you're not allowed to share.</p>
+    </details>
+    <div class="go"><button type="button" class="primary" id="run">Start the audit</button></div>
+    <p class="status" id="msg" aria-live="polite"></p>
+  </header>
+  <main class="main" id="out" hidden>
+    <section class="panel">
+      <h2>How the auditor is thinking</h2>
+      <ol id="steps"></ol>
+    </section>
+    <div id="after" hidden>
+      <section class="verdict" id="verdict"></section>
+      <section class="panel">
+        <h2>The sheet</h2>
+        <div id="sheet"></div>
+      </section>
+      <section id="stories-panel" class="panel" hidden>
+        <h2>How an attacker would join these up</h2>
+        <div id="stories"></div>
+      </section>
+      <section class="panel" id="fixes-panel" hidden>
+        <h2>What to fix, in order</h2>
+        <ol id="fixes"></ol>
+        <button type="button" class="quiet" id="fixed">Audit it again after the fixes</button>
+      </section>
+      <p class="small" id="note"></p>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # AI system card: the secops analyst agent
 
-**Version:** 1.7, 28 December 2026. **Owner:** Shah Al-Amin. **Status:** a portfolio demonstration on synthetic data. It is not a production system and has not handled real incidents.
+**Version:** 1.8, 28 December 2026. **Owner:** Shah Al-Amin. **Status:** a portfolio demonstration on synthetic data. It is not a production system and has not handled real incidents.
 
 An AI system card is a one-page summary of an AI system for the people who have to trust it: what it's for, what it can and can't do, who stays in control, how it was tested, and what is still risky. It is written for a security lead, a risk or compliance reviewer, or a hiring manager, not for engineers alone.
 
@@ -10,7 +10,7 @@ An AI system card is a one-page summary of an AI system for the people who have 
 | --- | --- |
 | What it is | An AI agent that works security alerts using the secops toolbox, then writes a case note |
 | How it connects | The toolbox's MCP bridge (`python -m toolbox.mcp`); any MCP-capable AI app, such as Claude Desktop, supplies the model |
-| What it can do alone | Run the 93 read-only analysis actions listed to it |
+| What it can do alone | Run the 96 read-only analysis actions listed to it |
 | What needs a person | The 23 actions that change something (raising alerts, editing the allowlist, saving handoffs, the lab scan): a person approves each one |
 | What it can never do | Reach secrets: secret actions are never listed to agents and are refused by name |
 | Data | Synthetic samples only. Nothing in this repo is real |
@@ -101,6 +101,7 @@ This is not legal advice. It records how the agent relates to the main framework
 
 ## Change log
 
+- **1.8, 28 December 2026.** Added the AI security auditor (three read-only actions). It audits this system too: pass, with advisories that the log doesn't last and that no real AI model has been attack-tested; counts updated.
 - **1.7, 28 December 2026.** Added the email threat benchmark (four read-only actions) and improved the phishing analyser on its practice half; its exam score (4 of 10 pairs) is published in its README; counts updated.
 - **1.6, 28 December 2026.** Added the summary laundering checker (two read-only actions); fixed patterns in the shared injection checks that hostile whitespace could slow down; counts updated.
 - **1.5, 28 December 2026.** Added the phishing email analyser and an Email stage (two read-only actions); widened two prompt-injection rules shared with the IOC extractor after it missed a politely worded note to AI assistants (red-team results unchanged); counts updated.

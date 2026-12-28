@@ -504,6 +504,18 @@
    "red": true
   },
   {
+   "id": "ai-auditor",
+   "name": "AI security auditor",
+   "project": 40,
+   "stage": "secure-ai",
+   "summary": "An MOT for AI assistants: reads a description of an AI system, decides what to check next from what it has just found, runs this toolbox's own tools on it, and gives a pass or fail sheet with attack stories and fixes in order. Rule-based and read-only.",
+   "plain": "An MOT for AI assistants: it decides what to check, runs the other tools here, and hands you a pass or fail sheet with the fixes in order.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/ai-auditor-python",
+   "live": true,
+   "shot": "shots/ai-auditor.png",
+   "red": false
+  },
+  {
    "id": "agent-monitor",
    "name": "Agent behaviour monitor",
    "project": 31,
@@ -543,6 +555,6 @@
  "github": "https://github.com/shahalamin-ldn/secops",
  "email": "shahalamin.sa@gmail.com",
  "linkedin": "https://www.linkedin.com/in/shahalamin0904/",
- "tests": 825,
- "built": 39
+ "tests": 851,
+ "built": 40
 }
