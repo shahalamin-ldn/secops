@@ -45,6 +45,7 @@ PLAIN = {  # the tracker's plain-English line for each project
     38: "Checks your AI assistant's summary against the email you can actually see, and catches claims an attacker planted in text only the AI reads.",
     39: "An exam for email detectors: every attack sits next to an honest email that looks just like it. You can take it too.",
     40: "An MOT for AI assistants: it decides what to check, runs the other tools here, and hands you a pass or fail sheet with the fixes in order.",
+    41: "Writes a one-page security policy for your company, in plain words with a reason for every rule, and spots what's vague or out of date in an old one.",
     30: "Reads the label on an AI plug-in before you install it, and warns you if the label is secretly giving the AI orders.",
     29: "A practice burglar for AI: 50 sneaky notes that try to trick an AI analyst, and a scorecard of which ones the alarms caught.",
     19: "A highlighter that finds the bad addresses and fingerprints in a wall of text, and warns you if the text is trying to boss an AI around.",

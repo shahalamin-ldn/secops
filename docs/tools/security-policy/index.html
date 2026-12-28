@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Security policy generator</title>
+  <script src="../../pyodide/pyodide.js"></script>
+  <script src="../../assets/pyshim.js" data-tool="security-policy-python" data-block=""></script>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="../../fonts/fonts.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="style.css?v=dcd059f1cc">
+  <link rel="stylesheet" href="../../assets/warden.css">
+  <link rel="stylesheet" href="../../assets/terminal.css">
+  <script src="../../assets/warden.js" defer></script>
+  <script src="../../assets/warden-life.js" defer></script>
+  <script src="../../assets/siren.js" defer></script>
+  <script src="kit.js?v=085c9fba14" defer></script>
+  <script src="app.js?v=6eed6774c9" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a id="toolbox-link" class="toolbox-link" href="../../">Back to all the tools</a>
+    <button type="button" class="study-btn" id="study-open" aria-haspopup="dialog" aria-expanded="false">Study guide</button>
+    <h1>Security policy generator</h1>
+    <p class="lede">A security policy is a company's house rules for staying safe. This page explains them, shows a finished example, and writes a one-page policy for your own company.</p>
+    <nav class="jump" aria-label="On this page"><a href="#about">Policies on one page</a><a href="#make">Example and generator</a><a href="#check">Check a policy you have</a></nav>
+    <p class="status" id="msg" aria-live="polite"></p>
+  </header>
+  <main class="main">
+    <section class="panel" id="about">
+      <h2>Security policies on one page</h2>
+      <p><b>House rules, written down.</b> Shoes off at the door, last one out locks up. A policy says what everyone must do, who's in charge, and what to do when something goes wrong.</p>
+      <div class="cols">
+        <div>
+          <h3>Three words people mix up</h3>
+          <dl>
+            <dt>Policy</dt><dd>The rule. "Lock the front door at night."</dd>
+            <dt>Standard</dt><dd>The exact measure. "Use a five-lever lock."</dd>
+            <dt>Procedure</dt><dd>The steps. "Turn the key twice, then try the handle."</dd>
+          </dl>
+        </div>
+        <div>
+          <h3>What a good one has</h3>
+          <ul><li>An owner, and a date to review it</li><li>Who it applies to</li><li>Rules a new starter understands first time</li><li>A reason for each rule</li><li>One place to report a problem, without blame</li><li>A way to ask for an exception</li></ul>
+        </div>
+        <div>
+          <h3>What usually goes wrong</h3>
+          <ul><li>Forty pages nobody reads</li><li>"Appropriate measures", which means nothing</li><li>Changing passwords every 90 days, which the UK's NCSC advises against</li><li>Promises the company doesn't keep</li><li>Nothing about AI</li></ul>
+        </div>
+      </div>
+      <p>Bigger companies have a policy for each subject: acceptable use, access, data protection, incidents, suppliers, AI. The one-pager is what everyone reads. The long ones sit behind it.</p>
+    </section>
+    <section id="make">
+      <div class="panel form">
+        <h2>Write your own</h2>
+        <p class="small">It starts filled in with a made-up company, so the policy beside it is the example. Change the answers and press the button.</p>
+        <form id="form">
+          <label>Company name <input type="text" name="company" maxlength="60"></label>
+          <label>Who owns the policy? <input type="text" name="owner" maxlength="80"></label>
+          <label>Where do people report a problem? <input type="text" name="contact" maxlength="80"></label>
+          <label>Starts on <input type="date" name="date"></label>
+          <fieldset><legend>Which of these are true?</legend><div id="choices"></div></fieldset>
+          <button type="submit" class="primary">Write my policy</button>
+        </form>
+      </div>
+      <div>
+        <article class="paper" id="paper" aria-label="The policy"></article>
+        <div class="go"><button type="button" class="quiet" id="print">Print or save as PDF</button><button type="button" class="quiet" id="copy">Copy the text</button><span class="small" id="size"></span></div>
+        <div class="panel" id="promises-panel">
+          <h2>Before you share it, check you really do this</h2>
+          <p class="small">Each rule makes a promise. If one isn't true yet, fix it or take the rule out.</p>
+          <ul id="promises"></ul>
+          <p class="small">This is a starting point, not legal advice. Ask someone who knows your business to read it.</p>
+        </div>
+      </div>
+    </section>
+    <section class="panel" id="check">
+      <h2>Check a policy you have</h2>
+      <p class="small">Paste one in to find what's vague, missing or out of date. The box holds a bad example. It all stays in your browser, but only paste policies you're allowed to share.</p>
+      <textarea id="text" rows="9" spellcheck="false" aria-label="A policy to check"></textarea>
+      <div class="go"><button type="button" class="primary" id="run">Check it</button></div>
+      <div id="result"></div>
+    </section>
+  </main>
+<template id="study-src">
+<header class="study-head"><p class="study-kicker">study guide</p><h2 id="study-title">Security policy generator</h2><button type="button" class="study-close" id="study-close" aria-label="Close the study guide">close</button></header>
+<section class="study-sec"><h3>In one sentence</h3>
+<p>It explains security policies, writes a one-page one for a company, and checks old ones for vague, missing or out-of-date rules.</p></section>
+<section class="study-sec"><h3>The analogy</h3>
+<p>House rules on the fridge. &quot;Last one out locks up&quot; works because it&#x27;s short, everyone can see it and everyone knows why. A forty-page rulebook in a drawer protects nobody.</p></section>
+<section class="study-sec"><h3>How it works</h3>
+<ol><li>You answer a few questions about the company.</li><li>It picks the rules that apply. No card payments? No card rule.</li><li>It adds an owner, a review date, a place to report problems and a way to ask for an exception.</li><li>It lists what each rule promises, so you can check it&#x27;s true before sharing it.</li><li>The checker reads an old policy for vague words, missing parts and advice that&#x27;s gone out of date.</li></ol></section>
+<section class="study-sec"><h3>Words to know</h3>
+<ul><li><b>Policy:</b> the rule. &quot;Lock the front door at night.&quot;</li><li><b>Standard:</b> the exact measure. &quot;Use a five-lever lock.&quot;</li><li><b>Procedure:</b> the steps to follow.</li><li><b>Policy owner:</b> the one person who answers for it.</li><li><b>Exception:</b> written permission to break a rule, with a reason and an end date.</li><li><b>Cyber Essentials:</b> a UK government-backed scheme for basic security.</li><li><b>NCSC:</b> the UK&#x27;s National Cyber Security Centre.</li><li><b>ICO:</b> the UK&#x27;s data protection regulator.</li></ul></section>
+<section class="study-sec"><h3>The AI-agent angle</h3>
+<ul><li>Most policies say nothing about AI, so staff guess what they can paste into it.</li><li>AI agents need rules too: an owner, a limited account, a log, an off switch and a person approving risky steps.</li><li>&quot;Look out for bad spelling&quot; is out of date, because AI writes perfect scams.</li></ul></section>
+<section class="study-sec"><h3>Its limits</h3>
+<ul><li>It&#x27;s a starting point, not legal advice.</li><li>It&#x27;s written for small and medium UK companies.</li><li>The checker looks for words, not meaning.</li><li>A policy only works if people follow it and the company keeps its promises.</li></ul></section>
+<section class="study-sec"><h3>Try it</h3>
+<ol><li>Read the example policy. Could a new starter follow it on day one?</li><li>Untick <b>Has AI agents that can act</b> and write it again. What disappears?</li><li>Press <b>Check it</b> on the bad example. Which problem surprised you?</li><li>Look at the list of promises. Which would be hardest for a small company to keep?</li></ol></section>
+<section class="study-sec study-check"><h3>Check yourself</h3>
+<details class="study-q"><summary>What&#x27;s the difference between a policy and a procedure?</summary><p>A policy says what must happen. A procedure gives the steps for doing it.</p></details>
+<details class="study-q"><summary>Why not make people change their password every 90 days?</summary><p>People pick weaker ones or add a number on the end. The NCSC advises changing it only when someone might know it.</p></details>
+<details class="study-q"><summary>Why promise no blame for honest mistakes?</summary><p>People who fear punishment hide mistakes, and the attacker gets longer inside.</p></details>
+<details class="study-q"><summary>Why is a policy that isn&#x27;t true worse than none?</summary><p>Everyone thinks they&#x27;re protected when they aren&#x27;t, and it looks bad if something goes wrong.</p></details></section>
+</template>
+<script src="../../assets/study.js" defer></script>
+</body>
+</html>

@@ -56,7 +56,7 @@ def _check_manifest(m: dict, folder: Path) -> None:
     need(m.get("runtime") in RUNTIMES, f"runtime must be one of {sorted(RUNTIMES)}")
     need(isinstance(m.get("ui", False), bool), "ui must be true or false")
     if "project" in m:
-        need(isinstance(m["project"], int) and 1 <= m["project"] <= 40, "project must be a number from 1 to 40")
+        need(isinstance(m["project"], int) and 1 <= m["project"] <= 99, "project must be a number from 1 to 99")
     if "readme" in m:
         need(isinstance(m["readme"], str) and _FILE.match(m["readme"]), "readme must be a file name in the folder")
     actions = m.get("actions")

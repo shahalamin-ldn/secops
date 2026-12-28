@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Security policy generator</title>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="kit.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a id="toolbox-link" class="toolbox-link" href="../../" hidden>Back to the toolbox</a>
+    <h1>Security policy generator</h1>
+    <p class="lede">A security policy is a company's house rules for staying safe. This page explains them, shows a finished example, and writes a one-page policy for your own company.</p>
+    <nav class="jump" aria-label="On this page"><a href="#about">Policies on one page</a><a href="#make">Example and generator</a><a href="#check">Check a policy you have</a></nav>
+    <p class="status" id="msg" aria-live="polite"></p>
+  </header>
+  <main class="main">
+    <section class="panel" id="about">
+      <h2>Security policies on one page</h2>
+      <p><b>House rules, written down.</b> Shoes off at the door, last one out locks up. A policy says what everyone must do, who's in charge, and what to do when something goes wrong.</p>
+      <div class="cols">
+        <div>
+          <h3>Three words people mix up</h3>
+          <dl>
+            <dt>Policy</dt><dd>The rule. "Lock the front door at night."</dd>
+            <dt>Standard</dt><dd>The exact measure. "Use a five-lever lock."</dd>
+            <dt>Procedure</dt><dd>The steps. "Turn the key twice, then try the handle."</dd>
+          </dl>
+        </div>
+        <div>
+          <h3>What a good one has</h3>
+          <ul><li>An owner, and a date to review it</li><li>Who it applies to</li><li>Rules a new starter understands first time</li><li>A reason for each rule</li><li>One place to report a problem, without blame</li><li>A way to ask for an exception</li></ul>
+        </div>
+        <div>
+          <h3>What usually goes wrong</h3>
+          <ul><li>Forty pages nobody reads</li><li>"Appropriate measures", which means nothing</li><li>Changing passwords every 90 days, which the UK's NCSC advises against</li><li>Promises the company doesn't keep</li><li>Nothing about AI</li></ul>
+        </div>
+      </div>
+      <p>Bigger companies have a policy for each subject: acceptable use, access, data protection, incidents, suppliers, AI. The one-pager is what everyone reads. The long ones sit behind it.</p>
+    </section>
+    <section id="make">
+      <div class="panel form">
+        <h2>Write your own</h2>
+        <p class="small">It starts filled in with a made-up company, so the policy beside it is the example. Change the answers and press the button.</p>
+        <form id="form">
+          <label>Company name <input type="text" name="company" maxlength="60"></label>
+          <label>Who owns the policy? <input type="text" name="owner" maxlength="80"></label>
+          <label>Where do people report a problem? <input type="text" name="contact" maxlength="80"></label>
+          <label>Starts on <input type="date" name="date"></label>
+          <fieldset><legend>Which of these are true?</legend><div id="choices"></div></fieldset>
+          <button type="submit" class="primary">Write my policy</button>
+        </form>
+      </div>
+      <div>
+        <article class="paper" id="paper" aria-label="The policy"></article>
+        <div class="go"><button type="button" class="quiet" id="print">Print or save as PDF</button><button type="button" class="quiet" id="copy">Copy the text</button><span class="small" id="size"></span></div>
+        <div class="panel" id="promises-panel">
+          <h2>Before you share it, check you really do this</h2>
+          <p class="small">Each rule makes a promise. If one isn't true yet, fix it or take the rule out.</p>
+          <ul id="promises"></ul>
+          <p class="small">This is a starting point, not legal advice. Ask someone who knows your business to read it.</p>
+        </div>
+      </div>
+    </section>
+    <section class="panel" id="check">
+      <h2>Check a policy you have</h2>
+      <p class="small">Paste one in to find what's vague, missing or out of date. The box holds a bad example. It all stays in your browser, but only paste policies you're allowed to share.</p>
+      <textarea id="text" rows="9" spellcheck="false" aria-label="A policy to check"></textarea>
+      <div class="go"><button type="button" class="primary" id="run">Check it</button></div>
+      <div id="result"></div>
+    </section>
+  </main>
+</body>
+</html>
