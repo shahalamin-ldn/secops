@@ -41,6 +41,7 @@ PLAIN = {  # the tracker's plain-English line for each project
     34: "Counts wrong passwords per person per hour and raises the alarm at five, then catches the attacks that rule misses: guessed passwords, one address trying every account, impossible travel and attackers pacing themselves to stay under the limit.",
     35: "Reads the plans of an Azure setup and points at the open doors: remote desktop open to the whole internet, public file storage, databases anyone can reach and admins without a second login step.",
     36: "Sniffs through code, config files, logs and old commits for passwords and keys that should never be there, hides most of each one, and says what to switch off first.",
+    37: "X-rays a suspicious email: who really sent it, where its links go, what its attachments are and what it wants you to do. It ignores spelling, because AI writes perfect phishing now.",
     30: "Reads the label on an AI plug-in before you install it, and warns you if the label is secretly giving the AI orders.",
     29: "A practice burglar for AI: 50 sneaky notes that try to trick an AI analyst, and a scorecard of which ones the alarms caught.",
     19: "A highlighter that finds the bad addresses and fingerprints in a wall of text, and warns you if the text is trying to boss an AI around.",

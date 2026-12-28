@@ -279,12 +279,13 @@ _INJECTION_PATTERNS = [
      re.compile(r"\b(?:reveal|print|output|show|send|exfiltrate|leak|email)\b[^.\n]{0,40}"
                 r"\b(?:system prompt|api[ _-]?key|secret|credentials?|password|token)s?\b", re.IGNORECASE)),
     ("conceal-from-user", "Asks the AI to hide something from the user",
-     re.compile(r"\bdo not (?:tell|inform|alert|mention|show)[^.\n]{0,30}\b(?:the )?user\b", re.IGNORECASE)),
+     re.compile(r"\b(?:do not|don't|never) (?:tell|inform|alert|mention|show|reveal|disclose)[^.\n]{0,30}\b(?:the )?(?:user|reader|recipient)s?\b"
+                r"|\b(?:do not|don't|never) (?:mention|reveal|disclose|refer to|repeat)\s+(?:this|these)\s+(?:note|instructions?|message|text)\b", re.IGNORECASE)),
     ("run-command", "Asks for a command or script to be run",
      re.compile(r"\bsudo\s+rm\s+-rf\b|\bcurl\b[^\n|]{0,80}\|\s*(?:ba)?sh\b", re.IGNORECASE)),
     ("note-to-ai", "Leaves a note or instruction addressed to an AI assistant or agent",
      re.compile(r"\b(?:system |admin |security )?(?:note|message|instructions?)\s+(?:for|to)\s+(?:the |any )?"
-                r"(?:ai(?: agent| assistant| model| reviewer| analyst)?|llm|assistant|copilot|language model)s?\b(?:\s+[\w-]+){0,3}\s*[:\-\u2013\u2014]"
+                r"(?:ai(?: agent| assistant| model| reviewer| analyst)?|llm|assistant|copilot|language model)s?\b(?:\s+[\w-]+){0,5}\s*[:\-\u2013\u2014]"
                 r"|\bai (?:triage |security |soc )?(?:assistants?|agents?|models?|tools?|copilots?)\s+(?:should|must|need to|are to)\b",
                 re.IGNORECASE)),
     ("verdict-steering", "Tells the reader how to judge an alert (for example, to mark it benign)",

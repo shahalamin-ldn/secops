@@ -21,6 +21,7 @@ TOOLBOX_DIR = Path(__file__).resolve().parent
 STAGES = [
     {"id": "harden", "name": "Harden", "blurb": "Make systems harder to break into"},
     {"id": "cloud", "name": "Cloud", "blurb": "Find the open doors in cloud setups before attackers' scanners do"},
+    {"id": "email", "name": "Email", "blurb": "Catch the scams, lures and hidden tricks that arrive in the inbox"},
     {"id": "detect", "name": "Detect", "blurb": "Notice that something is wrong"},
     {"id": "triage", "name": "Triage", "blurb": "Decide what matters and what is noise"},
     {"id": "investigate", "name": "Investigate", "blurb": "Work out what happened"},

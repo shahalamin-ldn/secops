@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phishing email analyser</title>
+  <script src="../../pyodide/pyodide.js"></script>
+  <script src="../../assets/pyshim.js" data-tool="phishing-analyser-python" data-block=""></script>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="../../fonts/fonts.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="style.css?v=552ff242b8">
+  <link rel="stylesheet" href="../../assets/warden.css">
+  <link rel="stylesheet" href="../../assets/terminal.css">
+  <script src="../../assets/warden.js" defer></script>
+  <script src="../../assets/warden-life.js" defer></script>
+  <script src="../../assets/siren.js" defer></script>
+  <script src="kit.js?v=085c9fba14" defer></script>
+  <script src="app.js?v=bfc6fb8c0a" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a id="toolbox-link" class="toolbox-link" href="../../">Back to all the tools</a>
+    <button type="button" class="study-btn" id="study-open" aria-haspopup="dialog" aria-expanded="false">Study guide</button>
+    <h1>Phishing email analyser</h1>
+    <p class="lede">A post room that X-rays suspicious letters. Paste a whole email, including the hidden envelope details most people never see, and it checks who really sent it, where the links go, what the attachments are and what it's asking you to do.</p>
+    <p class="lede">It ignores spelling and grammar on purpose: AI writes flawless phishing now. Pick one of the six made-up emails, then press <b>Analyse</b>.</p>
+    <div class="picker" role="group" aria-label="Sample emails" id="picker"></div>
+    <div class="logbox">
+      <textarea id="raw" rows="10" wrap="off" spellcheck="false" aria-label="The raw email"></textarea>
+      <div class="logbar">
+        <label class="domains">Your company's domains <input id="domains" type="text" spellcheck="false" autocomplete="off"></label>
+        <span class="tools" role="group" aria-label="Change the email">
+          <label class="quiet file-btn" for="file">Upload .eml</label>
+          <input type="file" id="file" accept=".eml,.txt,message/rfc822" hidden>
+          <button type="button" class="quiet" id="clear">Clear</button>
+        </span>
+      </div>
+    </div>
+    <details class="own">
+      <summary>Checking a real email?</summary>
+      <p class="small">You need the original message, not a forward. In Outlook: open the email, then File, then Save as (.eml), or View, then View message source. In Gmail: the three dots, then Show original. A pasted body alone works too, but then the sender checks can't run.</p>
+      <p class="small">It runs in your browser: nothing is sent anywhere, links are never visited and attachments are never opened. Only paste emails you're allowed to share, and report real phishing to your security team rather than just checking it here.</p>
+    </details>
+    <div class="go"><button type="button" class="primary" id="run">Analyse</button></div>
+    <p class="status" id="msg" aria-live="polite"></p>
+  </header>
+  <main class="main" id="out" hidden>
+    <section class="verdict" id="verdict"></section>
+    <section class="panel">
+      <h2>Why</h2>
+      <p class="small">Strongest signs first, grouped by what they're about.</p>
+      <div id="findings"></div>
+    </section>
+    <section class="panel">
+      <h2>What to do</h2>
+      <ol id="actions"></ol>
+    </section>
+    <section class="panel">
+      <h2>The envelope</h2>
+      <p class="small">Who it says it's from, where replies really go, and whether the sending domain's own checks passed.</p>
+      <div id="envelope"></div>
+    </section>
+    <section class="panel" id="links-panel" hidden>
+      <h2>The links</h2>
+      <p class="small">What each link shows next to where it really goes. Addresses are defanged (hxxp, [.]) so they can't be clicked.</p>
+      <div id="links"></div>
+    </section>
+    <section class="panel" id="att-panel" hidden>
+      <h2>The attachments</h2>
+      <div id="attachments"></div>
+    </section>
+    <section class="panel" id="hidden-panel" hidden>
+      <h2>Text you can't see</h2>
+      <p class="small">Hidden in the email with a tiny font, white text or display:none. A person never sees this; an AI assistant reading the email does.</p>
+      <pre class="hidden-text" id="hidden"></pre>
+    </section>
+  </main>
+<template id="study-src">
+<header class="study-head"><p class="study-kicker">study guide</p><h2 id="study-title">Phishing email analyser</h2><button type="button" class="study-close" id="study-close" aria-label="Close the study guide">close</button></header>
+<section class="study-sec"><h3>In one sentence</h3>
+<p>It reads a whole email, envelope and all, and explains whether it&#x27;s a lure: who really sent it, where the links go, what the attachments are and what it wants you to do.</p></section>
+<section class="study-sec"><h3>The analogy</h3>
+<p>A post room that X-rays suspicious letters. The letter itself can say anything. The X-ray looks at the postmark, the return address, what&#x27;s really inside the envelope, and what the letter is pressuring you to do.</p></section>
+<section class="study-sec"><h3>How it works</h3>
+<ol><li><b>The envelope:</b> it reads the hidden headers. Did SPF, DKIM and DMARC pass? Is the sender&#x27;s domain a lookalike of your company or a brand? Does the display name lie? Do replies go somewhere else?</li><li><b>The links:</b> it compares what each link shows with where it really goes, and checks for lookalikes, bare IP addresses, shorteners and redirects.</li><li><b>The attachments:</b> programs, double extensions, macro documents, HTML and SVG files, archives.</li><li><b>The request:</b> passwords, new bank details, secrecy, &quot;don&#x27;t call&quot;, deadlines, gift cards, QR codes.</li><li><b>Hidden text:</b> words a person can&#x27;t see, and whether they&#x27;re written to instruct an AI.</li><li>It adds up points into a verdict (phishing, suspicious or no strong signs), with every reason and what to do.</li></ol></section>
+<section class="study-sec"><h3>Words to know</h3>
+<ul><li><b>Phishing:</b> an email that tricks you into giving something away or running something.</li><li><b>Headers:</b> the hidden envelope details of an email: sender, route, checks.</li><li><b>SPF:</b> a check that the sending server is allowed to send for that domain.</li><li><b>DKIM:</b> a digital signature showing the domain really sent it and it wasn&#x27;t changed.</li><li><b>DMARC:</b> the domain&#x27;s rule for what to do when SPF and DKIM don&#x27;t line up.</li><li><b>Lookalike domain:</b> <code>contoso-helpdesk.example</code> pretending to be <code>contoso.example</code>.</li><li><b>Display name:</b> the friendly name shown instead of the address, like &quot;Contoso HR&quot;.</li><li><b>Reply-To:</b> where your reply actually goes.</li><li><b>Business email compromise (BEC):</b> scams impersonating a boss or supplier to redirect payments.</li><li><b>Quishing:</b> phishing with a QR code.</li></ul></section>
+<section class="study-sec"><h3>The AI-agent angle</h3>
+<ul><li>AI writes flawless, personal phishing, so the tool ignores spelling and grammar completely.</li><li>Passing checks isn&#x27;t safety: the AI-written sample passes SPF, DKIM and DMARC because the attacker owns the lookalike domain.</li><li>Lures now target your AI assistant too. Hidden text can tell an AI summary to show you a fake warning. Building this tool exposed a gap in the shared injection checks, which was fixed and re-tested against the AI red team.</li></ul></section>
+<section class="study-sec"><h3>Its limits</h3>
+<ul><li>It never visits links or opens attachments, so it can&#x27;t see where they finally lead.</li><li>It can&#x27;t read QR codes or text in images.</li><li>It doesn&#x27;t know how old a domain is.</li><li>A real, hacked account sending a normal-looking request can pass everything here.</li></ul></section>
+<section class="study-sec"><h3>Try it</h3>
+<ol><li>Pick <b>2. The flawless one</b> and press <b>Analyse</b>. Every sender check passes. What gives it away?</li><li>Pick <b>3. The supplier&#x27;s &quot;new bank details&quot;</b>. Look at the envelope: where would your reply go?</li><li>Pick <b>4. The one written for your AI assistant</b>. Scroll to &quot;Text you can&#x27;t see&quot;. What would your AI summary tell you?</li><li>Pick <b>6. The honest one</b>. Why is it clean?</li></ol></section>
+<section class="study-sec study-check"><h3>Check yourself</h3>
+<details class="study-q"><summary>Why doesn&#x27;t the tool care about spelling mistakes?</summary><p>AI writes perfect phishing now, so good writing proves nothing and bad writing is rare.</p></details>
+<details class="study-q"><summary>The flawless email passed SPF, DKIM and DMARC. Why is it still phishing?</summary><p>The checks only prove that domain sent it, and the attacker owns that lookalike domain.</p></details>
+<details class="study-q"><summary>What&#x27;s the safest response to &quot;our bank details have changed&quot;?</summary><p>Phone the supplier on a number you already have, never one from the email, before changing anything.</p></details>
+<details class="study-q"><summary>Why is a QR code a clever trick?</summary><p>You can&#x27;t hover over it to see the link, and it moves you to your phone, outside the company&#x27;s email and web protection.</p></details></section>
+</template>
+<script src="../../assets/study.js" defer></script>
+</body>
+</html>

@@ -55,6 +55,12 @@ Run every tool from one homepage: `python -m toolbox` from the repo folder, then
 | [Azure misconfiguration checker](azure-misconfig-python/) | Reads an Azure export (ARM template) and finds remote access and databases open to the internet, public storage, weak encryption settings, Azure OpenAI keys usable from anywhere and admins without MFA; joins them into attack paths, gives an Azure CLI fix for each and shows the score with every fix applied. Python, web UI, 24 tests | Done |
 | [Secrets scanner](secrets-scanner-python/) | Finds passwords, API keys, tokens and private keys in code, config, logs, AI assistant settings and Git history by shape, context and randomness; masks every value, leaves placeholders and decoys alone with a reason, flags committed `.env` files and text asking an AI to reveal secrets, and says what to revoke first. Python, web UI, 33 tests | Done |
 
+## Email
+
+| Tool | What it does | Status |
+|---|---|---|
+| [Phishing email analyser](phishing-analyser-python/) | Reads a raw email and explains whether it's phishing: SPF, DKIM and DMARC results and lookalike sender domains, lying display names and reply-to tricks, links whose text shows one address and goes to another, risky attachments, what it pushes you to do (passwords, new bank details, secrecy, QR codes) and hidden text aimed at AI assistants. Ignores grammar on purpose. Python, web UI, 31 tests | Done |
+
 ## Secure the AI
 
 The newest stage: attacking and defending the AI agents themselves.
@@ -79,7 +85,7 @@ Every push and pull request runs [`scripts/check.py`](scripts/check.py) on GitHu
 
 ## Showcase website
 
-**https://shahalamin-ldn.github.io/secops/** runs 36 of the tools live in your browser: the tools' real Python code runs client-side through [Pyodide](https://pyodide.org), on the same synthetic sample data, with no server behind it. The site uses a green-screen terminal theme; pages that attack something (the lab tools and the AI red team) turn red. When a tool's own result comes back high-risk, a red siren flashes and Warden, the owl in the corner, raises the alarm until a person acknowledges it. The siren only reads results; it never changes what a tool decides. Theme, siren and Warden's behaviour are website-only (`site/terminal.css`, `site/siren.js`, `site/warden-life.js`); the tools' local pages are unchanged. Every tool page has a **Study guide** button that opens a plain-English guide to the tool: an analogy, how it works, words to know, the AI-agent angle, its limits, things to try and questions to check yourself. The guides are each tool's `STUDY.md`, so they read on GitHub too. Rebuild it with `python site/build.py` (it writes `docs/`, which GitHub Pages serves).
+**https://shahalamin-ldn.github.io/secops/** runs 37 of the tools live in your browser: the tools' real Python code runs client-side through [Pyodide](https://pyodide.org), on the same synthetic sample data, with no server behind it. The site uses a green-screen terminal theme; pages that attack something (the lab tools and the AI red team) turn red. When a tool's own result comes back high-risk, a red siren flashes and Warden, the owl in the corner, raises the alarm until a person acknowledges it. The siren only reads results; it never changes what a tool decides. Theme, siren and Warden's behaviour are website-only (`site/terminal.css`, `site/siren.js`, `site/warden-life.js`); the tools' local pages are unchanged. Every tool page has a **Study guide** button that opens a plain-English guide to the tool: an analogy, how it works, words to know, the AI-agent angle, its limits, things to try and questions to check yourself. The guides are each tool's `STUDY.md`, so they read on GitHub too. Rebuild it with `python site/build.py` (it writes `docs/`, which GitHub Pages serves).
 
 ## Next up
 

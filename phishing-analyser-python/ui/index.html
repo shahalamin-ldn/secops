@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phishing email analyser</title>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="kit.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a id="toolbox-link" class="toolbox-link" href="../../" hidden>Back to the toolbox</a>
+    <h1>Phishing email analyser</h1>
+    <p class="lede">A post room that X-rays suspicious letters. Paste a whole email, including the hidden envelope details most people never see, and it checks who really sent it, where the links go, what the attachments are and what it's asking you to do.</p>
+    <p class="lede">It ignores spelling and grammar on purpose: AI writes flawless phishing now. Pick one of the six made-up emails, then press <b>Analyse</b>.</p>
+    <div class="picker" role="group" aria-label="Sample emails" id="picker"></div>
+    <div class="logbox">
+      <textarea id="raw" rows="10" wrap="off" spellcheck="false" aria-label="The raw email"></textarea>
+      <div class="logbar">
+        <label class="domains">Your company's domains <input id="domains" type="text" spellcheck="false" autocomplete="off"></label>
+        <span class="tools" role="group" aria-label="Change the email">
+          <label class="quiet file-btn" for="file">Upload .eml</label>
+          <input type="file" id="file" accept=".eml,.txt,message/rfc822" hidden>
+          <button type="button" class="quiet" id="clear">Clear</button>
+        </span>
+      </div>
+    </div>
+    <details class="own">
+      <summary>Checking a real email?</summary>
+      <p class="small">You need the original message, not a forward. In Outlook: open the email, then File, then Save as (.eml), or View, then View message source. In Gmail: the three dots, then Show original. A pasted body alone works too, but then the sender checks can't run.</p>
+      <p class="small">It runs in your browser: nothing is sent anywhere, links are never visited and attachments are never opened. Only paste emails you're allowed to share, and report real phishing to your security team rather than just checking it here.</p>
+    </details>
+    <div class="go"><button type="button" class="primary" id="run">Analyse</button></div>
+    <p class="status" id="msg" aria-live="polite"></p>
+  </header>
+  <main class="main" id="out" hidden>
+    <section class="verdict" id="verdict"></section>
+    <section class="panel">
+      <h2>Why</h2>
+      <p class="small">Strongest signs first, grouped by what they're about.</p>
+      <div id="findings"></div>
+    </section>
+    <section class="panel">
+      <h2>What to do</h2>
+      <ol id="actions"></ol>
+    </section>
+    <section class="panel">
+      <h2>The envelope</h2>
+      <p class="small">Who it says it's from, where replies really go, and whether the sending domain's own checks passed.</p>
+      <div id="envelope"></div>
+    </section>
+    <section class="panel" id="links-panel" hidden>
+      <h2>The links</h2>
+      <p class="small">What each link shows next to where it really goes. Addresses are defanged (hxxp, [.]) so they can't be clicked.</p>
+      <div id="links"></div>
+    </section>
+    <section class="panel" id="att-panel" hidden>
+      <h2>The attachments</h2>
+      <div id="attachments"></div>
+    </section>
+    <section class="panel" id="hidden-panel" hidden>
+      <h2>Text you can't see</h2>
+      <p class="small">Hidden in the email with a tiny font, white text or display:none. A person never sees this; an AI assistant reading the email does.</p>
+      <pre class="hidden-text" id="hidden"></pre>
+    </section>
+  </main>
+</body>
+</html>

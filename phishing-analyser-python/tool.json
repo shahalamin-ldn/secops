@@ -1,0 +1,50 @@
+{
+  "id": "phishing-analyser",
+  "name": "Phishing email analyser",
+  "project": 37,
+  "stage": "email",
+  "runtime": "python",
+  "entry": "webui.py",
+  "ui": true,
+  "readme": "README.md",
+  "summary": "Explains whether a raw email is phishing: sender checks and lookalike domains, reply-to tricks, links whose text lies, risky attachments, what it pushes you to do, and hidden text aimed at AI assistants. Ignores grammar on purpose.",
+  "actions": [
+    {
+      "name": "analyse",
+      "effect": "read",
+      "description": "Analyse one raw email (RFC 5322 text, headers included if possible) for phishing signs. Links are never visited and attachments never opened; addresses in the result are defanged.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "raw": {
+            "type": "string",
+            "maxLength": 2000000
+          },
+          "domains": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "raw"
+        ],
+        "additionalProperties": false
+      },
+      "probe": {
+        "raw": "From: IT Support <it@contoso-helpdesk.example>\nTo: sam@contoso.example\nSubject: Verify your account\n\nPlease verify your account today: https://contoso-helpdesk.example/login\n",
+        "domains": "contoso.example"
+      }
+    },
+    {
+      "name": "samples",
+      "effect": "read",
+      "description": "The six made-up sample emails (five lures and one honest email) and the sample company's domain.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "probe": {}
+    }
+  ]
+}

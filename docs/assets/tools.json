@@ -11,6 +11,11 @@
    "blurb": "Find the open doors in cloud setups before attackers' scanners do"
   },
   {
+   "id": "email",
+   "name": "Email",
+   "blurb": "Catch the scams, lures and hidden tricks that arrive in the inbox"
+  },
+  {
    "id": "detect",
    "name": "Detect",
    "blurb": "Notice that something is wrong"
@@ -76,6 +81,18 @@
    "code": "https://github.com/shahalamin-ldn/secops/tree/main/secrets-scanner-python",
    "live": true,
    "shot": "shots/secrets-scanner.png",
+   "red": false
+  },
+  {
+   "id": "phishing-analyser",
+   "name": "Phishing email analyser",
+   "project": 37,
+   "stage": "email",
+   "summary": "Explains whether a raw email is phishing: sender checks and lookalike domains, reply-to tricks, links whose text lies, risky attachments, what it pushes you to do, and hidden text aimed at AI assistants. Ignores grammar on purpose.",
+   "plain": "X-rays a suspicious email: who really sent it, where its links go, what its attachments are and what it wants you to do. It ignores spelling, because AI writes perfect phishing now.",
+   "code": "https://github.com/shahalamin-ldn/secops/tree/main/phishing-analyser-python",
+   "live": true,
+   "shot": "shots/phishing-analyser.png",
    "red": false
   },
   {
@@ -502,6 +519,6 @@
  "github": "https://github.com/shahalamin-ldn/secops",
  "email": "shahalamin.sa@gmail.com",
  "linkedin": "https://www.linkedin.com/in/shahalamin0904/",
- "tests": 744,
- "built": 36
+ "tests": 775,
+ "built": 37
 }
