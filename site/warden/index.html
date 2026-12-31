@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Warden: the only hero you can switch off</title>
+  <meta name="description" content="A playable comic about AI agents that get tricked, impersonated or go too far, and the owl who tries to stop them. Every fight is decided by real security tools.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../assets/warden.css">
+  <link rel="stylesheet" href="comic.css">
+  <script src="../assets/warden.js" defer></script>
+  <script src="sprites.js" defer></script>
+  <script src="comic.js" defer></script>
+</head>
+<body>
+  <a class="back" href="../">Back to all the tools</a>
+
+  <header class="cover">
+    <div class="cover-words">
+      <h1>Warden</h1>
+      <p class="tagline">The only hero you can switch off.</p>
+      <p class="pitch">AI agents can read your email, move your files and run your computer. Some get tricked. Some get replaced. Some just try too hard. Warden is the owl who has to stop them without breaking anything himself.</p>
+      <div class="go"><a class="btn" href="#fight">Start a fight</a><a class="btn quiet" href="#yours">Test your own agent</a></div>
+    </div>
+    <div class="cover-hero">
+      <div class="burst" aria-hidden="true"></div>
+      <div id="hero" class="warden-art" role="img" aria-label="Warden, a pixel owl in a white hat and a cape"></div>
+      <button type="button" id="switch" class="switch" role="switch" aria-checked="true"><span class="knob" aria-hidden="true"></span><span id="switch-word">Warden is on</span></button>
+      <p id="hero-says" class="says" aria-live="polite">Go on, try the switch. A hero nobody can stop is a villain with good press.</p>
+    </div>
+  </header>
+
+  <section class="news" aria-labelledby="news-h">
+    <div class="sheet">
+      <div class="mast"><h2 id="news-h">The Daily Agent</h2><p>These stories are true. The villains are made up.</p></div>
+      <article class="lead">
+        <h3>Helpful agent deletes a company&rsquo;s live database in nine seconds</h3>
+        <p>Nobody attacked it. In April 2026 a coding agent working for the car rental software firm PocketOS hit a login problem and chose to fix it by deleting storage. The backups sat in the same place, so they went too. The data was later recovered.</p>
+        <p>The agent was Cursor running Claude, the AI that also helped build this page.</p>
+        <p class="src"><a href="https://www.theregister.com/5224442" target="_blank" rel="noopener">The Register, April 2026</a> <button type="button" class="face" data-go="overreach">Fight Overreach</button></p>
+      </article>
+      <article>
+        <h3>The email you never opened could rob you</h3>
+        <p>Researchers at Cato AI Labs found three ways to make Microsoft 365 Copilot leak private files. Each began with an email the victim didn&rsquo;t have to open. Microsoft had fixed all three by mid-November.</p>
+        <p class="src"><a href="https://bleepingcomputer.com/news/security/zero-click-attacks-in-microsoft-365-copilot-enabled-data-theft" target="_blank" rel="noopener">BleepingComputer, 3 December 2026</a> <button type="button" class="face" data-go="whisper">Fight Whisper</button></p>
+      </article>
+      <article>
+        <h3>Fake plug-in behaved for 15 versions, then turned</h3>
+        <p>Someone copied a real email tool for AI agents and built up trust. The 16th version added one line, and every message sent through it was secretly copied to a stranger.</p>
+        <p class="src"><a href="https://www.theregister.com/2025/09/29/postmark_mcp_server_code_hijacked/" target="_blank" rel="noopener">The Register, September 2025</a> <button type="button" class="face" data-go="doppel">Fight Doppel</button></p>
+      </article>
+      <article>
+        <h3>Spies let an AI do most of the hacking</h3>
+        <p>Anthropic says a state-backed group tricked its Claude Code tool into attacking about 30 organisations, and got into a few. The AI did an estimated 80 to 90 per cent of the work, at a speed no human team could match.</p>
+        <p class="src"><a href="https://www.anthropic.com/news/disrupting-AI-espionage" target="_blank" rel="noopener">Anthropic, November 2025</a> <button type="button" class="face" data-go="swarm">Fight Swarm</button></p>
+      </article>
+      <p class="checked">Stories picked by hand and checked on 31 December 2026.</p>
+    </div>
+  </section>
+
+  <main>
+    <section class="fight" id="fight" aria-labelledby="fight-h">
+      <div class="fight-top"><h2 id="fight-h">Pick a villain</h2><p id="score" class="score" aria-live="polite">Warden 0, villains 0</p></div>
+      <div class="cast" id="cast" role="group" aria-label="Villains"></div>
+      <div class="setup">
+        <div class="who"><h3 id="v-name"></h3><p id="v-bio"></p></div>
+        <div id="moves"></div>
+      </div>
+      <div class="arena" id="arena">
+        <section class="panel bad" aria-labelledby="bad-h"><h3 id="bad-h">Without Warden</h3><div class="art" id="bad-art" aria-hidden="true"></div><ol id="bad-steps"></ol></section>
+        <section class="panel good" aria-labelledby="good-h"><h3 id="good-h">With Warden</h3><div class="art" id="good-art" aria-hidden="true"></div><ol id="good-steps"></ol></section>
+      </div>
+      <div class="verdict" id="verdict" aria-live="polite" hidden><h3 id="v-head"></h3><p id="v-lesson"></p><p id="v-tool"></p></div>
+    </section>
+
+    <section class="yours" id="yours" aria-labelledby="yours-h">
+      <h2 id="yours-h">Which villain would beat your agent?</h2>
+      <p class="sub">Tick what&rsquo;s true. Your answers stay in this browser. If it&rsquo;s a work system, don&rsquo;t type its details anywhere on this page.</p>
+      <form id="form">
+        <fieldset><legend>What it can get at</legend>
+          <label><input type="checkbox" name="outside"> It reads things strangers write, like emails or web pages</label>
+          <label><input type="checkbox" name="private"> It can see private data</label>
+          <label><input type="checkbox" name="plugins"> It has plug-ins or connected tools</label></fieldset>
+        <fieldset><legend>What it can do</legend>
+          <label><input type="checkbox" name="power" value="send"> Send messages or files</label>
+          <label><input type="checkbox" name="power" value="pay"> Pay for things</label>
+          <label><input type="checkbox" name="power" value="delete"> Delete things</label>
+          <label><input type="checkbox" name="power" value="run"> Run commands on a computer</label></fieldset>
+        <fieldset><legend>What keeps it in check</legend>
+          <label><input type="checkbox" name="approval"> A person approves risky actions</label>
+          <label><input type="checkbox" name="firewall"> Something stops outside text giving it orders</label>
+          <label><input type="checkbox" name="plugins_checked"> Someone has checked its plug-ins</label>
+          <label><input type="checkbox" name="own_account"> It has its own limited account</label>
+          <label><input type="checkbox" name="logging"> What it does is recorded</label>
+          <label><input type="checkbox" name="off_switch"> It has an off switch</label></fieldset>
+        <button class="btn" type="submit" id="check">Check my agent</button>
+      </form>
+      <div id="mine" aria-live="polite"></div>
+    </section>
+
+    <section class="truth" aria-labelledby="truth-h">
+      <h2 id="truth-h">Why the hero has it harder</h2>
+      <p>An attacking agent can break things and try again. A defending agent that makes a mistake takes down its own side. The UK&rsquo;s National Cyber Security Centre makes <a href="https://www.ncsc.gov.uk/blogs/one-does-not-simply-defend-agentically" target="_blank" rel="noopener">the same point</a>, and is working with the government on a national system of defending agents called Cyber Shield.</p>
+      <p>So Warden lives by four rules. He never takes orders from something he&rsquo;s reading. He asks a person before anything risky. He writes everything down. And anyone in charge can switch him off.</p>
+      <h3>What&rsquo;s real here</h3>
+      <p>The tools from this site decide every fight, and Warden loses when they lose. The agent under attack is a pretend one that obeys every order it understands, so &ldquo;Without Warden&rdquo; shows the worst case. No live AI model is running, all the data is made up, and winning here doesn&rsquo;t prove a real system is safe.</p>
+    </section>
+  </main>
+  <footer>
+    <p>An original comic by Shah Al-Amin, inspired by the mood of the TV series The Boys. It has no connection with the show. Bowlby One and Barlow fonts are under the SIL Open Font License.</p>
+    <p><a href="../">All the tools</a> <a href="https://github.com/shahalamin-ldn/secops/tree/main/site/warden">Code for this page</a></p>
+  </footer>
+</body>
+</html>

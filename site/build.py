@@ -191,8 +191,29 @@ def build() -> None:
                           {"threat-model.md": "../threat-model/"})
     page = OUT / "system-card" / "index.html"
     page.write_text(page.read_text(encoding="utf-8").replace("{{CARD}}", card), encoding="utf-8")
+    build_warden(copied)
     (OUT / ".nojekyll").write_text("", encoding="utf-8")  # serve files as they are
     print(f"Built {len(tools)} tool cards ({sum(t['live'] for t in tools)} live) and {len(copied)} Python/data files into docs/.")
+
+
+def build_warden(copied: set[str]) -> None:
+    """Warden's comic: the page, every ready-made fight worked out by the tools, and the Python for visitors' own attacks."""
+    src, dest = SITE / "warden", OUT / "warden"
+    shutil.copytree(src, dest, ignore=shutil.ignore_patterns("*.py", "__pycache__"))
+    card = subprocess.run([sys.executable, "-I", str(src / "arena.py")], cwd=src, capture_output=True, text=True, check=True, encoding="utf-8").stdout
+    (dest / "fights.json").write_text(card, encoding="utf-8")
+    files = sorted({f for d in deps("site/warden", set()) for f in runtime_files(d)})
+    for f in files:
+        if f not in copied:
+            (OUT / "py" / f).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(REPO / f, OUT / "py" / f)
+            copied.add(f)
+    (dest / "files.json").write_text(json.dumps(files), encoding="utf-8")
+    page = dest / "index.html"
+    html = page.read_text(encoding="utf-8")
+    for asset in ("comic.js", "comic.css", "sprites.js"):  # a browser never mixes an old script with a new page
+        html = html.replace(f'="{asset}"', f'="{asset}?v={hashlib.sha256((src / asset).read_bytes()).hexdigest()[:10]}"')
+    page.write_text(html, encoding="utf-8")
 
 
 def count_tests() -> int:
